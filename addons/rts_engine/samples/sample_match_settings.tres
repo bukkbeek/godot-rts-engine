@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RTSMatchSettings" format=3]
+
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/default_cap_rule.tres" id="1_5w2jv"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/default_damage_table.tres" id="2_vx6tp"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/default_palette.tres" id="3_hakao"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_player_slot.gd" id="4_5kwo0"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/kingdom_faction.tres" id="5_b1xa6"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="6_cnnad"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/food.tres" id="7_m3aew"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/wood.tres" id="8_k8d2b"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/gold.tres" id="9_007g4"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/stone.tres" id="10_stj6f"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_match_settings.gd" id="11_773r6"]
+
+[sub_resource type="Resource" id="Resource_mc1bg"]
+script = ExtResource("4_5kwo0")
+display_name = "You"
+faction = ExtResource("5_b1xa6")
+controller = 0
+
+[sub_resource type="Resource" id="Resource_cf6uf"]
+script = ExtResource("4_5kwo0")
+display_name = "Computer"
+faction = ExtResource("5_b1xa6")
+color_index = 1
+
+[resource]
+script = ExtResource("11_773r6")
+players = Array[ExtResource("4_5kwo0")]([SubResource("Resource_mc1bg"), SubResource("Resource_cf6uf")])
+resource_types = Array[ExtResource("6_cnnad")]([ExtResource("7_m3aew"), ExtResource("8_k8d2b"), ExtResource("9_007g4"), ExtResource("10_stj6f")])
+palette = ExtResource("3_hakao")
+cap_rule = ExtResource("1_5w2jv")
+damage_table = ExtResource("2_vx6tp")

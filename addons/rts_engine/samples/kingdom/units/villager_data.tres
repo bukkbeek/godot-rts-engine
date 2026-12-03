@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RTSUnitData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_gq8b0"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_upo78"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/food.tres" id="3_hqqh2"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/wood.tres" id="4_p4ru1"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/gold.tres" id="5_f88eo"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/stone.tres" id="6_115mm"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="7_mteyn"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/units/villager.tscn" id="8_im4u6"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="9_ohcrv"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="10_24t2i"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/weapons/villager_tools.tres" id="11_uvxjg"]
+
+[sub_resource type="Resource" id="Resource_0q6k8"]
+script = ExtResource("1_gq8b0")
+amounts = Dictionary[StringName, int]({
+&"food": 50
+})
+
+[resource]
+script = ExtResource("9_ohcrv")
+move_speed = 3.5
+gatherable = Array[ExtResource("2_upo78")]([ExtResource("3_hqqh2"), ExtResource("4_p4ru1"), ExtResource("5_f88eo"), ExtResource("6_115mm")])
+id = &"villager"
+display_name = "Villager"
+description = "Gathers resources and constructs buildings."
+tags = Array[StringName]([&"villager", &"economic", &"human"])
+scene = ExtResource("8_im4u6")
+cost = SubResource("Resource_0q6k8")
+max_health = 25.0
+vision_range = 6.0
+radius = 0.35
+weapons = Array[ExtResource("10_24t2i")]([ExtResource("11_uvxjg")])

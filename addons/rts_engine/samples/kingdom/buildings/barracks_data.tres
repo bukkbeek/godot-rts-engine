@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RTSBuildingData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_s51oh"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_t3ajp"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_r6nt1"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/barracks.tscn" id="4_ywjod"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="5_ibwej"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="6_ej1yi"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/spearman_data.tres" id="7_74kor"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/pikeman_data.tres" id="8_vjfr0"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="9_g38d4"]
+
+[sub_resource type="Resource" id="Resource_nedhr"]
+script = ExtResource("1_s51oh")
+amounts = Dictionary[StringName, int]({
+&"wood": 150
+})
+
+[resource]
+script = ExtResource("5_ibwej")
+footprint = Vector2i(3, 3)
+trains = Array[ExtResource("6_ej1yi")]([ExtResource("7_74kor"), ExtResource("8_vjfr0")])
+id = &"barracks"
+display_name = "Barracks"
+description = "Trains infantry."
+tags = Array[StringName]([&"military"])
+scene = ExtResource("4_ywjod")
+cost = SubResource("Resource_nedhr")
+build_time = 50.0
+max_health = 1200.0
+armor_type = &"building"
+vision_range = 6.0
+radius = 1.8

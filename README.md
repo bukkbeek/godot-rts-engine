@@ -1,2 +1,51 @@
-# godot-rts-engine
+# Godot RTS Engine
 
+A simple, data-driven, plug-and-play framework for building Age of Empires-style 3D real-time strategy games in **Godot 4.7** with **GDScript**.
+
+Units, buildings, techs and factions are Godot Resources (`.tres`) plus scenes (`.tscn`). To add a new unit you duplicate a template scene, swap the mesh, fill in a Resource and list it in a faction. There is no engine code to touch.
+
+> **Status:** step 1 of 4 (architecture and data model) is done. See [docs/changelog.md](docs/changelog.md).
+
+## Quick start
+
+1. Open the project in Godot 4.7. The **RTS Engine** plugin is already enabled.
+2. Press **F5** to run the sandbox (`addons/rts_engine/samples/sandbox/sandbox.tscn`). Two players start with a town center and three villagers each.
+3. Run the tests headlessly:
+   ```
+   godot --headless --path . --script res://tests/run_tests.gd
+   ```
+
+## Using it in your own project
+
+Copy `addons/rts_engine/` into your project and enable the plugin in **Project Settings > Plugins**. Then add an `RTSMatch` node to your map scene and give it an `RTSMatchSettings` resource and one start point per player. See the [user guide](docs/user-guide.md).
+
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [docs/user-guide.md](docs/user-guide.md) | How to use and extend the framework: adding units, buildings, techs and factions |
+| [docs/design.md](docs/design.md) | The complete design: goals, decisions, architecture, conventions and roadmap. This is the source of truth for contributors and AI agents |
+| [docs/changelog.md](docs/changelog.md) | What changed, in each commit |
+
+## Project layout
+
+```
+addons/rts_engine/     The framework (copy this folder into any project)
+  data/                Resource classes: unit, building, tech, faction, match settings...
+  core/                Runtime: RTSMatch, RTSPlayer, RTSEntity, RTSUnit, RTSBuilding
+  components/          Behaviour nodes: health, selection, team color, production...
+  shaders/ materials/  Team color shader and neutral placeholder materials
+  templates/           Starting scenes for new units and buildings
+  defaults/            Default resource types, 8-color palette, cap rule, damage table
+  samples/             The "Kingdom" sample faction and the sandbox scene
+docs/                  Documentation
+tests/                 Headless test runner
+tools/                 Developer tools (sample generator)
+```
+
+## Principles
+
+- **Simple to use, robust enough for a real game.** Clarity beats cleverness.
+- **Everything is data.** No hardcoded game rules.
+- **Native Godot.** Resources, scenes and nodes, with no custom editors needed to get started.
+- **In-house placeholder art.** All assets are primitive meshes made in this repository.

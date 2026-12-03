@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RTSUnitData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_kg16t"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_knl44"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_gawfg"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/units/spearman.tscn" id="4_f7tbo"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="5_81ugp"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="6_8wmx5"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/weapons/spear.tres" id="7_idmy4"]
+
+[sub_resource type="Resource" id="Resource_1ote3"]
+script = ExtResource("1_kg16t")
+amounts = Dictionary[StringName, int]({
+&"food": 35,
+&"wood": 25
+})
+
+[resource]
+script = ExtResource("5_81ugp")
+id = &"spearman"
+display_name = "Spearman"
+description = "Cheap infantry."
+tags = Array[StringName]([&"infantry", &"military", &"human"])
+scene = ExtResource("4_f7tbo")
+cost = SubResource("Resource_1ote3")
+build_time = 22.0
+max_health = 45.0
+vision_range = 7.0
+radius = 0.4
+weapons = Array[ExtResource("6_8wmx5")]([ExtResource("7_idmy4")])

@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes are listed here, newest first. Every commit adds an entry.
+
+## 0.1.0 (2026-12-03): Step 1, architecture and data model
+
+### Added
+- `addons/rts_engine` plugin skeleton for Godot 4.7 (GDScript only).
+- Data Resources:
+  - `RTSResourceType`, `RTSCost`
+  - `RTSEntityData`, `RTSUnitData`, `RTSBuildingData`
+  - `RTSWeaponData`, `RTSDamageTable`
+  - `RTSTechData`, `RTSStatModifier`
+  - `RTSFactionData`, `RTSColorPalette`, `RTSCapRule`
+  - `RTSPlayerSlot`, `RTSMatchSettings`
+- Runtime:
+  - `RTSMatch`: players, entity registry, spawning and starting entities.
+  - `RTSPlayer`: resources, population, caps, techs and stat modifiers.
+  - `RTSEntity`, `RTSUnit`, `RTSBuilding` (construction state).
+  - `RTSComponent`.
+- Components:
+  - `RTSHealthComponent`: damage table and armor.
+  - `RTSSelectableComponent`: selection ring.
+  - `RTSTeamColorComponent`: instance-uniform tinting.
+  - `RTSProductionComponent`: training and research queue, costs, refunds and population reservation.
+- Team color shader with one shared material for all players.
+- Neutral placeholder materials.
+- Defaults:
+  - food, wood, gold and stone
+  - a palette of 8 muted player colors
+  - a cap rule of 300 shared: 150, 100 or 75 per player
+  - a damage table
+- Unit and building template scenes built from primitive meshes.
+- The "Kingdom" sample faction:
+  - units: villager, spearman, pikeman
+  - buildings: town center, house, barracks, blacksmith, storehouse
+  - techs: wheelbarrow, padded armor, iron spears
+- Sandbox scene for 2 players at 1920x1080.
+- Headless test runner (`tests/run_tests.gd`) with 70+ checks.
+- Sample generator (`tools/build_samples.gd`).
+- Documentation: README, design, user guide and this changelog.

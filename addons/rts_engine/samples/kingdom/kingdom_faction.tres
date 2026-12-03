@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="RTSFactionData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="1_0upvt"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="2_l7un1"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/town_center_data.tres" id="3_231cf"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/house_data.tres" id="4_jgkdd"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/barracks_data.tres" id="5_i6rv7"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/blacksmith_data.tres" id="6_ysubx"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/storehouse_data.tres" id="7_tk3qe"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_faction_data.gd" id="8_molt2"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_entity_data.gd" id="9_l12oc"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/villager_data.tres" id="10_72qdi"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="11_ha3sl"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/wheelbarrow.tres" id="12_6bx5p"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="13_avjuk"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/iron_spears.tres" id="14_cvf8c"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="15_5xr65"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/spearman_data.tres" id="16_o8ofa"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/pikeman_data.tres" id="17_720bs"]
+
+[sub_resource type="Resource" id="Resource_r523e"]
+script = ExtResource("1_0upvt")
+stat = &"max_health"
+operation = 1
+value = 1.1
+target_tags = Array[StringName]([&"landmark"])
+
+[resource]
+script = ExtResource("8_molt2")
+id = &"kingdom"
+display_name = "Kingdom"
+description = "Sample faction built from primitive meshes."
+units = Array[ExtResource("15_5xr65")]([ExtResource("10_72qdi"), ExtResource("16_o8ofa"), ExtResource("17_720bs")])
+buildings = Array[ExtResource("2_l7un1")]([ExtResource("3_231cf"), ExtResource("4_jgkdd"), ExtResource("5_i6rv7"), ExtResource("6_ysubx"), ExtResource("7_tk3qe")])
+techs = Array[ExtResource("11_ha3sl")]([ExtResource("12_6bx5p"), ExtResource("13_avjuk"), ExtResource("14_cvf8c")])
+bonuses = Array[ExtResource("1_0upvt")]([SubResource("Resource_r523e")])
+starting_entities = Array[ExtResource("9_l12oc")]([ExtResource("3_231cf"), ExtResource("10_72qdi"), ExtResource("10_72qdi"), ExtResource("10_72qdi")])

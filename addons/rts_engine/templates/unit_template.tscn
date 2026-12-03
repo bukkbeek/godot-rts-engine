@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_unit.gd" id="1_xw3ni"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_cloth.tres" id="2_fn6u5"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_skin.tres" id="3_kijvm"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="4_fsxd7"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="5_nm81q"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="6_jb5lf"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_geri6"]
+radius = 0.28
+height = 1.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_1rsyq"]
+radius = 0.18
+height = 0.36
+
+[node name="UnitTemplate" type="Node3D" unique_id=1724760276]
+script = ExtResource("1_xw3ni")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=427730403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+material_override = ExtResource("2_fn6u5")
+mesh = SubResource("CapsuleMesh_geri6")
+
+[node name="Head" type="MeshInstance3D" parent="." unique_id=43788538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+material_override = ExtResource("3_kijvm")
+mesh = SubResource("SphereMesh_1rsyq")
+
+[node name="Health" type="Node" parent="." unique_id=2036864766]
+script = ExtResource("4_fsxd7")
+
+[node name="Selectable" type="Node" parent="." unique_id=372771631]
+script = ExtResource("5_nm81q")
+
+[node name="TeamColor" type="Node" parent="." unique_id=830531814]
+script = ExtResource("6_jb5lf")

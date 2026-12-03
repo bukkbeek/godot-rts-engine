@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RTSBuildingData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_ixnod"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_sq0hg"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_uv6df"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="4_cb7gr"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/iron_spears.tres" id="5_10oje"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/blacksmith.tscn" id="6_oacfn"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="7_eakv7"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="8_3d700"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="9_23vnr"]
+
+[sub_resource type="Resource" id="Resource_e26f2"]
+script = ExtResource("1_ixnod")
+amounts = Dictionary[StringName, int]({
+&"wood": 150
+})
+
+[resource]
+script = ExtResource("7_eakv7")
+footprint = Vector2i(3, 3)
+researches = Array[ExtResource("3_uv6df")]([ExtResource("4_cb7gr"), ExtResource("5_10oje")])
+id = &"blacksmith"
+display_name = "Blacksmith"
+description = "Research building for military upgrades."
+tags = Array[StringName]([&"research"])
+scene = ExtResource("6_oacfn")
+cost = SubResource("Resource_e26f2")
+build_time = 40.0
+max_health = 1200.0
+armor_type = &"building"
+vision_range = 6.0
+radius = 1.8

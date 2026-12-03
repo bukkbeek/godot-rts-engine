@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RTSDamageTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_damage_table.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+multipliers = Dictionary[StringName, Dictionary]({
+&"melee": {
+&"building": 0.25
+},
+&"pierce": {
+&"building": 0.1,
+&"heavy": 0.6
+},
+&"siege": {
+&"building": 3.0
+}
+})
+default_multiplier = 1.0

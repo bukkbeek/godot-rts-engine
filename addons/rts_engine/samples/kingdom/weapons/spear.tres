@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RTSWeaponData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="1_lblx4"]
+
+[resource]
+script = ExtResource("1_lblx4")
+display_name = "Spear"
+damage = 7.0
+attack_range = 0.9
+cooldown = 1.8

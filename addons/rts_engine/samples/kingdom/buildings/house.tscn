@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_building.gd" id="1_np4ym"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="2_655nm"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="3_h0y5j"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="4_t6goi"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="5_p354v"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="6_ushj7"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_production_component.gd" id="7_x6hvd"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_8vixs"]
+size = Vector3(2, 1.4, 2)
+
+[sub_resource type="PrismMesh" id="PrismMesh_owbjb"]
+size = Vector3(2.2, 0.9, 2.2)
+
+[node name="House" type="Node3D" unique_id=1924491356]
+script = ExtResource("1_np4ym")
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=151916156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+material_override = ExtResource("2_655nm")
+mesh = SubResource("BoxMesh_8vixs")
+
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=743547554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+material_override = ExtResource("3_h0y5j")
+mesh = SubResource("PrismMesh_owbjb")
+
+[node name="Health" type="Node" parent="." unique_id=491815794]
+script = ExtResource("4_t6goi")
+
+[node name="Selectable" type="Node" parent="." unique_id=1937887398]
+script = ExtResource("5_p354v")
+
+[node name="TeamColor" type="Node" parent="." unique_id=53268372]
+script = ExtResource("6_ushj7")
+
+[node name="Production" type="Node" parent="." unique_id=191007916]
+script = ExtResource("7_x6hvd")

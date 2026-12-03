@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_building.gd" id="1_f614i"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_stone.tres" id="2_ky51e"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="3_xqmc3"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_metal.tres" id="4_yxv7l"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="5_r2nm5"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="6_62l5d"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="7_uuvq3"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_production_component.gd" id="8_u80y0"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_8ad0b"]
+size = Vector3(3, 1.6, 3)
+
+[sub_resource type="PrismMesh" id="PrismMesh_4rcrp"]
+size = Vector3(3.2, 1, 3.2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_uond1"]
+top_radius = 0.25
+bottom_radius = 0.25
+height = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_y1ab4"]
+size = Vector3(0.5, 0.35, 0.25)
+
+[node name="Blacksmith" type="Node3D" unique_id=1703336106]
+script = ExtResource("1_f614i")
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=896567723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = ExtResource("2_ky51e")
+mesh = SubResource("BoxMesh_8ad0b")
+
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=523984637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+material_override = ExtResource("3_xqmc3")
+mesh = SubResource("PrismMesh_4rcrp")
+
+[node name="Chimney" type="MeshInstance3D" parent="." unique_id=676881712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.6, -1)
+material_override = ExtResource("2_ky51e")
+mesh = SubResource("CylinderMesh_uond1")
+
+[node name="Anvil" type="MeshInstance3D" parent="." unique_id=758341073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 1.8)
+material_override = ExtResource("4_yxv7l")
+mesh = SubResource("BoxMesh_y1ab4")
+
+[node name="Health" type="Node" parent="." unique_id=614506475]
+script = ExtResource("5_r2nm5")
+
+[node name="Selectable" type="Node" parent="." unique_id=94394146]
+script = ExtResource("6_62l5d")
+
+[node name="TeamColor" type="Node" parent="." unique_id=1593599167]
+script = ExtResource("7_uuvq3")
+
+[node name="Production" type="Node" parent="." unique_id=1360373742]
+script = ExtResource("8_u80y0")

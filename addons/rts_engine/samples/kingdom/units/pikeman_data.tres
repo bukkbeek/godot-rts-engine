@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="RTSUnitData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_ktrw4"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_4jslo"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_k4lvm"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/iron_spears.tres" id="4_of3a4"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/units/pikeman.tscn" id="5_l44te"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="6_dwk17"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="7_4ccbk"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/weapons/spear.tres" id="8_56c3m"]
+
+[sub_resource type="Resource" id="Resource_qwx83"]
+script = ExtResource("1_ktrw4")
+amounts = Dictionary[StringName, int]({
+&"food": 50,
+&"gold": 25
+})
+
+[resource]
+script = ExtResource("6_dwk17")
+move_speed = 3.8
+id = &"pikeman"
+display_name = "Pikeman"
+description = "Heavier infantry. Requires Iron Spears."
+tags = Array[StringName]([&"infantry", &"military", &"human"])
+scene = ExtResource("5_l44te")
+cost = SubResource("Resource_qwx83")
+build_time = 24.0
+required_techs = Array[ExtResource("3_k4lvm")]([ExtResource("4_of3a4")])
+max_health = 60.0
+armor_type = &"heavy"
+armor = 1.0
+vision_range = 7.0
+radius = 0.4
+weapons = Array[ExtResource("7_4ccbk")]([ExtResource("8_56c3m")])

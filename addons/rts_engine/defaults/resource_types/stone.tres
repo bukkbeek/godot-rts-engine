@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RTSResourceType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"stone"
+display_name = "Stone"
+color = Color(0.6, 0.6, 0.6, 1)
+starting_amount = 100

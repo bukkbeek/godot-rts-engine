@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="RTSTechData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_skotp"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="2_eloyv"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_ow6y4"]
+
+[sub_resource type="Resource" id="Resource_gfalc"]
+script = ExtResource("1_skotp")
+amounts = Dictionary[StringName, int]({
+&"food": 150,
+&"wood": 50
+})
+
+[sub_resource type="Resource" id="Resource_dkkrs"]
+script = ExtResource("2_eloyv")
+stat = &"gather_rate"
+operation = 1
+value = 1.2
+target_tags = Array[StringName]([&"villager"])
+
+[sub_resource type="Resource" id="Resource_u0co0"]
+script = ExtResource("2_eloyv")
+stat = &"move_speed"
+operation = 1
+value = 1.1
+target_tags = Array[StringName]([&"villager"])
+
+[resource]
+script = ExtResource("3_ow6y4")
+id = &"wheelbarrow"
+display_name = "Wheelbarrow"
+description = "Villagers gather 20% faster and move 10% faster."
+cost = SubResource("Resource_gfalc")
+research_time = 45.0
+modifiers = Array[ExtResource("2_eloyv")]([SubResource("Resource_dkkrs"), SubResource("Resource_u0co0")])

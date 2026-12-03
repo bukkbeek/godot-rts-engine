@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_unit.gd" id="1_74kce"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="2_5pj4n"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_skin.tres" id="3_1gua0"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_metal.tres" id="4_rashl"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="5_nakhg"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="6_dwkku"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="7_24qx7"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="8_6p7uj"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_lqwe7"]
+radius = 0.28
+height = 1.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_5a2ly"]
+radius = 0.18
+height = 0.36
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gd25x"]
+top_radius = 0.12
+bottom_radius = 0.2
+height = 0.25
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cj4qu"]
+top_radius = 0.03
+bottom_radius = 0.03
+height = 3.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_n7n0c"]
+top_radius = 0.0
+bottom_radius = 0.06
+height = 0.25
+
+[node name="Pikeman" type="Node3D" unique_id=268547985]
+script = ExtResource("1_74kce")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1788662528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+material_override = ExtResource("2_5pj4n")
+mesh = SubResource("CapsuleMesh_lqwe7")
+
+[node name="Head" type="MeshInstance3D" parent="." unique_id=111516774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+material_override = ExtResource("3_1gua0")
+mesh = SubResource("SphereMesh_5a2ly")
+
+[node name="Helmet" type="MeshInstance3D" parent="." unique_id=1808143084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 0)
+material_override = ExtResource("4_rashl")
+mesh = SubResource("CylinderMesh_gd25x")
+
+[node name="Pike" type="MeshInstance3D" parent="." unique_id=911117416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.4, 0)
+material_override = ExtResource("5_nakhg")
+mesh = SubResource("CylinderMesh_cj4qu")
+
+[node name="PikeTip" type="MeshInstance3D" parent="." unique_id=2118042027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 3, 0)
+material_override = ExtResource("4_rashl")
+mesh = SubResource("CylinderMesh_n7n0c")
+
+[node name="Health" type="Node" parent="." unique_id=2120528725]
+script = ExtResource("6_dwkku")
+
+[node name="Selectable" type="Node" parent="." unique_id=11922311]
+script = ExtResource("7_24qx7")
+
+[node name="TeamColor" type="Node" parent="." unique_id=1432407414]
+script = ExtResource("8_6p7uj")

@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_ground.tres" id="1_tffhw"]
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_match.gd" id="2_sleqb"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/sample_match_settings.tres" id="3_5w5bg"]
+
+[sub_resource type="Environment" id="Environment_sim2y"]
+background_mode = 1
+background_color = Color(0.6, 0.64, 0.68, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.82, 0.88, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 2
+tonemap_exposure = 0.95
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.5
+fog_enabled = true
+fog_light_color = Color(0.6, 0.64, 0.68, 1)
+fog_density = 0.004
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_pvfoi"]
+size = Vector2(120, 120)
+
+[node name="Sandbox" type="Node3D" unique_id=1264409636]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1785580111]
+environment = SubResource("Environment_sim2y")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=901554537]
+transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 0.9
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 120.0
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=705925685]
+material_override = ExtResource("1_tffhw")
+mesh = SubResource("PlaneMesh_pvfoi")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=1415469219]
+transform = Transform3D(1, 0, 0, 0, 0.6156615, 0.7880107, 0, -0.7880107, 0.6156615, 0, 38, 30)
+fov = 45.0
+
+[node name="Entities" type="Node3D" parent="." unique_id=79738284]
+
+[node name="StartPoints" type="Node3D" parent="." unique_id=1854271815]
+
+[node name="Player1" type="Marker3D" parent="StartPoints" unique_id=1719152024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 4)
+
+[node name="Player2" type="Marker3D" parent="StartPoints" unique_id=1243512383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -4)
+
+[node name="Match" type="Node" parent="." unique_id=1433476047 node_paths=PackedStringArray("start_points", "entities_root")]
+script = ExtResource("2_sleqb")
+settings = ExtResource("3_5w5bg")
+start_points = [NodePath("../StartPoints/Player1"), NodePath("../StartPoints/Player2")]
+entities_root = NodePath("../Entities")
