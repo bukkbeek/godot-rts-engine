@@ -17,13 +17,19 @@ var current_health: float = 1.0
 func _entity_ready() -> void:
 	max_health = maxf(entity.get_stat(&"max_health"), 1.0)
 	current_health = max_health
+	var building := entity as RTSBuilding
+	if building != null and not building.is_constructed:
+		current_health = max_health * (0.1 + 0.9 * building.construction_progress)
 	var player := entity.get_player()
 	if player != null and not player.tech_researched.is_connected(_on_tech_researched):
 		player.tech_researched.connect(_on_tech_researched)
 
 
 func _entity_owner_changed() -> void:
-	_entity_ready()
+	var player := entity.get_player()
+	if player != null and not player.tech_researched.is_connected(_on_tech_researched):
+		player.tech_researched.connect(_on_tech_researched)
+	_on_tech_researched(null)
 
 
 ## Applies damage after the damage table and armor. Returns the damage dealt.
@@ -50,6 +56,10 @@ func heal(amount: float) -> void:
 		return
 	current_health = minf(current_health + amount, max_health)
 	health_changed.emit(current_health, max_health)
+
+
+func is_damaged() -> bool:
+	return current_health < max_health
 
 
 func is_dead() -> bool:

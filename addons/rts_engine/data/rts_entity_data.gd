@@ -36,6 +36,10 @@ extends Resource
 @export_range(0.1, 50, 0.05) var radius: float = 0.5
 ## Weapons this entity can use. Empty = cannot attack.
 @export var weapons: Array[RTSWeaponData] = []
+## Added to every weapon's damage. Upgrades target this stat (e.g. "+1 attack").
+@export_range(-100, 1000, 0.1) var attack_bonus: float = 0.0
+## Blocks unit pathing (buildings, trees, mines). Units never block navigation.
+@export var blocks_navigation: bool = false
 
 
 ## True for [RTSUnitData]. Overridden by subclasses.

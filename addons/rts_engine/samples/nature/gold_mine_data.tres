@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RTSEntityData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_mmxqj"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="2_r6eon"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/nature/gold_mine.tscn" id="3_a8s1u"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_entity_data.gd" id="4_k7bte"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="5_3r7qs"]
+
+[sub_resource type="Resource" id="Resource_vuvw2"]
+script = ExtResource("1_mmxqj")
+
+[resource]
+script = ExtResource("4_k7bte")
+id = &"gold_mine"
+display_name = "Gold Mine"
+description = "Gold."
+tags = Array[StringName]([&"nature"])
+scene = ExtResource("3_a8s1u")
+cost = SubResource("Resource_vuvw2")
+build_time = 0.0
+max_health = 1.0
+vision_range = 0.0
+radius = 1.0
+blocks_navigation = true

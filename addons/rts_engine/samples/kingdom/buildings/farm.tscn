@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_building.gd" id="1_seykr"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_field.tres" id="2_i67b2"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_foliage.tres" id="3_xx57b"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="4_08m8u"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="5_2o8wl"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="6_ej2gp"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="7_n1d3j"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_resource_source_component.gd" id="8_6hbtb"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/food.tres" id="9_emtwy"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_2w1kx"]
+size = Vector3(3, 0.12, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nubf0"]
+size = Vector3(2.6, 0.18, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gxmnp"]
+size = Vector3(2.6, 0.18, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o36y0"]
+size = Vector3(2.6, 0.18, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cgwyv"]
+size = Vector3(2.6, 0.18, 0.25)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qqdvb"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.8
+
+[node name="Farm" type="Node3D" unique_id=131470040]
+script = ExtResource("1_seykr")
+
+[node name="Field" type="MeshInstance3D" parent="." unique_id=2145535577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = ExtResource("2_i67b2")
+mesh = SubResource("BoxMesh_2w1kx")
+
+[node name="Row0" type="MeshInstance3D" parent="." unique_id=1449462519]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -1.05)
+material_override = ExtResource("3_xx57b")
+mesh = SubResource("BoxMesh_nubf0")
+
+[node name="Row1" type="MeshInstance3D" parent="." unique_id=750517919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -0.35)
+material_override = ExtResource("3_xx57b")
+mesh = SubResource("BoxMesh_gxmnp")
+
+[node name="Row2" type="MeshInstance3D" parent="." unique_id=524907003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.35)
+material_override = ExtResource("3_xx57b")
+mesh = SubResource("BoxMesh_o36y0")
+
+[node name="Row3" type="MeshInstance3D" parent="." unique_id=1012025906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 1.05)
+material_override = ExtResource("3_xx57b")
+mesh = SubResource("BoxMesh_cgwyv")
+
+[node name="Post" type="MeshInstance3D" parent="." unique_id=851178329]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.4, 1.4)
+material_override = ExtResource("4_08m8u")
+mesh = SubResource("CylinderMesh_qqdvb")
+
+[node name="Health" type="Node" parent="." unique_id=645269166]
+script = ExtResource("5_2o8wl")
+
+[node name="Selectable" type="Node" parent="." unique_id=577461973]
+script = ExtResource("6_ej2gp")
+
+[node name="TeamColor" type="Node" parent="." unique_id=1395356927]
+script = ExtResource("7_n1d3j")
+
+[node name="ResourceSource" type="Node" parent="." unique_id=677479552]
+script = ExtResource("8_6hbtb")
+resource = ExtResource("9_emtwy")
+amount = 300
+owner_only = true

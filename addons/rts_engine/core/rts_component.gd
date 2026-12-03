@@ -23,3 +23,18 @@ func _entity_ready() -> void:
 ## Called when the entity changes owner.
 func _entity_owner_changed() -> void:
 	pass
+
+
+## Return true if this component executes [param order] (see [RTSUnit.issue]).
+func can_handle_order(_order: RTSOrder) -> bool:
+	return false
+
+
+## Starts executing [param order]. Call [method RTSUnit.complete_order] when done.
+func start_order(_order: RTSOrder) -> void:
+	pass
+
+
+## Stops whatever order this component is executing.
+func stop_order() -> void:
+	pass

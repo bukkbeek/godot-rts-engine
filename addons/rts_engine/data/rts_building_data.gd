@@ -32,6 +32,10 @@ extends RTSEntityData
 @export_range(1, 50, 1) var queue_size: int = 5
 
 
+func _init() -> void:
+	blocks_navigation = true
+
+
 func is_building() -> bool:
 	return true
 

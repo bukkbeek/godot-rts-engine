@@ -20,9 +20,14 @@ static var current: RTSMatch
 @export var entities_root: Node3D
 ## Spawn each faction's [member RTSFactionData.starting_entities] when the match starts.
 @export var spawn_starting_entities: bool = true
+## Half the playable size in meters (x, z), centered on the origin. Used for
+## placement checks, the camera and the minimap.
+@export var map_half_size: Vector2 = Vector2(60, 60)
 
 var players: Array[RTSPlayer] = []
 var started: bool = false
+## Spatial index of all registered entities.
+var grid := RTSSpatialGrid.new(8.0)
 
 var _entities: Array[RTSEntity] = []
 
@@ -94,6 +99,7 @@ func register_entity(entity: RTSEntity) -> void:
 	if _entities.has(entity):
 		return
 	_entities.append(entity)
+	grid.update(entity)
 	var player := get_player(entity.player_id)
 	if player != null:
 		player.track_entity(entity)
@@ -105,6 +111,7 @@ func unregister_entity(entity: RTSEntity) -> void:
 	if not _entities.has(entity):
 		return
 	_entities.erase(entity)
+	grid.remove(entity)
 	var player := get_player(entity.player_id)
 	if player != null:
 		player.untrack_entity(entity)
@@ -125,7 +132,8 @@ func transfer_entity(entity: RTSEntity, new_player_id: int) -> void:
 
 ## Instances [param data]'s scene for [param player_id] at [param position].
 ## Does not check costs or caps; production and placement do that.
-func spawn_entity(data: RTSEntityData, player_id: int, position: Vector3, yaw: float = 0.0, parent: Node = null) -> RTSEntity:
+## Set [param constructed] to false to place a building as a foundation.
+func spawn_entity(data: RTSEntityData, player_id: int, position: Vector3, yaw: float = 0.0, parent: Node = null, constructed: bool = true) -> RTSEntity:
 	if data == null or data.scene == null:
 		push_error("RTSMatch.spawn_entity: data or scene is missing.")
 		return null
@@ -137,11 +145,58 @@ func spawn_entity(data: RTSEntityData, player_id: int, position: Vector3, yaw: f
 		return null
 	entity.data = data
 	entity.player_id = player_id
+	if entity is RTSBuilding:
+		(entity as RTSBuilding).is_constructed = constructed
 	entity.position = position
 	entity.rotation.y = yaw
 	var target := parent if parent != null else _get_entities_root()
 	target.add_child(entity)
 	return entity
+
+
+#region Queries
+
+## Nearest enemy of [param entity] within [param radius] meters (edge distance).
+func find_nearest_enemy(entity: RTSEntity, radius: float) -> RTSEntity:
+	return grid.find_nearest(entity.global_position, radius + 6.0, func(other: RTSEntity) -> bool:
+		return entity.is_enemy_of(other) and not other.is_removed() \
+			and RTSMath.edge_distance(entity, other) <= radius)
+
+
+## Nearest completed building of [param player_id] that accepts [param resource_id].
+func find_nearest_drop_off(player_id: int, resource_id: StringName, position: Vector3) -> RTSBuilding:
+	var best: RTSBuilding = null
+	var best_distance := INF
+	var player := get_player(player_id)
+	for entity in _entities:
+		var building := entity as RTSBuilding
+		if building == null or not building.is_constructed or building.is_removed():
+			continue
+		if building.player_id != player_id and (player == null or not player.is_ally(building.get_player())):
+			continue
+		var accepts := false
+		for res in building.get_building_data().drop_off_for:
+			if res != null and res.id == resource_id:
+				accepts = true
+				break
+		if not accepts:
+			continue
+		var distance := RTSMath.flat_distance(building.global_position, position)
+		if distance < best_distance:
+			best_distance = distance
+			best = building
+	return best
+
+
+## Nearest resource source of [param resource_id] within [param radius] that
+## [param player_id] may gather from.
+func find_nearest_source(resource_id: StringName, position: Vector3, radius: float, player_id: int) -> RTSEntity:
+	var player := get_player(player_id)
+	return grid.find_nearest(position, radius, func(other: RTSEntity) -> bool:
+		var source := other.get_component(RTSResourceSourceComponent) as RTSResourceSourceComponent
+		return source != null and source.resource_id() == resource_id and source.can_be_gathered_by(player))
+
+#endregion
 
 
 func _get_entities_root() -> Node:

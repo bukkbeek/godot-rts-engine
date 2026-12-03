@@ -24,10 +24,15 @@ func get_building_data() -> RTSBuildingData:
 
 
 ## Adds construction progress. Returns true when this call completed the building.
+## Health grows with progress (a foundation starts at 10%).
 func add_construction_progress(amount: float) -> bool:
 	if is_constructed:
 		return false
+	var before := construction_progress
 	construction_progress = clampf(construction_progress + amount, 0.0, 1.0)
+	var health := get_component(RTSHealthComponent) as RTSHealthComponent
+	if health != null:
+		health.heal(health.max_health * 0.9 * (construction_progress - before))
 	if construction_progress >= 1.0:
 		complete_construction()
 		return true

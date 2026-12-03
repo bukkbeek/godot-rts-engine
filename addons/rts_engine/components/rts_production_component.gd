@@ -15,6 +15,8 @@ signal blocked(reason: String)
 
 ## Where trained units are sent. Null = no rally point.
 var rally_point: Variant = null
+## Entity clicked as rally point (e.g. a tree: villagers start gathering it).
+var rally_target: RTSEntity
 
 var _queue: Array[Resource] = []
 var _progress: float = 0.0
@@ -180,7 +182,21 @@ func _spawn_unit(unit: RTSUnitData) -> RTSEntity:
 	var forward := entity.global_transform.basis.z.normalized()
 	var distance := entity.data.radius + unit.radius + 0.5
 	var spawn_position := entity.global_position + forward * distance
-	return RTSMatch.current.spawn_entity(unit, entity.player_id, spawn_position, entity.rotation.y)
+	var spawned := RTSMatch.current.spawn_entity(unit, entity.player_id, spawn_position, entity.rotation.y)
+	_send_to_rally(spawned as RTSUnit)
+	return spawned
+
+
+func _send_to_rally(unit: RTSUnit) -> void:
+	if unit == null or rally_point == null:
+		return
+	if is_instance_valid(rally_target) and not rally_target.is_removed():
+		var gatherer := unit.get_component(RTSGathererComponent) as RTSGathererComponent
+		var source := rally_target.get_component(RTSResourceSourceComponent) as RTSResourceSourceComponent
+		if gatherer != null and source != null and gatherer.can_gather(source.resource_id()):
+			unit.issue(RTSOrder.gather(rally_target))
+			return
+	unit.issue(RTSOrder.move(rally_point))
 
 
 func _exit_tree() -> void:

@@ -10,16 +10,41 @@ How to use the RTS Engine framework and add your own content. For the internals,
 
 ## 2. Making a map
 
-A map is any 3D scene that contains:
+The quickest start is to duplicate `samples/sandbox/sandbox.tscn`. A map is any 3D scene that contains:
 
 | Node | Why |
 | --- | --- |
-| `RTSMatch` (Node) | Runs the match. Set **Settings** to an `RTSMatchSettings` resource |
+| `RTSMatch` (Node) | Runs the match. Set **Settings** to an `RTSMatchSettings` resource and **Map Half Size** to the playable area |
 | One `Node3D` or `Marker3D` per player | Start positions. Assign them, in player order, to **Start Points** on the match |
 | A `Node3D` for entities (optional) | Assign it to **Entities Root** to keep spawned units tidy |
-| Ground, light, camera, environment | As in any 3D scene |
+| `RTSNavigationBaker` | Bakes the navmesh. Put the ground's `StaticBody3D` in the group `rts_navigation_source` |
+| `RTSCameraRig` with a `Camera3D` child | The RTS camera |
+| `RTSPlayerController` | Mouse and keyboard input for the human player. Point **Camera** at the camera |
+| `RTSHud` (CanvasLayer) | The interface. Point **Controller** at the player controller |
+| Light and `WorldEnvironment` | As in any 3D scene |
 
 When the match starts, each player's faction `starting_entities` spawn at that player's start point. Buildings go on the point and units are lined up in front of them.
+
+### Resource nodes
+
+Trees, mines and berry bushes are ordinary entity scenes with an `RTSResourceSourceComponent` and `player_id = -1` (neutral). Drop the sample ones from `samples/nature/` into your map, or make your own: set **Resource** (for example `defaults/resource_types/wood.tres`) and **Amount**. A farm is a building with the same component and **Owner Only** turned on.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| WASD or arrows, mouse at the screen edge | Pan the camera |
+| Mouse wheel | Zoom |
+| Q / E, or middle mouse drag | Rotate the camera |
+| Left click, left drag | Select; drag selects units first |
+| Double click | Select all visible of that type |
+| Ctrl + 1 to 9, then 1 to 9 | Store and recall a control group |
+| Right click | Smart order: move, gather, build or repair, attack, set rally point |
+| Shift + right click | Queue the order |
+| Attack Move button, then left click | Attack-move |
+| Period | Select the next idle worker |
+| Delete | Destroy the selection |
+| Esc | Cancel placement or targeting |
 
 ## 3. Match settings
 

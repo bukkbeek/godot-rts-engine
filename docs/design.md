@@ -97,11 +97,37 @@ A component is a direct child `Node` of an entity that extends `RTSComponent`. I
 | `RTSSelectableComponent` | Done | Group `rts_selectable` and a selection ring in the owner's color |
 | `RTSTeamColorComponent` | Done | Sets the `team_color` instance uniform on every mesh that uses a ShaderMaterial |
 | `RTSProductionComponent` | Done | One queue for units and techs. Pays when an item is queued and refunds when it is cancelled. Units reserve population when training starts, and the queue blocks with reason `"population"` when full. Spawns in front of the building. Has a rally point |
-| `RTSMoverComponent` | Step 2 | NavigationServer3D agent with avoidance, formations and a command queue |
-| `RTSAttackComponent` | Step 2 | Weapons, auto-targeting through a spatial grid, stances |
-| `RTSGathererComponent` | Step 2 | Gather, carry, return to the nearest drop-off |
-| `RTSBuilderComponent` | Step 2 | Place foundations, construct, repair |
-| `RTSGarrisonComponent` | Step 2 or 3 | |
+| `RTSMoverComponent` | Done | `NavigationAgent3D` with RVO avoidance, `move_to`, `stop`, `face`, stuck detection. Falls back to straight-line movement when no navigation map exists. Keeps the spatial grid up to date |
+| `RTSAttackComponent` | Done | Uses the data's `weapons`. Auto-targets through the spatial grid. Stances: AGGRESSIVE, DEFENSIVE, STAND_GROUND (default for workers), PASSIVE. Ranged weapons fire `RTSProjectile` (homing, optional splash). Buildings with weapons (town center) shoot too |
+| `RTSGathererComponent` | Done | States IDLE, TO_SOURCE, GATHERING, TO_DROP_OFF. Carries up to `carry_capacity`, returns to the nearest constructed drop-off for that resource, then goes back. When a source runs out it looks for another within 20 m |
+| `RTSBuilderComponent` | Done | Constructs foundations and repairs damaged buildings. After finishing a drop-off or a farm it starts gathering there automatically |
+| `RTSResourceSourceComponent` | Done | Put on trees, mines, bushes or farms: `resource`, `amount`, `gather_multiplier`, `owner_only` (farms). The entity is destroyed when empty |
+| `RTSGarrisonComponent` | Later | |
+
+### 3.4.1 Orders
+
+`RTSOrder` is a small Resource: `type` (MOVE, ATTACK, ATTACK_MOVE, GATHER, BUILD), `position`, `target`. `RTSUnit.issue(order, queue)` replaces or appends to the unit's queue. The unit asks each component `can_handle_order(order)`, calls `start_order` on the one that accepts, and the component calls `unit.complete_order()` when it finishes. Shift-click queues orders. To add a new order type, add a component that handles it; nothing else changes.
+
+### 3.4.2 Navigation and space
+
+- `RTSNavigationBaker` (a `NavigationRegion3D`) bakes the navmesh from the `rts_navigation_source` group (static colliders) and rebakes asynchronously when a blocking entity appears or disappears. Agent radius 0.5, height 2.0, cell 0.25.
+- Every entity whose data has `blocks_navigation` (all buildings except farms) adds a carving `NavigationObstacle3D`.
+- `RTSSpatialGrid` (8 m cells, `RTSMatch.current.grid`) answers "nearest enemy / source / drop-off" queries without scanning every entity.
+
+### 3.4.3 Player control and HUD (`controller/`, `ui/`)
+
+- `RTSCameraRig`: WASD or arrows and screen-edge pan, wheel zoom (10 to 70 m), Q/E or middle-drag rotate, clamped to `RTSMatch.map_half_size`.
+- `RTSPlayerController`:
+  - left click or drag to select (drag prefers units), double-click selects every visible entity of that type, Ctrl+digit stores a control group, a digit recalls it
+  - right click gives the smart order (`get_default_order`): gather a source, build or repair a friendly foundation, attack an enemy, otherwise move in formation; buildings set their rally point
+  - the Attack Move button, then left click: attack-move. Period: next idle worker. Delete: destroy selection. Esc: cancel
+  - building placement: a ghost of the building, grid snapping, and `get_placement_error` (building_cap, cannot_afford, blocked). Placing spends the cost, spawns a foundation and orders the selected builders to it
+- `RTSHud` is built entirely in code from the data (no per-unit UI work):
+  - top bar: resources, population (red when full), match timer, player color and name
+  - selection panel (bottom left): single entity details or a grid of types with counts
+  - command card (bottom right): orders, buildable buildings, trainable units and techs with costs and tooltips explaining why an item is unavailable; the production queue with a progress bar (click to cancel)
+- `RTSWorldOverlay` draws health bars, construction progress and the drag rectangle.
+- `RTSTheme`: flat `StyleBoxFlat`, corner radius 0, dark neutral panels, crisp text at 1920x1080.
 
 ### 3.5 Team color
 
@@ -109,7 +135,7 @@ A component is a direct child `Node` of an entity that extends `RTSComponent`. I
 
 Shared materials are in `materials/`:
 - team-tinted: `team_full`, `team_cloth`, `team_trim`
-- neutral: `neutral_stone`, `neutral_wood`, `neutral_metal`, `neutral_skin`, `neutral_ground`
+- neutral: `neutral_stone`, `neutral_wood`, `neutral_metal`, `neutral_skin`, `neutral_ground`, `neutral_foliage`, `neutral_gold`, `neutral_berry`, `neutral_field`
 
 ### 3.6 Production rules (AoE-style)
 
@@ -144,8 +170,8 @@ Shared materials are in `materials/`:
 | Step | Scope | Status |
 | --- | --- | --- |
 | 1. Architecture and data model | Addon layout, data Resources, runtime core, health, selection, team color and production components, templates, sample faction, sandbox, tests, docs | **Done** |
-| 2. Playable core slice | RTS camera (WASD, edge pan, zoom, rotate), box and click selection, control groups, command queue, NavigationServer3D movement and formations, gathering and drop-off, building placement (ghost, grid, validity) and construction, combat, resource nodes (trees, mines, berries), HUD (flat, sharp-edged, 1080p) generated from Resources | Next |
-| 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions | Planned |
+| 2. Playable core slice | RTS camera (WASD, edge pan, zoom, rotate), box and click selection, control groups, command queue, NavigationServer3D movement and formations, gathering and drop-off, building placement (ghost, grid, validity) and construction, combat, resource nodes (trees, mines, berries), HUD (flat, sharp-edged, 1080p) generated from Resources | **Done** |
+| 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions | Next |
 | 4. Scale and end-user tooling | Fog of war, minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, MultiMesh and LOD), editor creation wizard and validation dock, docs | Planned |
 
 ## 6. Open questions

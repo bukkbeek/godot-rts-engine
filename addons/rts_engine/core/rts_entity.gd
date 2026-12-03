@@ -22,6 +22,8 @@ var _removed: bool = false
 
 func _ready() -> void:
 	add_to_group(&"rts_entities")
+	if data != null and data.blocks_navigation:
+		_add_navigation_obstacle()
 	for child in get_children():
 		if child is RTSComponent:
 			_components.append(child)
@@ -58,6 +60,22 @@ func _exit_tree() -> void:
 		_registered_match = null
 
 
+func _add_navigation_obstacle() -> void:
+	var obstacle := NavigationObstacle3D.new()
+	obstacle.name = "NavigationObstacle"
+	var radius := data.radius
+	var points := PackedVector3Array()
+	for i in 8:
+		var angle := TAU * i / 8.0
+		points.append(Vector3(cos(angle), 0, sin(angle)) * radius)
+	obstacle.vertices = points
+	obstacle.height = 3.0
+	obstacle.avoidance_enabled = false
+	obstacle.affect_navigation_mesh = true
+	obstacle.carve_navigation_mesh = true
+	add_child(obstacle)
+
+
 func _on_owner_changed() -> void:
 	for component in _components:
 		component._entity_owner_changed()
@@ -90,6 +108,19 @@ func get_stat(stat: StringName) -> float:
 		return player.get_stat(data, stat)
 	var value: Variant = data.get(stat) if data != null else null
 	return float(value) if value != null else 0.0
+
+
+## True for entities owned by an enemy of this entity's owner.
+func is_enemy_of(other: RTSEntity) -> bool:
+	if other == null or other == self or other.player_id < 0 or player_id < 0:
+		return false
+	var mine := get_player()
+	return mine != null and mine.is_enemy(other.get_player())
+
+
+## Returns all components (a copy).
+func get_components() -> Array[RTSComponent]:
+	return _components.duplicate()
 
 
 ## Removes the entity from the game.

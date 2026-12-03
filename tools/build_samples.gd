@@ -14,9 +14,10 @@ var _mats: Dictionary = {}
 
 
 func _init() -> void:
-	for name in ["team_full", "team_cloth", "team_trim", "neutral_skin", "neutral_stone", "neutral_wood", "neutral_metal", "neutral_ground"]:
+	for name in ["team_full", "team_cloth", "team_trim", "neutral_skin", "neutral_stone", "neutral_wood", "neutral_metal", "neutral_ground", "neutral_foliage", "neutral_gold", "neutral_berry", "neutral_field"]:
 		_mats[name] = load(MAT + name + ".tres")
 	_build_templates()
+	_build_nature()
 	_build_kingdom()
 	_build_sandbox()
 	print("build_samples: done")
@@ -94,12 +95,23 @@ func _entity_root(script_path: String, node_name: String) -> Node3D:
 	return root
 
 
-func _add_components(root: Node, is_building: bool) -> void:
+## Adds the standard components. [param extras] can contain "worker" (gatherer +
+## builder), "attack" (for buildings with weapons) and "no_production".
+func _add_components(root: Node, is_building: bool, extras: Array[String] = []) -> void:
 	_component(root, "Health", ADDON + "components/rts_health_component.gd")
 	_component(root, "Selectable", ADDON + "components/rts_selectable_component.gd")
 	_component(root, "TeamColor", ADDON + "components/rts_team_color_component.gd")
 	if is_building:
-		_component(root, "Production", ADDON + "components/rts_production_component.gd")
+		if not extras.has("no_production"):
+			_component(root, "Production", ADDON + "components/rts_production_component.gd")
+		if extras.has("attack"):
+			_component(root, "Attack", ADDON + "components/rts_attack_component.gd")
+	else:
+		_component(root, "Mover", ADDON + "components/rts_mover_component.gd")
+		_component(root, "Attack", ADDON + "components/rts_attack_component.gd")
+		if extras.has("worker"):
+			_component(root, "Gatherer", ADDON + "components/rts_gatherer_component.gd")
+			_component(root, "Builder", ADDON + "components/rts_builder_component.gd")
 
 
 func _pack(root: Node, path: String) -> PackedScene:
@@ -115,7 +127,9 @@ func _pack(root: Node, path: String) -> PackedScene:
 func _set_owner(node: Node, owner_node: Node) -> void:
 	for child in node.get_children():
 		child.owner = owner_node
-		_set_owner(child, owner_node)
+		# Children of instanced scenes belong to that scene, not to this one.
+		if child.scene_file_path == "":
+			_set_owner(child, owner_node)
 
 
 func _human(root: Node3D, body_material := "team_cloth") -> void:
@@ -138,6 +152,65 @@ func _build_templates() -> void:
 	_mesh(building, "Roof", _prism(Vector3(3.2, 1.2, 3.2)), "team_full", Vector3(0, 2.6, 0))
 	_add_components(building, true)
 	_pack(building, ADDON + "templates/building_template.tscn")
+
+#endregion
+
+
+#region Nature (neutral resource nodes)
+
+const NATURE := ADDON + "samples/nature/"
+var nature: Dictionary = {}
+
+
+func _nature_entry(id: StringName, display_name: String, description: String, radius: float, root: Node3D, resource_path: String, amount: int, multiplier := 1.0) -> void:
+	var data := RTSEntityData.new()
+	data.id = id
+	data.display_name = display_name
+	data.description = description
+	data.tags = [&"nature"]
+	data.cost = RTSCost.new()
+	data.build_time = 0.0
+	data.max_health = 1.0
+	data.radius = radius
+	data.vision_range = 0.0
+	data.blocks_navigation = true
+	_component(root, "Selectable", ADDON + "components/rts_selectable_component.gd")
+	var source := _component(root, "ResourceSource", ADDON + "components/rts_resource_source_component.gd")
+	source.resource = load(resource_path)
+	source.amount = amount
+	source.gather_rate_multiplier = multiplier
+	data.scene = _pack(root, NATURE + String(id) + ".tscn")
+	data.take_over_path(NATURE + String(id) + "_data.tres")
+	_save(data, NATURE + String(id) + "_data.tres")
+	nature[id] = data
+
+
+func _build_nature() -> void:
+	var root: Node3D
+	root = _entity_root(ADDON + "core/rts_entity.gd", "Tree")
+	_mesh(root, "Trunk", _cylinder(0.16, 1.2), "neutral_wood", Vector3(0, 0.6, 0))
+	_mesh(root, "Crown", _cylinder(0.75, 2.2, 0.0), "neutral_foliage", Vector3(0, 2.1, 0))
+	_mesh(root, "CrownTop", _cylinder(0.5, 1.4, 0.0), "neutral_foliage", Vector3(0, 2.9, 0))
+	_nature_entry(&"tree", "Tree", "Wood. Villagers chop it and carry logs to a town center or storehouse.", 0.6, root, ADDON + "defaults/resource_types/wood.tres", 100)
+
+	root = _entity_root(ADDON + "core/rts_entity.gd", "BerryBush")
+	_mesh(root, "Bush", _sphere(0.7), "neutral_foliage", Vector3(0, 0.55, 0))
+	for i in 5:
+		var angle := TAU * i / 5.0
+		_mesh(root, "Berry%d" % i, _sphere(0.12), "neutral_berry", Vector3(cos(angle) * 0.55, 0.75, sin(angle) * 0.55))
+	_nature_entry(&"berry_bush", "Berry Bush", "Food. Quick to gather, runs out fast.", 0.75, root, ADDON + "defaults/resource_types/food.tres", 125)
+
+	root = _entity_root(ADDON + "core/rts_entity.gd", "GoldMine")
+	_mesh(root, "Rock", _box(Vector3(1.6, 0.9, 1.4)), "neutral_stone", Vector3(0, 0.45, 0), Vector3(0, 20, 0))
+	_mesh(root, "Ore1", _box(Vector3(0.7, 0.6, 0.7)), "neutral_gold", Vector3(0.5, 0.8, 0.2), Vector3(10, 35, 5))
+	_mesh(root, "Ore2", _box(Vector3(0.5, 0.45, 0.5)), "neutral_gold", Vector3(-0.5, 0.7, -0.3), Vector3(-5, -20, 10))
+	_nature_entry(&"gold_mine", "Gold Mine", "Gold.", 1.0, root, ADDON + "defaults/resource_types/gold.tres", 800, 0.9)
+
+	root = _entity_root(ADDON + "core/rts_entity.gd", "StoneMine")
+	_mesh(root, "Rock1", _box(Vector3(1.4, 1.0, 1.2)), "neutral_stone", Vector3(0, 0.5, 0), Vector3(0, 15, 0))
+	_mesh(root, "Rock2", _box(Vector3(0.8, 0.7, 0.8)), "neutral_stone", Vector3(0.7, 0.35, 0.5), Vector3(0, -25, 8))
+	_mesh(root, "Rock3", _box(Vector3(0.6, 0.5, 0.6)), "neutral_metal", Vector3(-0.6, 0.3, -0.4), Vector3(5, 40, 0))
+	_nature_entry(&"stone_mine", "Stone Mine", "Stone. Slow to mine.", 1.0, root, ADDON + "defaults/resource_types/stone.tres", 350, 0.8)
 
 #endregion
 
@@ -356,13 +429,27 @@ func _build_kingdom() -> void:
 	lumber.drop_off_for = [wood, gold, stone]
 
 
+	var farm := RTSBuildingData.new()
+	farm.id = &"farm"
+	farm.display_name = "Farm"
+	farm.description = "Endless-ish food for one villager. Re-build when exhausted."
+	farm.tags = [&"economic", &"farm"]
+	farm.cost = _cost({&"wood": 60})
+	farm.build_time = 15.0
+	farm.max_health = 480.0
+	farm.armor_type = &"building"
+	farm.vision_range = 2.0
+	farm.radius = 1.6
+	farm.blocks_navigation = false
+	farm.footprint = Vector2i(3, 3)
+
 	# --- Scenes (primitive meshes)
 	var s: Node3D
 
 	s = _entity_root(ADDON + "core/rts_unit.gd", "Villager")
 	_human(s)
 	_mesh(s, "Basket", _cylinder(0.14, 0.22, 0.18), "neutral_wood", Vector3(0, 0.85, -0.3))
-	_add_components(s, false)
+	_add_components(s, false, ["worker"])
 	villager.scene = _pack(s, SAMPLE + "units/villager.tscn")
 
 	s = _entity_root(ADDON + "core/rts_unit.gd", "Spearman")
@@ -387,13 +474,13 @@ func _build_kingdom() -> void:
 	_mesh(s, "Roof", _prism(Vector3(4.4, 1.6, 4.4)), "team_full", Vector3(0, 3.6, 0))
 	_mesh(s, "Tower", _cylinder(0.6, 4.6), "neutral_stone", Vector3(1.8, 2.3, 1.8))
 	_mesh(s, "TowerCap", _cylinder(0.75, 1.0, 0.0), "team_full", Vector3(1.8, 5.1, 1.8))
-	_add_components(s, true)
+	_add_components(s, true, ["attack"])
 	town_center.scene = _pack(s, SAMPLE + "buildings/town_center.tscn")
 
 	s = _entity_root(ADDON + "core/rts_building.gd", "House")
 	_mesh(s, "Walls", _box(Vector3(2, 1.4, 2)), "neutral_wood", Vector3(0, 0.7, 0))
 	_mesh(s, "Roof", _prism(Vector3(2.2, 0.9, 2.2)), "team_full", Vector3(0, 1.85, 0))
-	_add_components(s, true)
+	_add_components(s, true, ["no_production"])
 	house.scene = _pack(s, SAMPLE + "buildings/house.tscn")
 
 	s = _entity_root(ADDON + "core/rts_building.gd", "Barracks")
@@ -419,11 +506,23 @@ func _build_kingdom() -> void:
 	_add_components(s, true)
 	lumber.scene = _pack(s, SAMPLE + "buildings/storehouse.tscn")
 
+	s = _entity_root(ADDON + "core/rts_building.gd", "Farm")
+	_mesh(s, "Field", _box(Vector3(3, 0.12, 3)), "neutral_field", Vector3(0, 0.06, 0))
+	for i in 4:
+		_mesh(s, "Row%d" % i, _box(Vector3(2.6, 0.18, 0.25)), "neutral_foliage", Vector3(0, 0.15, -1.05 + i * 0.7))
+	_mesh(s, "Post", _cylinder(0.08, 0.8), "team_full", Vector3(1.4, 0.4, 1.4))
+	_add_components(s, true, ["no_production"])
+	var farm_source := _component(s, "ResourceSource", ADDON + "components/rts_resource_source_component.gd")
+	farm_source.resource = food
+	farm_source.amount = 300
+	farm_source.owner_only = true
+	farm.scene = _pack(s, SAMPLE + "buildings/farm.tscn")
+
 	# Save data after scenes are assigned. Give every resource its path first so
 	# files reference each other externally instead of embedding copies.
 	var data_files := [[villager, "units/villager"], [spearman, "units/spearman"], [pikeman, "units/pikeman"],
 			[town_center, "buildings/town_center"], [house, "buildings/house"], [barracks, "buildings/barracks"],
-			[blacksmith, "buildings/blacksmith"], [lumber, "buildings/storehouse"]]
+			[blacksmith, "buildings/blacksmith"], [lumber, "buildings/storehouse"], [farm, "buildings/farm"]]
 	for pair in data_files:
 		(pair[0] as Resource).take_over_path(SAMPLE + pair[1] + "_data.tres")
 	for pair in data_files:
@@ -435,10 +534,10 @@ func _build_kingdom() -> void:
 	faction.display_name = "Kingdom"
 	faction.description = "Sample faction built from primitive meshes."
 	faction.units = [villager, spearman, pikeman]
-	faction.buildings = [town_center, house, barracks, blacksmith, lumber]
+	faction.buildings = [town_center, house, farm, lumber, barracks, blacksmith]
 	faction.techs = [wheelbarrow, padded, forging]
 	faction.bonuses = [_modifier(&"max_health", RTSStatModifier.Operation.MULTIPLY, 1.1, [&"landmark"])]
-	faction.starting_entities = [town_center, villager, villager, villager]
+	faction.starting_entities = [town_center, villager, villager, villager, villager, villager]
 	_save(faction, SAMPLE + "kingdom_faction.tres")
 
 	# --- Sample match settings (2 players)
@@ -465,6 +564,17 @@ func _build_kingdom() -> void:
 
 #region Sandbox scene
 
+func _place_nature(parent: Node3D, id: StringName, position: Vector3, yaw := 0.0) -> void:
+	var data: RTSEntityData = nature[id]
+	var node: RTSEntity = data.scene.instantiate()
+	node.data = data
+	node.player_id = -1
+	node.position = position
+	node.rotation.y = yaw
+	node.name = "%s_%d" % [String(id).to_pascal_case(), parent.get_child_count()]
+	parent.add_child(node)
+
+
 func _build_sandbox() -> void:
 	var root := Node3D.new()
 	root.name = "Sandbox"
@@ -474,15 +584,15 @@ func _build_sandbox() -> void:
 	env.background_color = Color(0.6, 0.64, 0.68)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.78, 0.82, 0.88)
-	env.ambient_light_energy = 0.35
+	env.ambient_light_energy = 0.3
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.95
+	env.tonemap_exposure = 0.8
 	env.ssao_enabled = true
 	env.ssao_radius = 1.5
 	env.ssao_intensity = 1.5
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.6, 0.64, 0.68)
-	env.fog_density = 0.004
+	env.fog_density = 0.0015
 	var world := WorldEnvironment.new()
 	world.name = "WorldEnvironment"
 	world.environment = env
@@ -491,38 +601,71 @@ func _build_sandbox() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-55, -35, 0)
-	sun.light_energy = 0.9
+	sun.light_energy = 0.8
 	sun.shadow_blur = 1.5
 	sun.light_color = Color(1.0, 0.97, 0.92)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 120.0
 	root.add_child(sun)
 
-	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(120, 120)
-	_mesh(root, "Ground", ground_mesh, "neutral_ground", Vector3.ZERO)
+	var navigation := NavigationRegion3D.new()
+	navigation.name = "Navigation"
+	navigation.set_script(load(ADDON + "core/rts_navigation_baker.gd"))
+	root.add_child(navigation)
 
-	var camera := Camera3D.new()
-	camera.name = "Camera"
-	camera.position = Vector3(0, 38, 30)
-	camera.rotation_degrees = Vector3(-52, 0, 0)
-	camera.fov = 45.0
-	root.add_child(camera)
+	var ground := StaticBody3D.new()
+	ground.name = "Ground"
+	ground.add_to_group(&"rts_navigation_source", true)
+	root.add_child(ground)
+	var ground_mesh := PlaneMesh.new()
+	ground_mesh.size = Vector2(130, 130)
+	_mesh(ground, "Mesh", ground_mesh, "neutral_ground", Vector3.ZERO)
+	var shape := CollisionShape3D.new()
+	shape.name = "Shape"
+	var box := BoxShape3D.new()
+	box.size = Vector3(130, 1, 130)
+	shape.shape = box
+	shape.position = Vector3(0, -0.5, 0)
+	ground.add_child(shape)
 
 	var entities := Node3D.new()
 	entities.name = "Entities"
+	entities.add_to_group(&"rts_navigation_source", true)
 	root.add_child(entities)
 
 	var starts := Node3D.new()
 	starts.name = "StartPoints"
 	root.add_child(starts)
 	var points: Array[Node3D] = []
-	for i in 2:
+	var bases := [Vector3(-30, 0, 18), Vector3(30, 0, -18)]
+	for i in bases.size():
 		var marker := Marker3D.new()
 		marker.name = "Player%d" % (i + 1)
-		marker.position = Vector3(-14 if i == 0 else 14, 0, 4 if i == 0 else -4)
+		marker.position = bases[i]
 		starts.add_child(marker)
 		points.append(marker)
+
+	# Nature: mirrored for fairness. Each base gets berries, gold, stone and a wood line.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in bases.size():
+		var base: Vector3 = bases[i]
+		var mirror := 1.0 if i == 0 else -1.0
+		for b in 5:
+			_place_nature(entities, &"berry_bush", base + Vector3(-9 + b * 1.6, 0, -7 + (b % 2) * 1.4) * mirror)
+		for g in 3:
+			_place_nature(entities, &"gold_mine", base + Vector3(10 + g * 2.1, 0, 8 + (g % 2)) * mirror, rng.randf() * TAU)
+		for t in 2:
+			_place_nature(entities, &"stone_mine", base + Vector3(-12 + t * 2.1, 0, 9) * mirror, rng.randf() * TAU)
+		for row in 3:
+			for t in 12:
+				var offset := Vector3(-16 + t * 1.5 + rng.randf_range(-0.3, 0.3), 0, -15 - row * 1.5 + rng.randf_range(-0.3, 0.3))
+				_place_nature(entities, &"tree", base + Vector3(offset.x, 0, offset.z) * mirror, rng.randf() * TAU)
+	# Center forest.
+	for t in 40:
+		var position := Vector3(rng.randf_range(-10, 10), 0, rng.randf_range(-6, 6))
+		if position.length() > 3.0:
+			_place_nature(entities, &"tree", position, rng.randf() * TAU)
 
 	var rts_match := Node.new()
 	rts_match.name = "Match"
@@ -531,6 +674,33 @@ func _build_sandbox() -> void:
 	rts_match.settings = load(ADDON + "samples/sample_match_settings.tres")
 	rts_match.entities_root = entities
 	rts_match.start_points = points
+	rts_match.map_half_size = Vector2(62, 62)
+
+	var rig := Node3D.new()
+	rig.name = "CameraRig"
+	rig.set_script(load(ADDON + "controller/rts_camera_rig.gd"))
+	rig.position = bases[0] + Vector3(0, 0, 4)
+	root.add_child(rig)
+	var camera := Camera3D.new()
+	camera.name = "Camera"
+	camera.fov = 45.0
+	camera.current = true
+	rig.add_child(camera)
+	rig.camera = camera
+	rig.bounds = Vector2(62, 62)
+
+	var controller := Node.new()
+	controller.name = "PlayerController"
+	controller.set_script(load(ADDON + "controller/rts_player_controller.gd"))
+	root.add_child(controller)
+	controller.camera = camera
+	controller.player_id = 0
+
+	var hud := CanvasLayer.new()
+	hud.name = "Hud"
+	hud.set_script(load(ADDON + "ui/rts_hud.gd"))
+	root.add_child(hud)
+	hud.controller = controller
 
 	_pack(root, ADDON + "samples/sandbox/sandbox.tscn")
 

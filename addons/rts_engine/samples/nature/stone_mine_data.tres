@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RTSEntityData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_ixpv2"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="2_v4621"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/nature/stone_mine.tscn" id="3_btvk5"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_entity_data.gd" id="4_pp58v"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="5_rnm4y"]
+
+[sub_resource type="Resource" id="Resource_26ddj"]
+script = ExtResource("1_ixpv2")
+
+[resource]
+script = ExtResource("4_pp58v")
+id = &"stone_mine"
+display_name = "Stone Mine"
+description = "Stone. Slow to mine."
+tags = Array[StringName]([&"nature"])
+scene = ExtResource("3_btvk5")
+cost = SubResource("Resource_26ddj")
+build_time = 0.0
+max_health = 1.0
+vision_range = 0.0
+radius = 1.0
+blocks_navigation = true

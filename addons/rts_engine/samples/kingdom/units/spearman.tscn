@@ -1,68 +1,76 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/rts_engine/core/rts_unit.gd" id="1_y26yt"]
-[ext_resource type="Material" path="res://addons/rts_engine/materials/team_cloth.tres" id="2_vm0es"]
-[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_skin.tres" id="3_t1e6p"]
-[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_metal.tres" id="4_aw0kv"]
-[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="5_bjbda"]
-[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="6_yoqwi"]
-[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="7_ihcr0"]
-[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="8_1k5u2"]
-[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="9_6xy20"]
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_unit.gd" id="1_t1e6p"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_cloth.tres" id="2_aw0kv"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_skin.tres" id="3_bjbda"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_metal.tres" id="4_yoqwi"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="5_ihcr0"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="6_1k5u2"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="7_6xy20"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="8_dy2ru"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="9_uemcl"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_mover_component.gd" id="10_ujxi8"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_attack_component.gd" id="11_s7s6q"]
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_dy2ru"]
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_rw10e"]
 radius = 0.28
 height = 1.4
 
-[sub_resource type="SphereMesh" id="SphereMesh_uemcl"]
+[sub_resource type="SphereMesh" id="SphereMesh_hmbom"]
 radius = 0.18
 height = 0.36
 
-[sub_resource type="SphereMesh" id="SphereMesh_ujxi8"]
+[sub_resource type="SphereMesh" id="SphereMesh_i8lck"]
 radius = 0.2
 height = 0.4
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_s7s6q"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_dcjof"]
 top_radius = 0.03
 bottom_radius = 0.03
 height = 2.2
 
-[sub_resource type="BoxMesh" id="BoxMesh_rw10e"]
+[sub_resource type="BoxMesh" id="BoxMesh_f4wls"]
 size = Vector3(0.08, 0.6, 0.45)
 
-[node name="Spearman" type="Node3D" unique_id=1548539986]
-script = ExtResource("1_y26yt")
+[node name="Spearman" type="Node3D" unique_id=825987639]
+script = ExtResource("1_t1e6p")
 
-[node name="Body" type="MeshInstance3D" parent="." unique_id=1358557120]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=529935508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-material_override = ExtResource("2_vm0es")
-mesh = SubResource("CapsuleMesh_dy2ru")
+material_override = ExtResource("2_aw0kv")
+mesh = SubResource("CapsuleMesh_rw10e")
 
-[node name="Head" type="MeshInstance3D" parent="." unique_id=1823829363]
+[node name="Head" type="MeshInstance3D" parent="." unique_id=674800941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
-material_override = ExtResource("3_t1e6p")
-mesh = SubResource("SphereMesh_uemcl")
+material_override = ExtResource("3_bjbda")
+mesh = SubResource("SphereMesh_hmbom")
 
-[node name="Helmet" type="MeshInstance3D" parent="." unique_id=1004771380]
+[node name="Helmet" type="MeshInstance3D" parent="." unique_id=1183682382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
-material_override = ExtResource("4_aw0kv")
-mesh = SubResource("SphereMesh_ujxi8")
+material_override = ExtResource("4_yoqwi")
+mesh = SubResource("SphereMesh_i8lck")
 
-[node name="Spear" type="MeshInstance3D" parent="." unique_id=871340151]
+[node name="Spear" type="MeshInstance3D" parent="." unique_id=821833625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.1, 0)
-material_override = ExtResource("5_bjbda")
-mesh = SubResource("CylinderMesh_s7s6q")
+material_override = ExtResource("5_ihcr0")
+mesh = SubResource("CylinderMesh_dcjof")
 
-[node name="Shield" type="MeshInstance3D" parent="." unique_id=1159395013]
+[node name="Shield" type="MeshInstance3D" parent="." unique_id=319915916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.85, 0.05)
-material_override = ExtResource("6_yoqwi")
-mesh = SubResource("BoxMesh_rw10e")
+material_override = ExtResource("6_1k5u2")
+mesh = SubResource("BoxMesh_f4wls")
 
-[node name="Health" type="Node" parent="." unique_id=1879473742]
-script = ExtResource("7_ihcr0")
+[node name="Health" type="Node" parent="." unique_id=1933545568]
+script = ExtResource("7_6xy20")
 
-[node name="Selectable" type="Node" parent="." unique_id=89021351]
-script = ExtResource("8_1k5u2")
+[node name="Selectable" type="Node" parent="." unique_id=1912400991]
+script = ExtResource("8_dy2ru")
 
-[node name="TeamColor" type="Node" parent="." unique_id=1607788855]
-script = ExtResource("9_6xy20")
+[node name="TeamColor" type="Node" parent="." unique_id=106021329]
+script = ExtResource("9_uemcl")
+
+[node name="Mover" type="Node" parent="." unique_id=89898549]
+script = ExtResource("10_ujxi8")
+
+[node name="Attack" type="Node" parent="." unique_id=1405006633]
+script = ExtResource("11_s7s6q")

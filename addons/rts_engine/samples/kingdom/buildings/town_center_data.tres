@@ -43,3 +43,4 @@ armor = 3.0
 vision_range = 12.0
 radius = 2.4
 weapons = Array[ExtResource("13_j5p05")]([ExtResource("14_vibip")])
+blocks_navigation = true

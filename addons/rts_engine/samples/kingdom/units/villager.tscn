@@ -1,49 +1,65 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/rts_engine/core/rts_unit.gd" id="1_h72y2"]
-[ext_resource type="Material" path="res://addons/rts_engine/materials/team_cloth.tres" id="2_334ey"]
-[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_skin.tres" id="3_x0tyi"]
-[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="4_4rti6"]
-[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="5_yhj8l"]
-[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="6_hndms"]
-[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="7_tiyf6"]
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_unit.gd" id="1_yhj8l"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_cloth.tres" id="2_hndms"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_skin.tres" id="3_tiyf6"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="4_pv4ht"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="5_vf01s"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="6_ofndy"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="7_ek8nc"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_mover_component.gd" id="8_0h388"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_attack_component.gd" id="9_lh6vv"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_gatherer_component.gd" id="10_2falu"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_builder_component.gd" id="11_keetu"]
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_pv4ht"]
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_m44ws"]
 radius = 0.28
 height = 1.4
 
-[sub_resource type="SphereMesh" id="SphereMesh_vf01s"]
+[sub_resource type="SphereMesh" id="SphereMesh_q377q"]
 radius = 0.18
 height = 0.36
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_ofndy"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_qohyt"]
 top_radius = 0.18
 bottom_radius = 0.14
 height = 0.22
 
-[node name="Villager" type="Node3D" unique_id=1396425937]
-script = ExtResource("1_h72y2")
+[node name="Villager" type="Node3D" unique_id=1148354391]
+script = ExtResource("1_yhj8l")
 
-[node name="Body" type="MeshInstance3D" parent="." unique_id=1034297955]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=115666033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-material_override = ExtResource("2_334ey")
-mesh = SubResource("CapsuleMesh_pv4ht")
+material_override = ExtResource("2_hndms")
+mesh = SubResource("CapsuleMesh_m44ws")
 
-[node name="Head" type="MeshInstance3D" parent="." unique_id=1196251633]
+[node name="Head" type="MeshInstance3D" parent="." unique_id=1379257813]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
-material_override = ExtResource("3_x0tyi")
-mesh = SubResource("SphereMesh_vf01s")
+material_override = ExtResource("3_tiyf6")
+mesh = SubResource("SphereMesh_q377q")
 
-[node name="Basket" type="MeshInstance3D" parent="." unique_id=701140779]
+[node name="Basket" type="MeshInstance3D" parent="." unique_id=1667791814]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.3)
-material_override = ExtResource("4_4rti6")
-mesh = SubResource("CylinderMesh_ofndy")
+material_override = ExtResource("4_pv4ht")
+mesh = SubResource("CylinderMesh_qohyt")
 
-[node name="Health" type="Node" parent="." unique_id=869583101]
-script = ExtResource("5_yhj8l")
+[node name="Health" type="Node" parent="." unique_id=107695814]
+script = ExtResource("5_vf01s")
 
-[node name="Selectable" type="Node" parent="." unique_id=1187308832]
-script = ExtResource("6_hndms")
+[node name="Selectable" type="Node" parent="." unique_id=1646656976]
+script = ExtResource("6_ofndy")
 
-[node name="TeamColor" type="Node" parent="." unique_id=603781686]
-script = ExtResource("7_tiyf6")
+[node name="TeamColor" type="Node" parent="." unique_id=1205110743]
+script = ExtResource("7_ek8nc")
+
+[node name="Mover" type="Node" parent="." unique_id=1035157883]
+script = ExtResource("8_0h388")
+
+[node name="Attack" type="Node" parent="." unique_id=1361180320]
+script = ExtResource("9_lh6vv")
+
+[node name="Gatherer" type="Node" parent="." unique_id=418165288]
+script = ExtResource("10_2falu")
+
+[node name="Builder" type="Node" parent="." unique_id=626213756]
+script = ExtResource("11_keetu")

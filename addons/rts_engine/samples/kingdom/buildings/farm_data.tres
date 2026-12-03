@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RTSBuildingData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_2ml3n"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_fbt1k"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_3t17l"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/farm.tscn" id="4_wch52"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="5_qkbvd"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="6_hv1kg"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="7_t3o0o"]
+
+[sub_resource type="Resource" id="Resource_knjae"]
+script = ExtResource("1_2ml3n")
+amounts = Dictionary[StringName, int]({
+&"wood": 60
+})
+
+[resource]
+script = ExtResource("5_qkbvd")
+footprint = Vector2i(3, 3)
+id = &"farm"
+display_name = "Farm"
+description = "Endless-ish food for one villager. Re-build when exhausted."
+tags = Array[StringName]([&"economic", &"farm"])
+scene = ExtResource("4_wch52")
+cost = SubResource("Resource_knjae")
+build_time = 15.0
+max_health = 480.0
+armor_type = &"building"
+vision_range = 2.0
+radius = 1.6

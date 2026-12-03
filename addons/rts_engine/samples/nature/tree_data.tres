@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RTSEntityData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_p0rxc"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="2_2gvdi"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/nature/tree.tscn" id="3_350ni"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_entity_data.gd" id="4_3mr1w"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="5_vj01e"]
+
+[sub_resource type="Resource" id="Resource_twaap"]
+script = ExtResource("1_p0rxc")
+
+[resource]
+script = ExtResource("4_3mr1w")
+id = &"tree"
+display_name = "Tree"
+description = "Wood. Villagers chop it and carry logs to a town center or storehouse."
+tags = Array[StringName]([&"nature"])
+scene = ExtResource("3_350ni")
+cost = SubResource("Resource_twaap")
+build_time = 0.0
+max_health = 1.0
+vision_range = 0.0
+radius = 0.6
+blocks_navigation = true

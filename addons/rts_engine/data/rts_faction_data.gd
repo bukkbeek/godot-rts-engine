@@ -22,7 +22,11 @@ extends Resource
 
 ## True when [param data] is part of this faction's roster.
 func has_entity(data: RTSEntityData) -> bool:
-	return units.has(data) or buildings.has(data)
+	if data is RTSUnitData:
+		return units.has(data)
+	if data is RTSBuildingData:
+		return buildings.has(data)
+	return false
 
 
 ## Returns human-readable problems with this faction and its roster (empty = valid).

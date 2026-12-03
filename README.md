@@ -4,12 +4,12 @@ A simple, data-driven, plug-and-play framework for building Age of Empires-style
 
 Units, buildings, techs and factions are Godot Resources (`.tres`) plus scenes (`.tscn`). To add a new unit you duplicate a template scene, swap the mesh, fill in a Resource and list it in a faction. There is no engine code to touch.
 
-> **Status:** step 1 of 4 (architecture and data model) is done. See [docs/changelog.md](docs/changelog.md).
+> **Status:** steps 1 and 2 of 4 are done: the data model and a playable core (camera, selection, orders, gathering, building, combat and HUD). See [docs/changelog.md](docs/changelog.md).
 
 ## Quick start
 
 1. Open the project in Godot 4.7. The **RTS Engine** plugin is already enabled.
-2. Press **F5** to run the sandbox (`addons/rts_engine/samples/sandbox/sandbox.tscn`). Two players start with a town center and three villagers each.
+2. Press **F5** to run the sandbox (`addons/rts_engine/samples/sandbox/sandbox.tscn`). Two players start with a town center and five villagers each. Controls are in the [user guide](docs/user-guide.md#controls).
 3. Run the tests headlessly:
    ```
    godot --headless --path . --script res://tests/run_tests.gd
@@ -33,7 +33,9 @@ Copy `addons/rts_engine/` into your project and enable the plugin in **Project S
 addons/rts_engine/     The framework (copy this folder into any project)
   data/                Resource classes: unit, building, tech, faction, match settings...
   core/                Runtime: RTSMatch, RTSPlayer, RTSEntity, RTSUnit, RTSBuilding
-  components/          Behaviour nodes: health, selection, team color, production...
+  components/          Behaviour nodes: health, selection, team color, production, mover, attack, gatherer, builder...
+  controller/          Camera rig and the human player controller
+  ui/                  Flat HUD, world overlay and theme
   shaders/ materials/  Team color shader and neutral placeholder materials
   templates/           Starting scenes for new units and buildings
   defaults/            Default resource types, 8-color palette, cap rule, damage table

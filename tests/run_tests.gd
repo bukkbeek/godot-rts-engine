@@ -25,6 +25,12 @@ func _run() -> void:
 	await _test_production_and_population()
 	await _test_research_and_modifiers()
 	await _test_health_and_destroy()
+	_test_formation()
+	await _test_movement_and_order_queue()
+	await _test_gathering()
+	await _test_placement_and_construction()
+	await _test_combat()
+	await _test_rally_point()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -90,6 +96,19 @@ func _test_sample_data_is_valid() -> void:
 		_check(node is RTSEntity, "%s scene root is an RTSEntity" % entry.id)
 		node.free()
 
+func _test_formation() -> void:
+	_begin("formation offsets")
+	var offsets := RTSMath.formation_offsets(9, 1.5, Vector3.FORWARD)
+	_check_eq(offsets.size(), 9, "one slot per unit")
+	var center := Vector3.ZERO
+	for offset in offsets:
+		center += offset
+	_check((center / 9.0).length() < 0.01, "formation is centered")
+	var unique := {}
+	for offset in offsets:
+		unique[Vector2i(roundi(offset.x * 10), roundi(offset.z * 10))] = true
+	_check_eq(unique.size(), 9, "no two slots overlap")
+
 #endregion
 
 
@@ -101,6 +120,20 @@ func _start_sandbox() -> Node:
 	await process_frame
 	await process_frame
 	return sandbox
+
+
+## Runs the simulation for [param seconds] of game time (sped up).
+func _simulate(seconds: float) -> void:
+	Engine.time_scale = 10.0
+	var elapsed := 0.0
+	while elapsed < seconds:
+		await physics_frame
+		elapsed += 1.0 / Engine.physics_ticks_per_second * Engine.time_scale
+	Engine.time_scale = 1.0
+
+
+func _controller(sandbox: Node) -> RTSPlayerController:
+	return sandbox.get_node("PlayerController") as RTSPlayerController
 
 
 func _stop_sandbox(sandbox: Node) -> void:
@@ -126,9 +159,13 @@ func _test_match_setup() -> void:
 	_check_eq(p0.unit_cap, 150, "unit cap")
 	_check_eq(p0.building_cap, 150, "building cap")
 	_check_eq(p0.get_resource(&"food"), 200, "starting food")
-	_check_eq(p0.unit_count, 3, "3 starting villagers")
+	var starting_units := 0
+	for data in p0.faction.starting_entities:
+		if data is RTSUnitData:
+			starting_units += 1
+	_check_eq(p0.unit_count, starting_units, "starting units spawned")
 	_check_eq(p0.building_count, 1, "1 town center")
-	_check_eq(p0.population_used, 3, "population used")
+	_check_eq(p0.population_used, starting_units, "population used")
 	_check_eq(p0.population_provided, 5, "town center provides 5")
 	_check(p0.color != rts_match.get_player(1).color, "players have different colors")
 	var tc := _find_entity(rts_match, 0, &"town_center")
@@ -148,34 +185,34 @@ func _test_production_and_population() -> void:
 	var production := tc.get_component(RTSProductionComponent) as RTSProductionComponent
 	var villager: RTSUnitData = load(SAMPLE + "units/villager_data.tres")
 	var spearman: RTSUnitData = load(SAMPLE + "units/spearman_data.tres")
+	var house: RTSBuildingData = load(SAMPLE + "buildings/house_data.tres")
+	var start_units := p0.unit_count
 
 	_check_eq(production.get_queue_error(spearman), "not_trainable_here", "town center cannot train spearmen")
+	var food := p0.get_resource(&"food")
 	_check(production.enqueue(villager), "queue villager")
-	_check_eq(p0.get_resource(&"food"), 150, "paid 50 food")
+	_check_eq(p0.get_resource(&"food"), food - 50, "paid 50 food")
+
+	# Fill population to capacity, then training must wait.
+	while p0.population_used < p0.get_population_capacity():
+		rts_match.spawn_entity(villager, 0, Vector3(-20, 0, 30))
+	production.advance(30.0)
+	_check_eq(production.get_blocked_reason(), "population", "blocked by population")
+	var units_before := p0.unit_count
+
+	# A house adds capacity and unblocks the queue.
+	var capacity := p0.get_population_capacity()
+	rts_match.spawn_entity(house, 0, Vector3(-40, 0, 40))
+	_check_eq(p0.get_population_capacity(), capacity + 5, "house adds 5")
 	production.advance(1.0)
 	_check_eq(p0.population_reserved, 1, "population reserved while training")
 	production.advance(30.0)
-	_check_eq(p0.unit_count, 4, "villager spawned")
+	_check_eq(p0.unit_count, units_before + 1, "queue resumed after house")
 	_check_eq(p0.population_reserved, 0, "reservation released")
-
-	# Fill population: 4 used of 5. One more fits, the next is blocked.
-	p0.add_resource(&"food", 1000)
-	production.enqueue(villager)
-	production.enqueue(villager)
-	production.advance(30.0)
-	_check_eq(p0.unit_count, 5, "fifth villager spawned")
-	production.advance(30.0)
-	_check_eq(production.get_blocked_reason(), "population", "blocked by population")
-	_check_eq(p0.unit_count, 5, "no unit over population")
-
-	# A house adds capacity and unblocks the queue.
-	var house: RTSBuildingData = load(SAMPLE + "buildings/house_data.tres")
-	rts_match.spawn_entity(house, 0, Vector3(5, 0, 5))
-	_check_eq(p0.get_population_capacity(), 10, "house adds 5")
-	production.advance(30.0)
-	_check_eq(p0.unit_count, 6, "queue resumed after house")
+	_check(start_units > 0, "faction has starting units")
 
 	# Cancel refunds.
+	p0.add_resource(&"food", 500)
 	var food_before := p0.get_resource(&"food")
 	production.enqueue(villager)
 	production.cancel(0)
@@ -183,29 +220,27 @@ func _test_production_and_population() -> void:
 
 	# Cap limits capacity even with many houses.
 	for i in 40:
-		rts_match.spawn_entity(house, 0, Vector3(i, 0, 20))
+		rts_match.spawn_entity(house, 0, Vector3(-50 + i * 2.5, 0, 50))
 	_check_eq(p0.get_population_capacity(), 150, "capacity limited by unit cap")
-
 	await _stop_sandbox(sandbox)
 
 	_begin("construction progress activates buildings")
 	sandbox = await _start_sandbox()
 	rts_match = RTSMatch.current
 	var p1 := rts_match.get_player(1)
-	var scene: PackedScene = house.scene
-	var building := scene.instantiate() as RTSBuilding
-	building.data = house
-	building.player_id = 1
-	building.is_constructed = false
-	rts_match.entities_root.add_child(building)
-	_check_eq(p1.population_provided, 5, "foundation adds no population")
-	var tc1 := _find_entity(rts_match, 1, &"town_center")
-	_check(building.get_component(RTSProductionComponent).get_queue_error(null) == "not_constructed", "foundation cannot produce")
-	building.add_construction_progress(0.5)
-	_check(not building.is_constructed, "half built")
-	_check(building.add_construction_progress(0.5), "completes")
-	_check_eq(p1.population_provided, 10, "completed house adds population")
-	_check(tc1 != null, "player 1 town center exists")
+	var provided := p1.population_provided
+	var foundation := rts_match.spawn_entity(house, 1, Vector3(40, 0, -40), 0.0, null, false) as RTSBuilding
+	_check_eq(p1.population_provided, provided, "foundation adds no population")
+	var health := foundation.get_component(RTSHealthComponent) as RTSHealthComponent
+	_check(health.current_health < health.max_health * 0.2, "foundation starts with low health")
+	var barracks: RTSBuildingData = load(SAMPLE + "buildings/barracks_data.tres")
+	var barracks_site := rts_match.spawn_entity(barracks, 1, Vector3(45, 0, -45), 0.0, null, false)
+	_check_eq((barracks_site.get_component(RTSProductionComponent) as RTSProductionComponent).get_queue_error(spearman), "not_constructed", "foundation cannot produce")
+	foundation.add_construction_progress(0.5)
+	_check(not foundation.is_constructed, "half built")
+	_check(foundation.add_construction_progress(0.5), "completes")
+	_check_eq(p1.population_provided, provided + 5, "completed house adds population")
+	_check(is_equal_approx(health.current_health, health.max_health), "completed building at full health")
 	await _stop_sandbox(sandbox)
 
 
@@ -277,6 +312,135 @@ func _test_health_and_destroy() -> void:
 	await process_frame
 	_check_eq(p1.get_population_capacity(), 5, "destroyed house removes population")
 	_check_eq(p1.building_count, 1, "building count updated")
+	await _stop_sandbox(sandbox)
+
+
+
+func _test_movement_and_order_queue() -> void:
+	_begin("movement, order queue and stop")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var spearman: RTSUnitData = load(SAMPLE + "units/spearman_data.tres")
+	var unit := rts_match.spawn_entity(spearman, 0, Vector3(-30, 0, 40)) as RTSUnit
+	var a := Vector3(-24, 0, 40)
+	var b := Vector3(-24, 0, 34)
+	unit.issue(RTSOrder.move(a))
+	unit.issue(RTSOrder.move(b), true)
+	_check_eq(unit.get_queued_orders().size(), 1, "second move is queued")
+	await _simulate(8.0)
+	_check(RTSMath.flat_distance(unit.global_position, b) < 1.0, "reached the queued waypoint (at %s)" % unit.global_position)
+	_check(unit.is_idle(), "idle after the queue")
+	unit.issue(RTSOrder.move(Vector3(-40, 0, 40)))
+	await _simulate(0.5)
+	unit.stop()
+	var stopped_at := unit.global_position
+	await _simulate(1.0)
+	_check(RTSMath.flat_distance(unit.global_position, stopped_at) < 0.2, "stop halts movement")
+	await _stop_sandbox(sandbox)
+
+
+func _test_gathering() -> void:
+	_begin("villagers gather, carry and drop off")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var p0 := rts_match.get_player(0)
+	var villager := _find_entity(rts_match, 0, &"villager") as RTSUnit
+	var bush := rts_match.find_nearest_source(&"food", villager.global_position, 40.0, 0)
+	_check(bush != null, "a berry bush near the base")
+	var source := bush.get_component(RTSResourceSourceComponent) as RTSResourceSourceComponent
+	var start_amount := source.amount
+	var food := p0.get_resource(&"food")
+	var gatherer := villager.get_component(RTSGathererComponent) as RTSGathererComponent
+	villager.issue(RTSOrder.gather(bush))
+	_check(villager.current_order != null and villager.current_order.type == RTSOrder.Type.GATHER, "gather order accepted")
+	await _simulate(60.0)
+	_check(p0.get_resource(&"food") > food, "food was delivered (%d -> %d)" % [food, p0.get_resource(&"food")])
+	_check(source.amount < start_amount, "bush was depleted a bit")
+	_check(gatherer.state != RTSGathererComponent.State.IDLE, "still working")
+	# A spearman cannot gather.
+	var spearman: RTSUnitData = load(SAMPLE + "units/spearman_data.tres")
+	var soldier := rts_match.spawn_entity(spearman, 0, villager.global_position) as RTSUnit
+	soldier.issue(RTSOrder.gather(bush))
+	_check(soldier.current_order == null, "soldiers ignore gather orders")
+	await _stop_sandbox(sandbox)
+
+
+func _test_placement_and_construction() -> void:
+	_begin("placing a building and constructing it")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var p0 := rts_match.get_player(0)
+	var controller := _controller(sandbox)
+	var house: RTSBuildingData = load(SAMPLE + "buildings/house_data.tres")
+	var tc := _find_entity(rts_match, 0, &"town_center")
+	_check_eq(controller.get_placement_error(house, tc.global_position), "blocked", "cannot place on the town center")
+	var builders: Array[RTSEntity] = []
+	for entity in rts_match.get_entities(0):
+		if entity.data.id == &"villager" and builders.size() < 2:
+			builders.append(entity)
+	controller.set_selection(builders)
+	var spot := controller.snap_position(tc.global_position + Vector3(0, 0, 9), house)
+	var wood := p0.get_resource(&"wood")
+	var capacity := p0.get_population_capacity()
+	var foundation := controller.place_building(house, spot)
+	_check(foundation != null, "foundation placed")
+	_check_eq(p0.get_resource(&"wood"), wood - 25, "house cost paid")
+	_check(not foundation.is_constructed, "starts as a foundation")
+	_check((builders[0] as RTSUnit).current_order != null, "builders got a build order")
+	await _simulate(30.0)
+	_check(foundation.is_constructed, "two villagers finished the house (progress %.2f)" % foundation.construction_progress)
+	_check_eq(p0.get_population_capacity(), capacity + 5, "house adds population")
+	p0.add_resource(&"wood", -p0.get_resource(&"wood"))
+	_check_eq(controller.get_placement_error(house, spot + Vector3(6, 0, 0)), "cannot_afford", "needs wood")
+	await _stop_sandbox(sandbox)
+
+
+func _test_combat() -> void:
+	_begin("combat: melee units fight, towers shoot")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var spearman: RTSUnitData = load(SAMPLE + "units/spearman_data.tres")
+	var pikeman: RTSUnitData = load(SAMPLE + "units/pikeman_data.tres")
+	var mine := rts_match.spawn_entity(pikeman, 0, Vector3(0, 0, 30)) as RTSUnit
+	var theirs := rts_match.spawn_entity(spearman, 1, Vector3(3, 0, 30)) as RTSUnit
+	mine.issue(RTSOrder.attack(theirs))
+	await _simulate(20.0)
+	_check(not is_instance_valid(theirs) or theirs.is_removed(), "the pikeman killed the spearman")
+	_check(mine.is_idle(), "attacker is idle after the kill")
+	# Idle aggressive units acquire targets on their own.
+	var intruder := rts_match.spawn_entity(spearman, 1, mine.global_position + Vector3(4, 0, 0)) as RTSUnit
+	await _simulate(3.0)
+	var attack := mine.get_component(RTSAttackComponent) as RTSAttackComponent
+	_check(attack.target == intruder or not is_instance_valid(intruder), "idle unit auto-targets an enemy in vision")
+	# The town center shoots arrows at enemies in range.
+	var tc := _find_entity(rts_match, 0, &"town_center")
+	var raider := rts_match.spawn_entity(spearman, 1, tc.global_position + Vector3(0, 0, 5)) as RTSUnit
+	var raider_health := raider.get_component(RTSHealthComponent) as RTSHealthComponent
+	raider.issue(RTSOrder.move(raider.global_position))
+	await _simulate(6.0)
+	_check(not is_instance_valid(raider) or raider_health.current_health < raider_health.max_health, "town center arrows hit the raider")
+	await _stop_sandbox(sandbox)
+
+
+func _test_rally_point() -> void:
+	_begin("rally point sends new units")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var p0 := rts_match.get_player(0)
+	var house: RTSBuildingData = load(SAMPLE + "buildings/house_data.tres")
+	rts_match.spawn_entity(house, 0, Vector3(-50, 0, 50))
+	var tc := _find_entity(rts_match, 0, &"town_center")
+	var production := tc.get_component(RTSProductionComponent) as RTSProductionComponent
+	var villager: RTSUnitData = load(SAMPLE + "units/villager_data.tres")
+	production.rally_point = tc.global_position + Vector3(6, 0, 6)
+	production.enqueue(villager)
+	var spawned: Array = []
+	production.item_completed.connect(func(_item: Resource, result: Object) -> void: spawned.append(result))
+	production.advance(60.0)
+	_check_eq(spawned.size(), 1, "villager trained")
+	var unit := spawned[0] as RTSUnit
+	_check(unit.current_order != null and unit.current_order.type == RTSOrder.Type.MOVE, "new unit walks to the rally point")
+	_check(p0.unit_count > 0, "player has units")
 	await _stop_sandbox(sandbox)
 
 #endregion

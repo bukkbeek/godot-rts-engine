@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_entity.gd" id="1_t01fa"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_stone.tres" id="2_436l1"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_gold.tres" id="3_2kyqg"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="4_q6k40"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_resource_source_component.gd" id="5_s1llk"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/gold.tres" id="6_6hel3"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_p20pg"]
+size = Vector3(1.6, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8pvlj"]
+size = Vector3(0.7, 0.6, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_an4lh"]
+size = Vector3(0.5, 0.45, 0.5)
+
+[node name="GoldMine" type="Node3D" unique_id=1921736669]
+script = ExtResource("1_t01fa")
+
+[node name="Rock" type="MeshInstance3D" parent="." unique_id=1156417823]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 0, 0.45, 0)
+material_override = ExtResource("2_436l1")
+mesh = SubResource("BoxMesh_p20pg")
+
+[node name="Ore1" type="MeshInstance3D" parent="." unique_id=2102639095]
+transform = Transform3D(0.82471573, 0.027827695, 0.56486255, 0.08583164, 0.98106027, -0.17364818, -0.55899644, 0.19169345, 0.80670726, 0.5, 0.8, 0.2)
+material_override = ExtResource("3_2kyqg")
+mesh = SubResource("BoxMesh_8pvlj")
+
+[node name="Ore2" type="MeshInstance3D" parent="." unique_id=1776538394]
+transform = Transform3D(0.93059283, -0.13381976, -0.34071866, 0.1729874, 0.98106027, 0.08715574, 0.32260233, -0.14004654, 0.9361168, -0.5, 0.7, -0.3)
+material_override = ExtResource("3_2kyqg")
+mesh = SubResource("BoxMesh_an4lh")
+
+[node name="Selectable" type="Node" parent="." unique_id=1806321097]
+script = ExtResource("4_q6k40")
+
+[node name="ResourceSource" type="Node" parent="." unique_id=1306116177]
+script = ExtResource("5_s1llk")
+resource = ExtResource("6_6hel3")
+amount = 800
+gather_rate_multiplier = 0.9

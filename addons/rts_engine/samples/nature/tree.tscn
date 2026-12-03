@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_entity.gd" id="1_vctmx"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="2_hfcdb"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_foliage.tres" id="3_k66hr"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="4_0axc2"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_resource_source_component.gd" id="5_u6f83"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/wood.tres" id="6_e5htw"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gt7jg"]
+top_radius = 0.16
+bottom_radius = 0.16
+height = 1.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_c3tml"]
+top_radius = 0.0
+bottom_radius = 0.75
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6yaof"]
+top_radius = 0.0
+height = 1.4
+
+[node name="Tree" type="Node3D" unique_id=832593393]
+script = ExtResource("1_vctmx")
+
+[node name="Trunk" type="MeshInstance3D" parent="." unique_id=1988762367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+material_override = ExtResource("2_hfcdb")
+mesh = SubResource("CylinderMesh_gt7jg")
+
+[node name="Crown" type="MeshInstance3D" parent="." unique_id=970792686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+material_override = ExtResource("3_k66hr")
+mesh = SubResource("CylinderMesh_c3tml")
+
+[node name="CrownTop" type="MeshInstance3D" parent="." unique_id=1300989850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+material_override = ExtResource("3_k66hr")
+mesh = SubResource("CylinderMesh_6yaof")
+
+[node name="Selectable" type="Node" parent="." unique_id=559199467]
+script = ExtResource("4_0axc2")
+
+[node name="ResourceSource" type="Node" parent="." unique_id=545095949]
+script = ExtResource("5_u6f83")
+resource = ExtResource("6_e5htw")

@@ -28,3 +28,4 @@ max_health = 550.0
 armor_type = &"building"
 vision_range = 4.0
 radius = 1.2
+blocks_navigation = true
