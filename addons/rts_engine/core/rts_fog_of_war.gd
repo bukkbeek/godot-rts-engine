@@ -11,8 +11,9 @@ extends Node3D
 
 signal updated
 
-## Whose view is shown (usually the human player).
-@export var viewer_player_id: int = 0
+## Whose view is shown. -1 = the match's first human player. With no human
+## player (a bots-only match) everything is shown.
+@export var viewer_player_id: int = -1
 ## Size of one fog cell in meters.
 @export var cell_size: float = 1.0
 ## Seconds between vision updates.
@@ -48,8 +49,10 @@ func _setup() -> void:
 		push_warning("RTSFogOfWar: no running match.")
 		return
 	_rts.fog = self
+	if viewer_player_id < 0:
+		viewer_player_id = _rts.get_local_player_id()
 	var mode := _rts.settings.fog_of_war if _rts.settings != null else RTSMatchSettings.FogMode.NORMAL
-	enabled = mode != RTSMatchSettings.FogMode.OFF
+	enabled = mode != RTSMatchSettings.FogMode.OFF and viewer_player_id >= 0
 	origin = -_rts.map_half_size
 	grid_size = Vector2i(ceili(_rts.map_half_size.x * 2.0 / cell_size), ceili(_rts.map_half_size.y * 2.0 / cell_size))
 	visible_image = Image.create_empty(grid_size.x, grid_size.y, false, Image.FORMAT_RGBA8)

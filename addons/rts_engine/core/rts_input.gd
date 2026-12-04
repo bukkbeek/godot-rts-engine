@@ -14,6 +14,10 @@ const QUEUE_MODIFIER := &"rts_queue"
 const CANCEL := &"rts_cancel"
 const SELECT_IDLE_WORKER := &"rts_select_idle_worker"
 const DELETE := &"rts_delete"
+const MENU := &"rts_menu"
+const PAUSE := &"rts_pause"
+const SPEED_UP := &"rts_speed_up"
+const SPEED_DOWN := &"rts_speed_down"
 
 const DEFAULTS := {
 	CAMERA_LEFT: [KEY_A, KEY_LEFT],
@@ -26,6 +30,10 @@ const DEFAULTS := {
 	CANCEL: [KEY_ESCAPE],
 	SELECT_IDLE_WORKER: [KEY_PERIOD],
 	DELETE: [KEY_DELETE],
+	MENU: [KEY_F10],
+	PAUSE: [KEY_P, KEY_PAUSE],
+	SPEED_UP: [KEY_EQUAL, KEY_KP_ADD],
+	SPEED_DOWN: [KEY_MINUS, KEY_KP_SUBTRACT],
 }
 
 

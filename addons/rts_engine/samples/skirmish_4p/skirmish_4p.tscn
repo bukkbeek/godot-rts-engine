@@ -39,12 +39,12 @@ size = Vector2(162, 162)
 [sub_resource type="BoxShape3D" id="BoxShape3D_xsq7r"]
 size = Vector3(162, 1, 162)
 
-[node name="Skirmish4P" type="Node3D" unique_id=274173285]
+[node name="Skirmish4P" type="Node3D" unique_id=2124869126]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=601036049]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=184703399]
 environment = SubResource("Environment_gtgrb")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=378069473]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2123280142]
 transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
 light_color = Color(1, 0.97, 0.92, 1)
 light_energy = 0.8
@@ -52,1361 +52,1361 @@ shadow_enabled = true
 shadow_blur = 1.5
 directional_shadow_max_distance = 120.0
 
-[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=804177843]
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1501537441]
 script = ExtResource("1_jasmy")
 
-[node name="Ground" type="StaticBody3D" parent="." unique_id=608053495 groups=["rts_navigation_source"]]
+[node name="Ground" type="StaticBody3D" parent="." unique_id=555040983 groups=["rts_navigation_source"]]
 
-[node name="Mesh" type="MeshInstance3D" parent="Ground" unique_id=1380594917]
+[node name="Mesh" type="MeshInstance3D" parent="Ground" unique_id=139516180]
 material_override = ExtResource("2_ovng7")
 mesh = SubResource("PlaneMesh_1f0ey")
 
-[node name="Shape" type="CollisionShape3D" parent="Ground" unique_id=1227581768]
+[node name="Shape" type="CollisionShape3D" parent="Ground" unique_id=1497300610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("BoxShape3D_xsq7r")
 
-[node name="Entities" type="Node3D" parent="." unique_id=507295804 groups=["rts_navigation_source"]]
+[node name="Entities" type="Node3D" parent="." unique_id=884504349 groups=["rts_navigation_source"]]
 
-[node name="BerryBush_0" type="Node3D" parent="Entities" unique_id=635623071 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_0" type="Node3D" parent="Entities" unique_id=1251346120 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0, -49)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_1" type="Node3D" parent="Entities" unique_id=1592992049 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_1" type="Node3D" parent="Entities" unique_id=639571184 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.4, 0, -47.6)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_2" type="Node3D" parent="Entities" unique_id=456073698 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_2" type="Node3D" parent="Entities" unique_id=1616838350 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.8, 0, -49)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_3" type="Node3D" parent="Entities" unique_id=1336347719 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_3" type="Node3D" parent="Entities" unique_id=251634523 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.2, 0, -47.6)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_4" type="Node3D" parent="Entities" unique_id=1011125203 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_4" type="Node3D" parent="Entities" unique_id=549121387 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.6, 0, -49)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="GoldMine_5" type="Node3D" parent="Entities" unique_id=1332174419 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_5" type="Node3D" parent="Entities" unique_id=1211617197 instance=ExtResource("6_aqm78")]
 transform = Transform3D(-0.9088179, 0, 0.41719303, 0, 1, 0, -0.41719303, 0, -0.9088179, -32, 0, -34)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="GoldMine_6" type="Node3D" parent="Entities" unique_id=1838416685 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_6" type="Node3D" parent="Entities" unique_id=1251456628 instance=ExtResource("6_aqm78")]
 transform = Transform3D(-0.26647818, 0, -0.96384096, 0, 1, 0, 0.96384096, 0, -0.26647818, -29.9, 0, -33)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="GoldMine_7" type="Node3D" parent="Entities" unique_id=941438761 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_7" type="Node3D" parent="Entities" unique_id=1435231188 instance=ExtResource("6_aqm78")]
 transform = Transform3D(0.81050205, 0, -0.5857358, 0, 1, 0, 0.5857358, 0, 0.81050205, -27.8, 0, -34)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="StoneMine_8" type="Node3D" parent="Entities" unique_id=270005654 instance=ExtResource("8_om3ah")]
+[node name="StoneMine_8" type="Node3D" parent="Entities" unique_id=1266906104 instance=ExtResource("8_om3ah")]
 transform = Transform3D(-0.47858837, 0, -0.87803936, 0, 1, 0, 0.87803936, 0, -0.47858837, -54, 0, -33)
 script = ExtResource("4_5fhg5")
 data = ExtResource("9_xmp5e")
 player_id = -1
 
-[node name="StoneMine_9" type="Node3D" parent="Entities" unique_id=1153723770 instance=ExtResource("8_om3ah")]
+[node name="StoneMine_9" type="Node3D" parent="Entities" unique_id=856995174 instance=ExtResource("8_om3ah")]
 transform = Transform3D(0.31092572, 0, -0.9504342, 0, 1, 0, 0.9504342, 0, 0.31092572, -51.9, 0, -33)
 script = ExtResource("4_5fhg5")
 data = ExtResource("9_xmp5e")
 player_id = -1
 
-[node name="Tree_10" type="Node3D" parent="Entities" unique_id=919333394 instance=ExtResource("10_n76hx")]
+[node name="Tree_10" type="Node3D" parent="Entities" unique_id=860360905 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.330038, 0, 0.94396764, 0, 1, 0, -0.94396764, 0, 0.330038, -57.84659, 0, -57.27118)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_11" type="Node3D" parent="Entities" unique_id=1713122062 instance=ExtResource("10_n76hx")]
+[node name="Tree_11" type="Node3D" parent="Entities" unique_id=726074225 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.96737766, 0, 0.25333866, 0, 1, 0, -0.25333866, 0, 0.96737766, -56.282257, 0, -57.07078)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_12" type="Node3D" parent="Entities" unique_id=1794046521 instance=ExtResource("10_n76hx")]
+[node name="Tree_12" type="Node3D" parent="Entities" unique_id=833534550 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.8786838, 0, -0.4774042, 0, 1, 0, 0.4774042, 0, -0.8786838, -55.079002, 0, -57.037254)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_13" type="Node3D" parent="Entities" unique_id=1710479675 instance=ExtResource("10_n76hx")]
+[node name="Tree_13" type="Node3D" parent="Entities" unique_id=1862296781 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9996551, 0, -0.026260782, 0, 1, 0, 0.026260782, 0, -0.9996551, -53.4838, 0, -56.801083)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_14" type="Node3D" parent="Entities" unique_id=656699616 instance=ExtResource("10_n76hx")]
+[node name="Tree_14" type="Node3D" parent="Entities" unique_id=671801219 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.96498203, 0, -0.26231602, 0, 1, 0, 0.26231602, 0, -0.96498203, -51.72527, 0, -56.929565)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_15" type="Node3D" parent="Entities" unique_id=409323939 instance=ExtResource("10_n76hx")]
+[node name="Tree_15" type="Node3D" parent="Entities" unique_id=1470366423 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.44581392, 0, -0.8951257, 0, 1, 0, 0.8951257, 0, -0.44581392, -50.55994, 0, -57.07039)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_16" type="Node3D" parent="Entities" unique_id=1741539511 instance=ExtResource("10_n76hx")]
+[node name="Tree_16" type="Node3D" parent="Entities" unique_id=1584374019 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.3814559, 0, -0.92438704, 0, 1, 0, 0.92438704, 0, 0.3814559, -49.10535, 0, -56.73195)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_17" type="Node3D" parent="Entities" unique_id=1037489980 instance=ExtResource("10_n76hx")]
+[node name="Tree_17" type="Node3D" parent="Entities" unique_id=747257433 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.8832971, 0, -0.46881372, 0, 1, 0, 0.46881372, 0, 0.8832971, -47.785007, 0, -56.93079)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_18" type="Node3D" parent="Entities" unique_id=835267818 instance=ExtResource("10_n76hx")]
+[node name="Tree_18" type="Node3D" parent="Entities" unique_id=1964316162 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.84879607, 0, -0.5287204, 0, 1, 0, 0.5287204, 0, -0.84879607, -46.238796, 0, -57.105812)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_19" type="Node3D" parent="Entities" unique_id=907461937 instance=ExtResource("10_n76hx")]
+[node name="Tree_19" type="Node3D" parent="Entities" unique_id=507631697 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9897642, 0, 0.1427121, 0, 1, 0, -0.1427121, 0, -0.9897642, -44.748085, 0, -57.290417)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_20" type="Node3D" parent="Entities" unique_id=1245797171 instance=ExtResource("10_n76hx")]
+[node name="Tree_20" type="Node3D" parent="Entities" unique_id=1467572095 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.96078384, 0, 0.2772985, 0, 1, 0, -0.2772985, 0, 0.96078384, -43.09183, 0, -56.814518)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_21" type="Node3D" parent="Entities" unique_id=1099765953 instance=ExtResource("10_n76hx")]
+[node name="Tree_21" type="Node3D" parent="Entities" unique_id=1313953545 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.21940713, 0, 0.9756334, 0, 1, 0, -0.9756334, 0, 0.21940713, -41.61564, 0, -57.109135)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_22" type="Node3D" parent="Entities" unique_id=676470974 instance=ExtResource("10_n76hx")]
+[node name="Tree_22" type="Node3D" parent="Entities" unique_id=1399920583 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.65974534, 0, 0.7514893, 0, 1, 0, -0.7514893, 0, 0.65974534, -58.018257, 0, -58.220764)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_23" type="Node3D" parent="Entities" unique_id=222869871 instance=ExtResource("10_n76hx")]
+[node name="Tree_23" type="Node3D" parent="Entities" unique_id=687924110 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.96479344, 0, -0.26300865, 0, 1, 0, 0.26300865, 0, 0.96479344, -56.66657, 0, -58.70471)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_24" type="Node3D" parent="Entities" unique_id=1840633107 instance=ExtResource("10_n76hx")]
+[node name="Tree_24" type="Node3D" parent="Entities" unique_id=2049807873 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.40112668, 0, 0.9160226, 0, 1, 0, -0.9160226, 0, -0.40112668, -55.10324, 0, -58.74169)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_25" type="Node3D" parent="Entities" unique_id=337935744 instance=ExtResource("10_n76hx")]
+[node name="Tree_25" type="Node3D" parent="Entities" unique_id=997280853 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.706091, 0, 0.70812106, 0, 1, 0, -0.70812106, 0, 0.706091, -53.76822, 0, -58.273735)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_26" type="Node3D" parent="Entities" unique_id=276045476 instance=ExtResource("10_n76hx")]
+[node name="Tree_26" type="Node3D" parent="Entities" unique_id=214266354 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.20622085, 0, -0.9785055, 0, 1, 0, 0.9785055, 0, -0.20622085, -51.700603, 0, -58.727364)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_27" type="Node3D" parent="Entities" unique_id=453089076 instance=ExtResource("10_n76hx")]
+[node name="Tree_27" type="Node3D" parent="Entities" unique_id=940076238 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.900958, 0, 0.43390626, 0, 1, 0, -0.43390626, 0, 0.900958, -50.26228, 0, -58.378937)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_28" type="Node3D" parent="Entities" unique_id=1197419778 instance=ExtResource("10_n76hx")]
+[node name="Tree_28" type="Node3D" parent="Entities" unique_id=1043020178 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.7172412, 0, 0.69682497, 0, 1, 0, -0.69682497, 0, -0.7172412, -48.87045, 0, -58.56048)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_29" type="Node3D" parent="Entities" unique_id=517274167 instance=ExtResource("10_n76hx")]
+[node name="Tree_29" type="Node3D" parent="Entities" unique_id=354404824 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.44229427, 0, -0.89686996, 0, 1, 0, 0.89686996, 0, 0.44229427, -47.580017, 0, -58.32444)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_30" type="Node3D" parent="Entities" unique_id=387254342 instance=ExtResource("10_n76hx")]
+[node name="Tree_30" type="Node3D" parent="Entities" unique_id=717941485 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9996734, 0, 0.025555363, 0, 1, 0, -0.025555363, 0, -0.9996734, -46.18277, 0, -58.692875)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_31" type="Node3D" parent="Entities" unique_id=16770560 instance=ExtResource("10_n76hx")]
+[node name="Tree_31" type="Node3D" parent="Entities" unique_id=1296300951 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.002649769, 0, -0.9999965, 0, 1, 0, 0.9999965, 0, -0.002649769, -44.598083, 0, -58.357567)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_32" type="Node3D" parent="Entities" unique_id=1111029332 instance=ExtResource("10_n76hx")]
+[node name="Tree_32" type="Node3D" parent="Entities" unique_id=156745205 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.99987704, 0, 0.01568316, 0, 1, 0, -0.01568316, 0, -0.99987704, -42.74595, 0, -58.54311)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_33" type="Node3D" parent="Entities" unique_id=23806702 instance=ExtResource("10_n76hx")]
+[node name="Tree_33" type="Node3D" parent="Entities" unique_id=1528625102 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.93071723, 0, 0.3657396, 0, 1, 0, -0.3657396, 0, 0.93071723, -41.326073, 0, -58.76852)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_34" type="Node3D" parent="Entities" unique_id=1139202207 instance=ExtResource("10_n76hx")]
+[node name="Tree_34" type="Node3D" parent="Entities" unique_id=821664285 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.6777754, 0, 0.73526907, 0, 1, 0, -0.73526907, 0, -0.6777754, -58.174007, 0, -60.239613)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_35" type="Node3D" parent="Entities" unique_id=1409803729 instance=ExtResource("10_n76hx")]
+[node name="Tree_35" type="Node3D" parent="Entities" unique_id=1283376006 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.2915314, 0, -0.95656127, 0, 1, 0, 0.95656127, 0, 0.2915314, -56.23728, 0, -59.940647)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_36" type="Node3D" parent="Entities" unique_id=2067243467 instance=ExtResource("10_n76hx")]
+[node name="Tree_36" type="Node3D" parent="Entities" unique_id=336945914 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.86677533, 0, -0.4986988, 0, 1, 0, 0.4986988, 0, 0.86677533, -54.72958, 0, -59.761635)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_37" type="Node3D" parent="Entities" unique_id=1230207835 instance=ExtResource("10_n76hx")]
+[node name="Tree_37" type="Node3D" parent="Entities" unique_id=431576996 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9431653, 0, 0.33232394, 0, 1, 0, -0.33232394, 0, -0.9431653, -53.542835, 0, -60.11795)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_38" type="Node3D" parent="Entities" unique_id=852605347 instance=ExtResource("10_n76hx")]
+[node name="Tree_38" type="Node3D" parent="Entities" unique_id=1412241771 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9035758, 0, -0.42842832, 0, 1, 0, 0.42842832, 0, 0.9035758, -51.849308, 0, -59.750526)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_39" type="Node3D" parent="Entities" unique_id=163803631 instance=ExtResource("10_n76hx")]
+[node name="Tree_39" type="Node3D" parent="Entities" unique_id=1914178912 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.5338279, 0, 0.84559315, 0, 1, 0, -0.84559315, 0, -0.5338279, -50.59108, 0, -60.05365)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_40" type="Node3D" parent="Entities" unique_id=2005578402 instance=ExtResource("10_n76hx")]
+[node name="Tree_40" type="Node3D" parent="Entities" unique_id=1167021597 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.15144737, 0, -0.9884653, 0, 1, 0, 0.9884653, 0, -0.15144737, -49.205757, 0, -60.277977)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_41" type="Node3D" parent="Entities" unique_id=1483337117 instance=ExtResource("10_n76hx")]
+[node name="Tree_41" type="Node3D" parent="Entities" unique_id=764877224 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.7936335, 0, -0.60839605, 0, 1, 0, 0.60839605, 0, -0.7936335, -47.454887, 0, -60.005974)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_42" type="Node3D" parent="Entities" unique_id=1378219418 instance=ExtResource("10_n76hx")]
+[node name="Tree_42" type="Node3D" parent="Entities" unique_id=1387350271 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.958652, 0, 0.28458098, 0, 1, 0, -0.28458098, 0, 0.958652, -46.059753, 0, -59.825516)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_43" type="Node3D" parent="Entities" unique_id=1605681930 instance=ExtResource("10_n76hx")]
+[node name="Tree_43" type="Node3D" parent="Entities" unique_id=1832107461 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.85534996, 0, -0.5180506, 0, 1, 0, 0.5180506, 0, -0.85534996, -44.757378, 0, -59.924484)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_44" type="Node3D" parent="Entities" unique_id=989438913 instance=ExtResource("10_n76hx")]
+[node name="Tree_44" type="Node3D" parent="Entities" unique_id=1694322872 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.918485, 0, -0.39545584, 0, 1, 0, 0.39545584, 0, -0.918485, -43.246765, 0, -60.06819)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_45" type="Node3D" parent="Entities" unique_id=476517620 instance=ExtResource("10_n76hx")]
+[node name="Tree_45" type="Node3D" parent="Entities" unique_id=142737984 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.15870142, 0, 0.9873266, 0, 1, 0, -0.9873266, 0, 0.15870142, -41.68113, 0, -60.204926)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="BerryBush_46" type="Node3D" parent="Entities" unique_id=55895009 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_46" type="Node3D" parent="Entities" unique_id=560771706 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, -51)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_47" type="Node3D" parent="Entities" unique_id=1259920964 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_47" type="Node3D" parent="Entities" unique_id=863642967 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.6, 0, -49.4)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_48" type="Node3D" parent="Entities" unique_id=1689668961 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_48" type="Node3D" parent="Entities" unique_id=1462381984 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, -47.8)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_49" type="Node3D" parent="Entities" unique_id=799375298 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_49" type="Node3D" parent="Entities" unique_id=2049968503 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.6, 0, -46.2)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_50" type="Node3D" parent="Entities" unique_id=1606157079 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_50" type="Node3D" parent="Entities" unique_id=355085589 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, -44.6)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="GoldMine_51" type="Node3D" parent="Entities" unique_id=1373165056 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_51" type="Node3D" parent="Entities" unique_id=1674232449 instance=ExtResource("6_aqm78")]
 transform = Transform3D(0.38630188, 0, -0.9223724, 0, 1, 0, 0.9223724, 0, 0.38630188, 34, 0, -32)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="GoldMine_52" type="Node3D" parent="Entities" unique_id=1451488869 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_52" type="Node3D" parent="Entities" unique_id=1586318418 instance=ExtResource("6_aqm78")]
 transform = Transform3D(-0.7806227, 0, 0.62500256, 0, 1, 0, -0.62500256, 0, -0.7806227, 33, 0, -29.9)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="GoldMine_53" type="Node3D" parent="Entities" unique_id=1724238335 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_53" type="Node3D" parent="Entities" unique_id=1172095436 instance=ExtResource("6_aqm78")]
 transform = Transform3D(-0.7721366, 0, -0.63545656, 0, 1, 0, 0.63545656, 0, -0.7721366, 34, 0, -27.8)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="StoneMine_54" type="Node3D" parent="Entities" unique_id=897193035 instance=ExtResource("8_om3ah")]
+[node name="StoneMine_54" type="Node3D" parent="Entities" unique_id=1661303193 instance=ExtResource("8_om3ah")]
 transform = Transform3D(0.470477, 0, 0.88241225, 0, 1, 0, -0.88241225, 0, 0.470477, 33, 0, -54)
 script = ExtResource("4_5fhg5")
 data = ExtResource("9_xmp5e")
 player_id = -1
 
-[node name="StoneMine_55" type="Node3D" parent="Entities" unique_id=1574157780 instance=ExtResource("8_om3ah")]
+[node name="StoneMine_55" type="Node3D" parent="Entities" unique_id=190484706 instance=ExtResource("8_om3ah")]
 transform = Transform3D(0.08623368, 0, -0.99627495, 0, 1, 0, 0.99627495, 0, 0.08623368, 33, 0, -51.9)
 script = ExtResource("4_5fhg5")
 data = ExtResource("9_xmp5e")
 player_id = -1
 
-[node name="Tree_56" type="Node3D" parent="Entities" unique_id=1975381469 instance=ExtResource("10_n76hx")]
+[node name="Tree_56" type="Node3D" parent="Entities" unique_id=1968620495 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.988489, 0, -0.15129286, 0, 1, 0, 0.15129286, 0, -0.988489, 56.913452, 0, -58.022427)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_57" type="Node3D" parent="Entities" unique_id=558434138 instance=ExtResource("10_n76hx")]
+[node name="Tree_57" type="Node3D" parent="Entities" unique_id=1633369520 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.6986931, 0, -0.71542156, 0, 1, 0, 0.71542156, 0, -0.6986931, 57.206074, 0, -56.33756)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_58" type="Node3D" parent="Entities" unique_id=1697699055 instance=ExtResource("10_n76hx")]
+[node name="Tree_58" type="Node3D" parent="Entities" unique_id=2006579677 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.08191788, 0, -0.9966391, 0, 1, 0, 0.9966391, 0, -0.08191788, 56.964016, 0, -55.063572)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_59" type="Node3D" parent="Entities" unique_id=1019367930 instance=ExtResource("10_n76hx")]
+[node name="Tree_59" type="Node3D" parent="Entities" unique_id=1253983973 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.97698975, 0, 0.21328636, 0, 1, 0, -0.21328636, 0, 0.97698975, 57.175602, 0, -53.49978)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_60" type="Node3D" parent="Entities" unique_id=804815400 instance=ExtResource("10_n76hx")]
+[node name="Tree_60" type="Node3D" parent="Entities" unique_id=691473733 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9896788, 0, 0.14330323, 0, 1, 0, -0.14330323, 0, 0.9896788, 57.248592, 0, -52.29671)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_61" type="Node3D" parent="Entities" unique_id=1517733321 instance=ExtResource("10_n76hx")]
+[node name="Tree_61" type="Node3D" parent="Entities" unique_id=1657770062 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.5620934, 0, 0.8270738, 0, 1, 0, -0.8270738, 0, 0.5620934, 57.159134, 0, -50.2079)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_62" type="Node3D" parent="Entities" unique_id=1617367001 instance=ExtResource("10_n76hx")]
+[node name="Tree_62" type="Node3D" parent="Entities" unique_id=646031870 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.29009658, 0, -0.9569974, 0, 1, 0, 0.9569974, 0, 0.29009658, 56.80357, 0, -48.72034)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_63" type="Node3D" parent="Entities" unique_id=1498047346 instance=ExtResource("10_n76hx")]
+[node name="Tree_63" type="Node3D" parent="Entities" unique_id=1348946736 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.8623941, 0, -0.50623757, 0, 1, 0, 0.50623757, 0, 0.8623941, 56.88527, 0, -47.28157)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_64" type="Node3D" parent="Entities" unique_id=747492052 instance=ExtResource("10_n76hx")]
+[node name="Tree_64" type="Node3D" parent="Entities" unique_id=1199185668 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.7022632, 0, 0.7119174, 0, 1, 0, -0.7119174, 0, -0.7022632, 56.91696, 0, -46.04699)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_65" type="Node3D" parent="Entities" unique_id=339455130 instance=ExtResource("10_n76hx")]
+[node name="Tree_65" type="Node3D" parent="Entities" unique_id=2008157887 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.98621696, 0, 0.1654571, 0, 1, 0, -0.1654571, 0, 0.98621696, 56.825634, 0, -44.45554)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_66" type="Node3D" parent="Entities" unique_id=514910863 instance=ExtResource("10_n76hx")]
+[node name="Tree_66" type="Node3D" parent="Entities" unique_id=2034859657 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9335192, 0, -0.35852745, 0, 1, 0, 0.35852745, 0, -0.9335192, 56.798958, 0, -43.014015)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_67" type="Node3D" parent="Entities" unique_id=384478034 instance=ExtResource("10_n76hx")]
+[node name="Tree_67" type="Node3D" parent="Entities" unique_id=223674151 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.78131866, 0, 0.6241323, 0, 1, 0, -0.6241323, 0, 0.78131866, 57.15598, 0, -41.798073)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_68" type="Node3D" parent="Entities" unique_id=1617770066 instance=ExtResource("10_n76hx")]
+[node name="Tree_68" type="Node3D" parent="Entities" unique_id=1527787212 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.2885474, 0, -0.9574656, 0, 1, 0, 0.9574656, 0, 0.2885474, 58.330673, 0, -57.77376)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_69" type="Node3D" parent="Entities" unique_id=802140448 instance=ExtResource("10_n76hx")]
+[node name="Tree_69" type="Node3D" parent="Entities" unique_id=1947829504 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.47205007, 0, -0.8815717, 0, 1, 0, 0.8815717, 0, -0.47205007, 58.499733, 0, -56.30296)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_70" type="Node3D" parent="Entities" unique_id=1514409303 instance=ExtResource("10_n76hx")]
+[node name="Tree_70" type="Node3D" parent="Entities" unique_id=1129460914 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.99503964, 0, 0.09947905, 0, 1, 0, -0.09947905, 0, -0.99503964, 58.36251, 0, -55.239784)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_71" type="Node3D" parent="Entities" unique_id=2091368175 instance=ExtResource("10_n76hx")]
+[node name="Tree_71" type="Node3D" parent="Entities" unique_id=29492084 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.09004728, 0, -0.99593747, 0, 1, 0, 0.99593747, 0, -0.09004728, 58.462997, 0, -53.70755)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_72" type="Node3D" parent="Entities" unique_id=1814104020 instance=ExtResource("10_n76hx")]
+[node name="Tree_72" type="Node3D" parent="Entities" unique_id=1470746957 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.27235508, 0, -0.9621968, 0, 1, 0, 0.9621968, 0, -0.27235508, 58.607216, 0, -51.835823)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_73" type="Node3D" parent="Entities" unique_id=1837446198 instance=ExtResource("10_n76hx")]
+[node name="Tree_73" type="Node3D" parent="Entities" unique_id=1137451525 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9999128, 0, 0.013205077, 0, 1, 0, -0.013205077, 0, 0.9999128, 58.75989, 0, -50.671116)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_74" type="Node3D" parent="Entities" unique_id=892333942 instance=ExtResource("10_n76hx")]
+[node name="Tree_74" type="Node3D" parent="Entities" unique_id=1485946819 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.62752366, 0, -0.77859753, 0, 1, 0, 0.77859753, 0, 0.62752366, 58.661964, 0, -49.245884)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_75" type="Node3D" parent="Entities" unique_id=1856921670 instance=ExtResource("10_n76hx")]
+[node name="Tree_75" type="Node3D" parent="Entities" unique_id=906756766 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.82021606, 0, -0.57205385, 0, 1, 0, 0.57205385, 0, -0.82021606, 58.336433, 0, -47.76519)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_76" type="Node3D" parent="Entities" unique_id=2070562294 instance=ExtResource("10_n76hx")]
+[node name="Tree_76" type="Node3D" parent="Entities" unique_id=1855019641 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.890776, 0, 0.45444265, 0, 1, 0, -0.45444265, 0, 0.890776, 58.21134, 0, -46.03129)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_77" type="Node3D" parent="Entities" unique_id=1745957503 instance=ExtResource("10_n76hx")]
+[node name="Tree_77" type="Node3D" parent="Entities" unique_id=53132720 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.24131809, 0, -0.97044605, 0, 1, 0, 0.97044605, 0, -0.24131809, 58.785027, 0, -44.75818)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_78" type="Node3D" parent="Entities" unique_id=2027151195 instance=ExtResource("10_n76hx")]
+[node name="Tree_78" type="Node3D" parent="Entities" unique_id=879154967 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.4662848, 0, -0.8846347, 0, 1, 0, 0.8846347, 0, -0.4662848, 58.305313, 0, -42.763577)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_79" type="Node3D" parent="Entities" unique_id=1863232851 instance=ExtResource("10_n76hx")]
+[node name="Tree_79" type="Node3D" parent="Entities" unique_id=1483982375 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.19111031, 0, -0.9815686, 0, 1, 0, 0.9815686, 0, 0.19111031, 58.535713, 0, -41.325996)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_80" type="Node3D" parent="Entities" unique_id=1451574852 instance=ExtResource("10_n76hx")]
+[node name="Tree_80" type="Node3D" parent="Entities" unique_id=515918391 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.35287482, 0, 0.93567055, 0, 1, 0, -0.93567055, 0, 0.35287482, 60.160126, 0, -57.78422)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_81" type="Node3D" parent="Entities" unique_id=656792171 instance=ExtResource("10_n76hx")]
+[node name="Tree_81" type="Node3D" parent="Entities" unique_id=1738656994 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9926046, 0, 0.1213925, 0, 1, 0, -0.1213925, 0, 0.9926046, 59.94468, 0, -56.43087)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_82" type="Node3D" parent="Entities" unique_id=522431799 instance=ExtResource("10_n76hx")]
+[node name="Tree_82" type="Node3D" parent="Entities" unique_id=249243333 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.32466358, 0, 0.9458296, 0, 1, 0, -0.9458296, 0, 0.32466358, 60.089382, 0, -54.938057)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_83" type="Node3D" parent="Entities" unique_id=1078321838 instance=ExtResource("10_n76hx")]
+[node name="Tree_83" type="Node3D" parent="Entities" unique_id=1973749638 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.19856197, 0, 0.98008835, 0, 1, 0, -0.98008835, 0, 0.19856197, 59.714546, 0, -53.76919)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_84" type="Node3D" parent="Entities" unique_id=969171587 instance=ExtResource("10_n76hx")]
+[node name="Tree_84" type="Node3D" parent="Entities" unique_id=1014095373 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.772194, 0, -0.63538677, 0, 1, 0, 0.63538677, 0, 0.772194, 59.91014, 0, -52.164013)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_85" type="Node3D" parent="Entities" unique_id=903114763 instance=ExtResource("10_n76hx")]
+[node name="Tree_85" type="Node3D" parent="Entities" unique_id=1085451547 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9908993, 0, -0.134605, 0, 1, 0, 0.134605, 0, 0.9908993, 59.820274, 0, -50.382942)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_86" type="Node3D" parent="Entities" unique_id=1947491092 instance=ExtResource("10_n76hx")]
+[node name="Tree_86" type="Node3D" parent="Entities" unique_id=299538696 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.19150585, 0, 0.98149145, 0, 1, 0, -0.98149145, 0, 0.19150585, 60.087547, 0, -49.230137)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_87" type="Node3D" parent="Entities" unique_id=854837366 instance=ExtResource("10_n76hx")]
+[node name="Tree_87" type="Node3D" parent="Entities" unique_id=1654325614 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.8195898, 0, 0.5729507, 0, 1, 0, -0.5729507, 0, -0.8195898, 59.97443, 0, -47.55543)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_88" type="Node3D" parent="Entities" unique_id=1279121188 instance=ExtResource("10_n76hx")]
+[node name="Tree_88" type="Node3D" parent="Entities" unique_id=1482654561 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.99785554, 0, 0.06545508, 0, 1, 0, -0.06545508, 0, 0.99785554, 60.166775, 0, -46.172665)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_89" type="Node3D" parent="Entities" unique_id=105893574 instance=ExtResource("10_n76hx")]
+[node name="Tree_89" type="Node3D" parent="Entities" unique_id=1967843762 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.8544948, 0, 0.51945996, 0, 1, 0, -0.51945996, 0, 0.8544948, 60.152233, 0, -44.22435)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_90" type="Node3D" parent="Entities" unique_id=763953297 instance=ExtResource("10_n76hx")]
+[node name="Tree_90" type="Node3D" parent="Entities" unique_id=1802229248 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.76882106, 0, 0.63946396, 0, 1, 0, -0.63946396, 0, -0.76882106, 60.232803, 0, -42.999943)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_91" type="Node3D" parent="Entities" unique_id=1041470085 instance=ExtResource("10_n76hx")]
+[node name="Tree_91" type="Node3D" parent="Entities" unique_id=1108356426 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.98537904, 0, 0.17037663, 0, 1, 0, -0.17037663, 0, -0.98537904, 60.128586, 0, -41.57597)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="BerryBush_92" type="Node3D" parent="Entities" unique_id=1708848214 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_92" type="Node3D" parent="Entities" unique_id=1571308637 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 0, 51)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_93" type="Node3D" parent="Entities" unique_id=735856733 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_93" type="Node3D" parent="Entities" unique_id=1582082827 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.6, 0, 49.4)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_94" type="Node3D" parent="Entities" unique_id=883624829 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_94" type="Node3D" parent="Entities" unique_id=1837113975 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 0, 47.8)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_95" type="Node3D" parent="Entities" unique_id=457179318 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_95" type="Node3D" parent="Entities" unique_id=1540854253 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.6, 0, 46.2)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_96" type="Node3D" parent="Entities" unique_id=1816514113 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_96" type="Node3D" parent="Entities" unique_id=570423592 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 0, 44.6)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="GoldMine_97" type="Node3D" parent="Entities" unique_id=763000684 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_97" type="Node3D" parent="Entities" unique_id=1884463298 instance=ExtResource("6_aqm78")]
 transform = Transform3D(0.7323524, 0, -0.68092585, 0, 1, 0, 0.68092585, 0, 0.7323524, -34, 0, 32)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="GoldMine_98" type="Node3D" parent="Entities" unique_id=199332609 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_98" type="Node3D" parent="Entities" unique_id=1256281357 instance=ExtResource("6_aqm78")]
 transform = Transform3D(0.99878764, 0, -0.04922671, 0, 1, 0, 0.04922671, 0, 0.99878764, -33, 0, 29.9)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="GoldMine_99" type="Node3D" parent="Entities" unique_id=1919868187 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_99" type="Node3D" parent="Entities" unique_id=1231623706 instance=ExtResource("6_aqm78")]
 transform = Transform3D(0.47079778, 0, -0.88224113, 0, 1, 0, 0.88224113, 0, 0.47079778, -34, 0, 27.8)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="StoneMine_100" type="Node3D" parent="Entities" unique_id=309606809 instance=ExtResource("8_om3ah")]
+[node name="StoneMine_100" type="Node3D" parent="Entities" unique_id=1907262046 instance=ExtResource("8_om3ah")]
 transform = Transform3D(0.9472489, 0, 0.32049888, 0, 1, 0, -0.32049888, 0, 0.9472489, -33, 0, 54)
 script = ExtResource("4_5fhg5")
 data = ExtResource("9_xmp5e")
 player_id = -1
 
-[node name="StoneMine_101" type="Node3D" parent="Entities" unique_id=2075635883 instance=ExtResource("8_om3ah")]
+[node name="StoneMine_101" type="Node3D" parent="Entities" unique_id=1361929146 instance=ExtResource("8_om3ah")]
 transform = Transform3D(0.912917, 0, -0.40814522, 0, 1, 0, 0.40814522, 0, 0.912917, -33, 0, 51.9)
 script = ExtResource("4_5fhg5")
 data = ExtResource("9_xmp5e")
 player_id = -1
 
-[node name="Tree_102" type="Node3D" parent="Entities" unique_id=1762514315 instance=ExtResource("10_n76hx")]
+[node name="Tree_102" type="Node3D" parent="Entities" unique_id=1918177015 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9990898, 0, -0.042656653, 0, 1, 0, 0.042656653, 0, 0.9990898, -57.044685, 0, 57.75914)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_103" type="Node3D" parent="Entities" unique_id=1512886410 instance=ExtResource("10_n76hx")]
+[node name="Tree_103" type="Node3D" parent="Entities" unique_id=2079443469 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.98472494, 0, 0.1741171, 0, 1, 0, -0.1741171, 0, 0.98472494, -57.00854, 0, 56.481216)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_104" type="Node3D" parent="Entities" unique_id=1760338236 instance=ExtResource("10_n76hx")]
+[node name="Tree_104" type="Node3D" parent="Entities" unique_id=490281226 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.1264615, 0, -0.9919715, 0, 1, 0, 0.9919715, 0, 0.1264615, -56.96579, 0, 54.930416)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_105" type="Node3D" parent="Entities" unique_id=364522001 instance=ExtResource("10_n76hx")]
+[node name="Tree_105" type="Node3D" parent="Entities" unique_id=1854921516 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.98616934, 0, 0.16574088, 0, 1, 0, -0.16574088, 0, 0.98616934, -57.21177, 0, 53.26381)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_106" type="Node3D" parent="Entities" unique_id=1380675862 instance=ExtResource("10_n76hx")]
+[node name="Tree_106" type="Node3D" parent="Entities" unique_id=216944502 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9246439, 0, 0.3808329, 0, 1, 0, -0.3808329, 0, -0.9246439, -57.044212, 0, 52.01439)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_107" type="Node3D" parent="Entities" unique_id=902502842 instance=ExtResource("10_n76hx")]
+[node name="Tree_107" type="Node3D" parent="Entities" unique_id=62604792 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.38380474, 0, 0.9234143, 0, 1, 0, -0.9234143, 0, -0.38380474, -57.221775, 0, 50.21)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_108" type="Node3D" parent="Entities" unique_id=1878308318 instance=ExtResource("10_n76hx")]
+[node name="Tree_108" type="Node3D" parent="Entities" unique_id=1890684339 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.6434225, 0, -0.7655113, 0, 1, 0, 0.7655113, 0, 0.6434225, -57.139023, 0, 49.030094)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_109" type="Node3D" parent="Entities" unique_id=1531480114 instance=ExtResource("10_n76hx")]
+[node name="Tree_109" type="Node3D" parent="Entities" unique_id=73423178 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9908759, 0, -0.13477747, 0, 1, 0, 0.13477747, 0, 0.9908759, -56.70847, 0, 47.422127)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_110" type="Node3D" parent="Entities" unique_id=2121085898 instance=ExtResource("10_n76hx")]
+[node name="Tree_110" type="Node3D" parent="Entities" unique_id=1214001448 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9408421, 0, -0.33884537, 0, 1, 0, 0.33884537, 0, -0.9408421, -56.822163, 0, 46.073456)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_111" type="Node3D" parent="Entities" unique_id=1263286100 instance=ExtResource("10_n76hx")]
+[node name="Tree_111" type="Node3D" parent="Entities" unique_id=331559864 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.7554995, 0, 0.6551493, 0, 1, 0, -0.6551493, 0, -0.7554995, -57.20762, 0, 44.70664)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_112" type="Node3D" parent="Entities" unique_id=530270083 instance=ExtResource("10_n76hx")]
+[node name="Tree_112" type="Node3D" parent="Entities" unique_id=1107983200 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.76974, 0, -0.6383576, 0, 1, 0, 0.6383576, 0, 0.76974, -56.71678, 0, 43.185474)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_113" type="Node3D" parent="Entities" unique_id=17381352 instance=ExtResource("10_n76hx")]
+[node name="Tree_113" type="Node3D" parent="Entities" unique_id=174018902 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.8887326, 0, -0.45842597, 0, 1, 0, 0.45842597, 0, 0.8887326, -57.179825, 0, 41.74288)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_114" type="Node3D" parent="Entities" unique_id=539873871 instance=ExtResource("10_n76hx")]
+[node name="Tree_114" type="Node3D" parent="Entities" unique_id=1381672553 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9331254, 0, 0.35955122, 0, 1, 0, -0.35955122, 0, 0.9331254, -58.654583, 0, 58.056946)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_115" type="Node3D" parent="Entities" unique_id=152055153 instance=ExtResource("10_n76hx")]
+[node name="Tree_115" type="Node3D" parent="Entities" unique_id=1899103757 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.800149, 0, 0.59980124, 0, 1, 0, -0.59980124, 0, 0.800149, -58.63364, 0, 56.667053)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_116" type="Node3D" parent="Entities" unique_id=880741515 instance=ExtResource("10_n76hx")]
+[node name="Tree_116" type="Node3D" parent="Entities" unique_id=1676513147 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.46454644, 0, -0.8855488, 0, 1, 0, 0.8855488, 0, 0.46454644, -58.23124, 0, 54.818348)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_117" type="Node3D" parent="Entities" unique_id=966740205 instance=ExtResource("10_n76hx")]
+[node name="Tree_117" type="Node3D" parent="Entities" unique_id=504505411 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.72837347, 0, 0.6851803, 0, 1, 0, -0.6851803, 0, -0.72837347, -58.25741, 0, 53.610874)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_118" type="Node3D" parent="Entities" unique_id=54890436 instance=ExtResource("10_n76hx")]
+[node name="Tree_118" type="Node3D" parent="Entities" unique_id=448728195 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.59025276, 0, -0.8072185, 0, 1, 0, 0.8072185, 0, -0.59025276, -58.550865, 0, 52.21441)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_119" type="Node3D" parent="Entities" unique_id=1738513545 instance=ExtResource("10_n76hx")]
+[node name="Tree_119" type="Node3D" parent="Entities" unique_id=392441532 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9999367, 0, 0.011251601, 0, 1, 0, -0.011251601, 0, -0.9999367, -58.3537, 0, 50.52873)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_120" type="Node3D" parent="Entities" unique_id=480683442 instance=ExtResource("10_n76hx")]
+[node name="Tree_120" type="Node3D" parent="Entities" unique_id=282264871 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.7157364, 0, -0.6983705, 0, 1, 0, 0.6983705, 0, -0.7157364, -58.21057, 0, 49.03666)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_121" type="Node3D" parent="Entities" unique_id=1924289577 instance=ExtResource("10_n76hx")]
+[node name="Tree_121" type="Node3D" parent="Entities" unique_id=845574701 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.34867883, 0, -0.93724227, 0, 1, 0, 0.93724227, 0, -0.34867883, -58.79569, 0, 47.464844)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_122" type="Node3D" parent="Entities" unique_id=29652576 instance=ExtResource("10_n76hx")]
+[node name="Tree_122" type="Node3D" parent="Entities" unique_id=46465876 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.98970723, 0, -0.14310682, 0, 1, 0, 0.14310682, 0, -0.98970723, -58.505608, 0, 46.18509)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_123" type="Node3D" parent="Entities" unique_id=1761663612 instance=ExtResource("10_n76hx")]
+[node name="Tree_123" type="Node3D" parent="Entities" unique_id=1788934685 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.72168064, 0, 0.6922262, 0, 1, 0, -0.6922262, 0, -0.72168064, -58.51022, 0, 44.79767)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_124" type="Node3D" parent="Entities" unique_id=27639032 instance=ExtResource("10_n76hx")]
+[node name="Tree_124" type="Node3D" parent="Entities" unique_id=31483942 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9364147, 0, -0.3508953, 0, 1, 0, 0.3508953, 0, 0.9364147, -58.34102, 0, 42.981056)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_125" type="Node3D" parent="Entities" unique_id=648990920 instance=ExtResource("10_n76hx")]
+[node name="Tree_125" type="Node3D" parent="Entities" unique_id=1043695400 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9259542, 0, -0.37763578, 0, 1, 0, 0.37763578, 0, -0.9259542, -58.353607, 0, 41.554794)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_126" type="Node3D" parent="Entities" unique_id=1503028545 instance=ExtResource("10_n76hx")]
+[node name="Tree_126" type="Node3D" parent="Entities" unique_id=1516400572 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9329119, 0, 0.3601048, 0, 1, 0, -0.3601048, 0, -0.9329119, -59.869694, 0, 57.9763)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_127" type="Node3D" parent="Entities" unique_id=113682162 instance=ExtResource("10_n76hx")]
+[node name="Tree_127" type="Node3D" parent="Entities" unique_id=1563921267 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9664915, 0, -0.25669858, 0, 1, 0, 0.25669858, 0, 0.9664915, -60.162674, 0, 56.700844)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_128" type="Node3D" parent="Entities" unique_id=1674312229 instance=ExtResource("10_n76hx")]
+[node name="Tree_128" type="Node3D" parent="Entities" unique_id=2017813392 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.99795824, 0, -0.063869454, 0, 1, 0, 0.063869454, 0, -0.99795824, -60.08541, 0, 54.93202)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_129" type="Node3D" parent="Entities" unique_id=476411373 instance=ExtResource("10_n76hx")]
+[node name="Tree_129" type="Node3D" parent="Entities" unique_id=954871177 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9064626, 0, -0.42228612, 0, 1, 0, 0.42228612, 0, -0.9064626, -60.28981, 0, 53.583015)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_130" type="Node3D" parent="Entities" unique_id=713002471 instance=ExtResource("10_n76hx")]
+[node name="Tree_130" type="Node3D" parent="Entities" unique_id=199889583 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9914986, 0, 0.13011737, 0, 1, 0, -0.13011737, 0, -0.9914986, -60.21344, 0, 51.78002)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_131" type="Node3D" parent="Entities" unique_id=854706850 instance=ExtResource("10_n76hx")]
+[node name="Tree_131" type="Node3D" parent="Entities" unique_id=579423137 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.5032266, 0, -0.8641545, 0, 1, 0, 0.8641545, 0, 0.5032266, -60.14041, 0, 50.721123)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_132" type="Node3D" parent="Entities" unique_id=2123577036 instance=ExtResource("10_n76hx")]
+[node name="Tree_132" type="Node3D" parent="Entities" unique_id=1074580368 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.36685458, 0, -0.9302783, 0, 1, 0, 0.9302783, 0, -0.36685458, -60.008457, 0, 49.068977)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_133" type="Node3D" parent="Entities" unique_id=575115539 instance=ExtResource("10_n76hx")]
+[node name="Tree_133" type="Node3D" parent="Entities" unique_id=1019707097 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.32746083, 0, 0.94486475, 0, 1, 0, -0.94486475, 0, -0.32746083, -60.152756, 0, 47.49175)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_134" type="Node3D" parent="Entities" unique_id=1734509493 instance=ExtResource("10_n76hx")]
+[node name="Tree_134" type="Node3D" parent="Entities" unique_id=102547363 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.17964442, 0, -0.9837316, 0, 1, 0, 0.9837316, 0, 0.17964442, -59.785233, 0, 45.787663)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_135" type="Node3D" parent="Entities" unique_id=1308933280 instance=ExtResource("10_n76hx")]
+[node name="Tree_135" type="Node3D" parent="Entities" unique_id=684178603 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.56699, 0, -0.8237247, 0, 1, 0, 0.8237247, 0, 0.56699, -60.16333, 0, 44.350086)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_136" type="Node3D" parent="Entities" unique_id=1177552417 instance=ExtResource("10_n76hx")]
+[node name="Tree_136" type="Node3D" parent="Entities" unique_id=2050093142 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.5844927, 0, -0.811399, 0, 1, 0, 0.811399, 0, -0.5844927, -60.14105, 0, 43.212536)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_137" type="Node3D" parent="Entities" unique_id=959226262 instance=ExtResource("10_n76hx")]
+[node name="Tree_137" type="Node3D" parent="Entities" unique_id=1616707935 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.031391244, 0, -0.9995072, 0, 1, 0, 0.9995072, 0, 0.031391244, -59.967422, 0, 41.3011)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="BerryBush_138" type="Node3D" parent="Entities" unique_id=720788875 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_138" type="Node3D" parent="Entities" unique_id=388863377 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, 49)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_139" type="Node3D" parent="Entities" unique_id=1835092111 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_139" type="Node3D" parent="Entities" unique_id=1502541578 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.4, 0, 47.6)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_140" type="Node3D" parent="Entities" unique_id=34351165 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_140" type="Node3D" parent="Entities" unique_id=1588818717 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.8, 0, 49)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_141" type="Node3D" parent="Entities" unique_id=527579446 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_141" type="Node3D" parent="Entities" unique_id=365473919 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.2, 0, 47.6)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="BerryBush_142" type="Node3D" parent="Entities" unique_id=2040104253 instance=ExtResource("3_8if3m")]
+[node name="BerryBush_142" type="Node3D" parent="Entities" unique_id=1683869623 instance=ExtResource("3_8if3m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.600002, 0, 49)
 script = ExtResource("4_5fhg5")
 data = ExtResource("5_bcmn3")
 player_id = -1
 
-[node name="GoldMine_143" type="Node3D" parent="Entities" unique_id=1531089236 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_143" type="Node3D" parent="Entities" unique_id=936129480 instance=ExtResource("6_aqm78")]
 transform = Transform3D(-0.5026348, 0, 0.8644988, 0, 1, 0, -0.8644988, 0, -0.5026348, 32, 0, 34)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="GoldMine_144" type="Node3D" parent="Entities" unique_id=1048803769 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_144" type="Node3D" parent="Entities" unique_id=1221066539 instance=ExtResource("6_aqm78")]
 transform = Transform3D(-0.33430025, 0, 0.9424666, 0, 1, 0, -0.9424666, 0, -0.33430025, 29.899998, 0, 33)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="GoldMine_145" type="Node3D" parent="Entities" unique_id=1323296917 instance=ExtResource("6_aqm78")]
+[node name="GoldMine_145" type="Node3D" parent="Entities" unique_id=13233775 instance=ExtResource("6_aqm78")]
 transform = Transform3D(-0.7464483, 0, -0.6654435, 0, 1, 0, 0.6654435, 0, -0.7464483, 27.8, 0, 34)
 script = ExtResource("4_5fhg5")
 data = ExtResource("7_ngk8o")
 player_id = -1
 
-[node name="StoneMine_146" type="Node3D" parent="Entities" unique_id=374800008 instance=ExtResource("8_om3ah")]
+[node name="StoneMine_146" type="Node3D" parent="Entities" unique_id=110583372 instance=ExtResource("8_om3ah")]
 transform = Transform3D(-0.8921003, 0, -0.45183748, 0, 1, 0, 0.45183748, 0, -0.8921003, 54, 0, 33)
 script = ExtResource("4_5fhg5")
 data = ExtResource("9_xmp5e")
 player_id = -1
 
-[node name="StoneMine_147" type="Node3D" parent="Entities" unique_id=2107146563 instance=ExtResource("8_om3ah")]
+[node name="StoneMine_147" type="Node3D" parent="Entities" unique_id=610436018 instance=ExtResource("8_om3ah")]
 transform = Transform3D(0.886825, 0, 0.46210542, 0, 1, 0, -0.46210542, 0, 0.886825, 51.899998, 0, 33)
 script = ExtResource("4_5fhg5")
 data = ExtResource("9_xmp5e")
 player_id = -1
 
-[node name="Tree_148" type="Node3D" parent="Entities" unique_id=1185949447 instance=ExtResource("10_n76hx")]
+[node name="Tree_148" type="Node3D" parent="Entities" unique_id=422511961 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.7276177, 0, -0.6859829, 0, 1, 0, 0.6859829, 0, -0.7276177, 58.238953, 0, 56.74278)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_149" type="Node3D" parent="Entities" unique_id=891509036 instance=ExtResource("10_n76hx")]
+[node name="Tree_149" type="Node3D" parent="Entities" unique_id=2007263068 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.99569315, 0, -0.092710294, 0, 1, 0, 0.092710294, 0, -0.99569315, 56.221027, 0, 57.022587)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_150" type="Node3D" parent="Entities" unique_id=859878061 instance=ExtResource("10_n76hx")]
+[node name="Tree_150" type="Node3D" parent="Entities" unique_id=933146614 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.47178894, 0, 0.8817115, 0, 1, 0, -0.8817115, 0, -0.47178894, 54.74855, 0, 57.184914)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_151" type="Node3D" parent="Entities" unique_id=1120395038 instance=ExtResource("10_n76hx")]
+[node name="Tree_151" type="Node3D" parent="Entities" unique_id=1923073750 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.94442886, 0, -0.3287159, 0, 1, 0, 0.3287159, 0, 0.94442886, 53.477802, 0, 56.78366)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_152" type="Node3D" parent="Entities" unique_id=907517496 instance=ExtResource("10_n76hx")]
+[node name="Tree_152" type="Node3D" parent="Entities" unique_id=1210359949 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.7429414, 0, 0.6693565, 0, 1, 0, -0.6693565, 0, -0.7429414, 52.20358, 0, 57.05224)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_153" type="Node3D" parent="Entities" unique_id=1076749209 instance=ExtResource("10_n76hx")]
+[node name="Tree_153" type="Node3D" parent="Entities" unique_id=1441367952 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.85718155, 0, 0.51501435, 0, 1, 0, -0.51501435, 0, 0.85718155, 50.375763, 0, 57.150692)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_154" type="Node3D" parent="Entities" unique_id=272606933 instance=ExtResource("10_n76hx")]
+[node name="Tree_154" type="Node3D" parent="Entities" unique_id=1439212797 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9471547, 0, -0.32077712, 0, 1, 0, 0.32077712, 0, -0.9471547, 49.187187, 0, 57.250767)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_155" type="Node3D" parent="Entities" unique_id=1784427079 instance=ExtResource("10_n76hx")]
+[node name="Tree_155" type="Node3D" parent="Entities" unique_id=251148009 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.21453287, 0, 0.97671676, 0, 1, 0, -0.97671676, 0, 0.21453287, 47.489048, 0, 57.232704)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_156" type="Node3D" parent="Entities" unique_id=1732539386 instance=ExtResource("10_n76hx")]
+[node name="Tree_156" type="Node3D" parent="Entities" unique_id=1248412022 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.85319096, 0, 0.5215987, 0, 1, 0, -0.5215987, 0, 0.85319096, 45.912113, 0, 56.703068)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_157" type="Node3D" parent="Entities" unique_id=911796792 instance=ExtResource("10_n76hx")]
+[node name="Tree_157" type="Node3D" parent="Entities" unique_id=1315134200 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9447735, 0, 0.32772398, 0, 1, 0, -0.32772398, 0, 0.9447735, 44.548958, 0, 56.814335)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_158" type="Node3D" parent="Entities" unique_id=890369717 instance=ExtResource("10_n76hx")]
+[node name="Tree_158" type="Node3D" parent="Entities" unique_id=1246681931 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.96081513, 0, 0.27718994, 0, 1, 0, -0.27718994, 0, -0.96081513, 42.712994, 0, 57.03551)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_159" type="Node3D" parent="Entities" unique_id=791589401 instance=ExtResource("10_n76hx")]
+[node name="Tree_159" type="Node3D" parent="Entities" unique_id=482033985 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.99989784, 0, -0.014292056, 0, 1, 0, 0.014292056, 0, 0.99989784, 41.366314, 0, 57.073444)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_160" type="Node3D" parent="Entities" unique_id=1764781753 instance=ExtResource("10_n76hx")]
+[node name="Tree_160" type="Node3D" parent="Entities" unique_id=1301082754 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.69182616, 0, 0.7220641, 0, 1, 0, -0.7220641, 0, 0.69182616, 58.052864, 0, 58.692444)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_161" type="Node3D" parent="Entities" unique_id=191255173 instance=ExtResource("10_n76hx")]
+[node name="Tree_161" type="Node3D" parent="Entities" unique_id=2116026171 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9131991, 0, 0.40751356, 0, 1, 0, -0.40751356, 0, -0.9131991, 56.389072, 0, 58.251686)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_162" type="Node3D" parent="Entities" unique_id=1044938041 instance=ExtResource("10_n76hx")]
+[node name="Tree_162" type="Node3D" parent="Entities" unique_id=1796772310 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.57123035, 0, -0.82078975, 0, 1, 0, 0.82078975, 0, -0.57123035, 55.225826, 0, 58.223377)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_163" type="Node3D" parent="Entities" unique_id=2041054032 instance=ExtResource("10_n76hx")]
+[node name="Tree_163" type="Node3D" parent="Entities" unique_id=1898314353 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.17273018, 0, 0.9849692, 0, 1, 0, -0.9849692, 0, -0.17273018, 53.781242, 0, 58.63859)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_164" type="Node3D" parent="Entities" unique_id=477322548 instance=ExtResource("10_n76hx")]
+[node name="Tree_164" type="Node3D" parent="Entities" unique_id=461071921 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.89176315, 0, -0.45250243, 0, 1, 0, 0.45250243, 0, 0.89176315, 52.176197, 0, 58.359222)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_165" type="Node3D" parent="Entities" unique_id=1154270719 instance=ExtResource("10_n76hx")]
+[node name="Tree_165" type="Node3D" parent="Entities" unique_id=625204789 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.69046485, 0, -0.72336596, 0, 1, 0, 0.72336596, 0, -0.69046485, 50.287888, 0, 58.523827)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_166" type="Node3D" parent="Entities" unique_id=439615950 instance=ExtResource("10_n76hx")]
+[node name="Tree_166" type="Node3D" parent="Entities" unique_id=764083977 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.3337045, 0, 0.94267774, 0, 1, 0, -0.94267774, 0, -0.3337045, 49.069717, 0, 58.689964)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_167" type="Node3D" parent="Entities" unique_id=1833696255 instance=ExtResource("10_n76hx")]
+[node name="Tree_167" type="Node3D" parent="Entities" unique_id=1322218953 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.7036217, 0, -0.7105748, 0, 1, 0, 0.7105748, 0, -0.7036217, 47.234035, 0, 58.518562)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_168" type="Node3D" parent="Entities" unique_id=430068607 instance=ExtResource("10_n76hx")]
+[node name="Tree_168" type="Node3D" parent="Entities" unique_id=161996294 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.99098855, 0, 0.1339464, 0, 1, 0, -0.1339464, 0, 0.99098855, 45.844395, 0, 58.301163)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_169" type="Node3D" parent="Entities" unique_id=1124110004 instance=ExtResource("10_n76hx")]
+[node name="Tree_169" type="Node3D" parent="Entities" unique_id=4317359 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.26330003, 0, -0.964714, 0, 1, 0, 0.964714, 0, 0.26330003, 44.54331, 0, 58.65306)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_170" type="Node3D" parent="Entities" unique_id=1319415256 instance=ExtResource("10_n76hx")]
+[node name="Tree_170" type="Node3D" parent="Entities" unique_id=13091254 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.96813494, 0, -0.25042903, 0, 1, 0, 0.25042903, 0, -0.96813494, 42.954834, 0, 58.44673)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_171" type="Node3D" parent="Entities" unique_id=1462048437 instance=ExtResource("10_n76hx")]
+[node name="Tree_171" type="Node3D" parent="Entities" unique_id=2109687443 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9001742, 0, 0.43552998, 0, 1, 0, -0.43552998, 0, 0.9001742, 41.478188, 0, 58.414112)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_172" type="Node3D" parent="Entities" unique_id=1450430796 instance=ExtResource("10_n76hx")]
+[node name="Tree_172" type="Node3D" parent="Entities" unique_id=989432989 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9423971, 0, -0.3344961, 0, 1, 0, 0.3344961, 0, 0.9423971, 58.02681, 0, 59.959408)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_173" type="Node3D" parent="Entities" unique_id=928321999 instance=ExtResource("10_n76hx")]
+[node name="Tree_173" type="Node3D" parent="Entities" unique_id=1252062748 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.66260976, 0, 0.7489648, 0, 1, 0, -0.7489648, 0, -0.66260976, 56.46544, 0, 59.746414)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_174" type="Node3D" parent="Entities" unique_id=254747191 instance=ExtResource("10_n76hx")]
+[node name="Tree_174" type="Node3D" parent="Entities" unique_id=662322035 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.08769387, 0, 0.99614745, 0, 1, 0, -0.99614745, 0, 0.08769387, 55.280663, 0, 60.225105)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_175" type="Node3D" parent="Entities" unique_id=1858430343 instance=ExtResource("10_n76hx")]
+[node name="Tree_175" type="Node3D" parent="Entities" unique_id=290902762 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.13366295, 0, -0.9910269, 0, 1, 0, 0.9910269, 0, -0.13366295, 53.344917, 0, 59.814842)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_176" type="Node3D" parent="Entities" unique_id=1727238423 instance=ExtResource("10_n76hx")]
+[node name="Tree_176" type="Node3D" parent="Entities" unique_id=1073260782 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.04303799, 0, 0.99907345, 0, 1, 0, -0.99907345, 0, -0.04303799, 51.760204, 0, 60.119907)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_177" type="Node3D" parent="Entities" unique_id=1473840131 instance=ExtResource("10_n76hx")]
+[node name="Tree_177" type="Node3D" parent="Entities" unique_id=878018890 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.59895414, 0, 0.80078334, 0, 1, 0, -0.80078334, 0, -0.59895414, 50.51503, 0, 60.296677)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_178" type="Node3D" parent="Entities" unique_id=613353758 instance=ExtResource("10_n76hx")]
+[node name="Tree_178" type="Node3D" parent="Entities" unique_id=2126379217 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.35779163, 0, 0.9338015, 0, 1, 0, -0.9338015, 0, 0.35779163, 48.847622, 0, 60.23988)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_179" type="Node3D" parent="Entities" unique_id=343323047 instance=ExtResource("10_n76hx")]
+[node name="Tree_179" type="Node3D" parent="Entities" unique_id=1631834044 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.51809317, 0, -0.8553242, 0, 1, 0, 0.8553242, 0, 0.51809317, 47.793217, 0, 60.225437)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_180" type="Node3D" parent="Entities" unique_id=897143445 instance=ExtResource("10_n76hx")]
+[node name="Tree_180" type="Node3D" parent="Entities" unique_id=1863663024 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.69415593, 0, 0.7198247, 0, 1, 0, -0.7198247, 0, -0.69415593, 46.192417, 0, 59.701782)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_181" type="Node3D" parent="Entities" unique_id=1042937562 instance=ExtResource("10_n76hx")]
+[node name="Tree_181" type="Node3D" parent="Entities" unique_id=664180865 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.67147726, 0, -0.74102515, 0, 1, 0, 0.74102515, 0, -0.67147726, 44.404175, 0, 60.033314)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_182" type="Node3D" parent="Entities" unique_id=1320303815 instance=ExtResource("10_n76hx")]
+[node name="Tree_182" type="Node3D" parent="Entities" unique_id=893768497 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.09643284, 0, 0.9953395, 0, 1, 0, -0.9953395, 0, -0.09643284, 42.703697, 0, 59.814766)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_183" type="Node3D" parent="Entities" unique_id=693816415 instance=ExtResource("10_n76hx")]
+[node name="Tree_183" type="Node3D" parent="Entities" unique_id=2016114914 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.70208263, 0, -0.7120955, 0, 1, 0, 0.7120955, 0, 0.70208263, 41.43183, 0, 60.069763)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_184" type="Node3D" parent="Entities" unique_id=145286266 instance=ExtResource("10_n76hx")]
+[node name="Tree_184" type="Node3D" parent="Entities" unique_id=830723544 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.4644163, 0, 0.885617, 0, 1, 0, -0.885617, 0, -0.4644163, -8.525322, 0, -1.6746082)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_185" type="Node3D" parent="Entities" unique_id=1685170456 instance=ExtResource("10_n76hx")]
+[node name="Tree_185" type="Node3D" parent="Entities" unique_id=259711441 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9937713, 0, -0.11143863, 0, 1, 0, 0.11143863, 0, -0.9937713, -9.43688, 0, 2.0006495)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_186" type="Node3D" parent="Entities" unique_id=1738278609 instance=ExtResource("10_n76hx")]
+[node name="Tree_186" type="Node3D" parent="Entities" unique_id=313476888 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9415386, 0, 0.33690518, 0, 1, 0, -0.33690518, 0, 0.9415386, 6.675995, 0, -0.83372307)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_187" type="Node3D" parent="Entities" unique_id=1006445568 instance=ExtResource("10_n76hx")]
+[node name="Tree_187" type="Node3D" parent="Entities" unique_id=1637187138 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.20045795, 0, 0.9797023, 0, 1, 0, -0.9797023, 0, 0.20045795, 2.563815, 0, -3.4461944)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_188" type="Node3D" parent="Entities" unique_id=585818684 instance=ExtResource("10_n76hx")]
+[node name="Tree_188" type="Node3D" parent="Entities" unique_id=89675482 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.23305829, 0, -0.9724628, 0, 1, 0, 0.9724628, 0, 0.23305829, 7.9063473, 0, -4.1375914)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_189" type="Node3D" parent="Entities" unique_id=567632950 instance=ExtResource("10_n76hx")]
+[node name="Tree_189" type="Node3D" parent="Entities" unique_id=295125551 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.8794982, 0, -0.47590226, 0, 1, 0, 0.47590226, 0, 0.8794982, 8.192022, 0, -0.34705114)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_190" type="Node3D" parent="Entities" unique_id=464764361 instance=ExtResource("10_n76hx")]
+[node name="Tree_190" type="Node3D" parent="Entities" unique_id=671183928 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9116865, 0, -0.41088653, 0, 1, 0, 0.41088653, 0, -0.9116865, -4.481377, 0, 0.18491554)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_191" type="Node3D" parent="Entities" unique_id=1625765689 instance=ExtResource("10_n76hx")]
+[node name="Tree_191" type="Node3D" parent="Entities" unique_id=1533123229 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.94084233, 0, -0.3388447, 0, 1, 0, 0.3388447, 0, -0.94084233, -5.5122466, 0, 4.5584583)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_192" type="Node3D" parent="Entities" unique_id=733198213 instance=ExtResource("10_n76hx")]
+[node name="Tree_192" type="Node3D" parent="Entities" unique_id=824000937 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.40216446, 0, 0.91556746, 0, 1, 0, -0.91556746, 0, -0.40216446, 6.637047, 0, 2.0224304)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_193" type="Node3D" parent="Entities" unique_id=596274701 instance=ExtResource("10_n76hx")]
+[node name="Tree_193" type="Node3D" parent="Entities" unique_id=2055314772 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.0920669, 0, 0.9957528, 0, 1, 0, -0.9957528, 0, -0.0920669, -7.901607, 0, 3.8217392)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_194" type="Node3D" parent="Entities" unique_id=479333509 instance=ExtResource("10_n76hx")]
+[node name="Tree_194" type="Node3D" parent="Entities" unique_id=518085177 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.30009377, 0, -0.9539097, 0, 1, 0, 0.9539097, 0, -0.30009377, 2.0410528, 0, -4.0195007)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_195" type="Node3D" parent="Entities" unique_id=615982732 instance=ExtResource("10_n76hx")]
+[node name="Tree_195" type="Node3D" parent="Entities" unique_id=1929969150 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.8403893, 0, -0.54198325, 0, 1, 0, 0.54198325, 0, 0.8403893, -1.3322077, 0, -3.9502697)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_196" type="Node3D" parent="Entities" unique_id=1071381887 instance=ExtResource("10_n76hx")]
+[node name="Tree_196" type="Node3D" parent="Entities" unique_id=2103016824 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9974747, 0, -0.071023524, 0, 1, 0, 0.071023524, 0, 0.9974747, 1.4178648, 0, 3.5087318)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_197" type="Node3D" parent="Entities" unique_id=1697296239 instance=ExtResource("10_n76hx")]
+[node name="Tree_197" type="Node3D" parent="Entities" unique_id=2035343450 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.2376728, 0, 0.97134525, 0, 1, 0, -0.97134525, 0, -0.2376728, -5.3534784, 0, 4.1259804)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_198" type="Node3D" parent="Entities" unique_id=1586984196 instance=ExtResource("10_n76hx")]
+[node name="Tree_198" type="Node3D" parent="Entities" unique_id=1850799752 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.42734686, 0, 0.9040877, 0, 1, 0, -0.9040877, 0, -0.42734686, 6.8996487, 0, -4.108243)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_199" type="Node3D" parent="Entities" unique_id=1186258056 instance=ExtResource("10_n76hx")]
+[node name="Tree_199" type="Node3D" parent="Entities" unique_id=1607684097 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9935279, 0, -0.11358852, 0, 1, 0, 0.11358852, 0, 0.9935279, -3.8415189, 0, 4.7824774)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_200" type="Node3D" parent="Entities" unique_id=361821322 instance=ExtResource("10_n76hx")]
+[node name="Tree_200" type="Node3D" parent="Entities" unique_id=1903355215 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.07372618, 0, 0.9972785, 0, 1, 0, -0.9972785, 0, 0.07372618, -1.1809578, 0, 3.480791)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_201" type="Node3D" parent="Entities" unique_id=402208230 instance=ExtResource("10_n76hx")]
+[node name="Tree_201" type="Node3D" parent="Entities" unique_id=420427561 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.025301661, 0, 0.99967986, 0, 1, 0, -0.99967986, 0, -0.025301661, 3.238841, 0, 1.0397115)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_202" type="Node3D" parent="Entities" unique_id=802996540 instance=ExtResource("10_n76hx")]
+[node name="Tree_202" type="Node3D" parent="Entities" unique_id=728969027 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.010532379, 0, 0.9999445, 0, 1, 0, -0.9999445, 0, 0.010532379, 9.950039, 0, 1.2598243)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_203" type="Node3D" parent="Entities" unique_id=1705998551 instance=ExtResource("10_n76hx")]
+[node name="Tree_203" type="Node3D" parent="Entities" unique_id=165147461 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.16299114, 0, -0.9866275, 0, 1, 0, 0.9866275, 0, 0.16299114, 0.2491579, 0, 3.7563667)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_204" type="Node3D" parent="Entities" unique_id=287408258 instance=ExtResource("10_n76hx")]
+[node name="Tree_204" type="Node3D" parent="Entities" unique_id=1597190823 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.58516777, 0, 0.81091225, 0, 1, 0, -0.81091225, 0, -0.58516777, -3.42241, 0, 1.8450584)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_205" type="Node3D" parent="Entities" unique_id=9511115 instance=ExtResource("10_n76hx")]
+[node name="Tree_205" type="Node3D" parent="Entities" unique_id=897318291 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.5626699, 0, -0.8266817, 0, 1, 0, 0.8266817, 0, 0.5626699, -1.7461224, 0, 2.8940659)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_206" type="Node3D" parent="Entities" unique_id=2030051590 instance=ExtResource("10_n76hx")]
+[node name="Tree_206" type="Node3D" parent="Entities" unique_id=401893808 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.7629319, 0, 0.64647883, 0, 1, 0, -0.64647883, 0, 0.7629319, 0.51833534, 0, 3.0019646)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_207" type="Node3D" parent="Entities" unique_id=148579518 instance=ExtResource("10_n76hx")]
+[node name="Tree_207" type="Node3D" parent="Entities" unique_id=17979543 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.99379003, 0, -0.11127157, 0, 1, 0, 0.11127157, 0, 0.99379003, 4.036317, 0, 5.867857)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_208" type="Node3D" parent="Entities" unique_id=1733073364 instance=ExtResource("10_n76hx")]
+[node name="Tree_208" type="Node3D" parent="Entities" unique_id=1401209830 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.73834246, 0, -0.674426, 0, 1, 0, 0.674426, 0, 0.73834246, 8.469357, 0, 4.2378645)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_209" type="Node3D" parent="Entities" unique_id=342887814 instance=ExtResource("10_n76hx")]
+[node name="Tree_209" type="Node3D" parent="Entities" unique_id=1758169075 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9250151, 0, -0.37993035, 0, 1, 0, 0.37993035, 0, -0.9250151, 9.951681, 0, 5.387846)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_210" type="Node3D" parent="Entities" unique_id=141653834 instance=ExtResource("10_n76hx")]
+[node name="Tree_210" type="Node3D" parent="Entities" unique_id=578047717 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.99998635, 0, -0.005230228, 0, 1, 0, 0.005230228, 0, 0.99998635, 2.2769175, 0, -2.7499166)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_211" type="Node3D" parent="Entities" unique_id=1990918091 instance=ExtResource("10_n76hx")]
+[node name="Tree_211" type="Node3D" parent="Entities" unique_id=1934892737 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.04610619, 0, -0.99893653, 0, 1, 0, 0.99893653, 0, -0.04610619, -1.4938269, 0, 4.640108)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_212" type="Node3D" parent="Entities" unique_id=1675148675 instance=ExtResource("10_n76hx")]
+[node name="Tree_212" type="Node3D" parent="Entities" unique_id=1685913028 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9988813, 0, 0.047287855, 0, 1, 0, -0.047287855, 0, -0.9988813, -3.8893967, 0, 0.9656782)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_213" type="Node3D" parent="Entities" unique_id=1704437302 instance=ExtResource("10_n76hx")]
+[node name="Tree_213" type="Node3D" parent="Entities" unique_id=1092350494 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.76716495, 0, 0.6414499, 0, 1, 0, -0.6414499, 0, -0.76716495, -9.004154, 0, -1.6874752)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_214" type="Node3D" parent="Entities" unique_id=538377877 instance=ExtResource("10_n76hx")]
+[node name="Tree_214" type="Node3D" parent="Entities" unique_id=1768023905 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.91366893, 0, 0.40645924, 0, 1, 0, -0.40645924, 0, 0.91366893, -7.8457937, 0, 3.6410046)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_215" type="Node3D" parent="Entities" unique_id=1027288793 instance=ExtResource("10_n76hx")]
+[node name="Tree_215" type="Node3D" parent="Entities" unique_id=301411083 instance=ExtResource("10_n76hx")]
 transform = Transform3D(0.9999293, 0, 0.011889984, 0, 1, 0, -0.011889984, 0, 0.9999293, 9.109606, 0, -2.9408998)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="Tree_216" type="Node3D" parent="Entities" unique_id=647901262 instance=ExtResource("10_n76hx")]
+[node name="Tree_216" type="Node3D" parent="Entities" unique_id=1811489864 instance=ExtResource("10_n76hx")]
 transform = Transform3D(-0.9455106, 0, 0.32559133, 0, 1, 0, -0.32559133, 0, -0.9455106, 9.3911, 0, -5.222025)
 script = ExtResource("4_5fhg5")
 data = ExtResource("11_0008a")
 player_id = -1
 
-[node name="StartPoints" type="Node3D" parent="." unique_id=1566992027]
+[node name="StartPoints" type="Node3D" parent="." unique_id=2131377144]
 
-[node name="Player1" type="Marker3D" parent="StartPoints" unique_id=1458463796]
+[node name="Player1" type="Marker3D" parent="StartPoints" unique_id=1747249369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, -42)
 
-[node name="Player2" type="Marker3D" parent="StartPoints" unique_id=614480147]
+[node name="Player2" type="Marker3D" parent="StartPoints" unique_id=1378758416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, -42)
 
-[node name="Player3" type="Marker3D" parent="StartPoints" unique_id=1668802672]
+[node name="Player3" type="Marker3D" parent="StartPoints" unique_id=16859674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, 42)
 
-[node name="Player4" type="Marker3D" parent="StartPoints" unique_id=64354274]
+[node name="Player4" type="Marker3D" parent="StartPoints" unique_id=1069441489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 42)
 
-[node name="Match" type="Node" parent="." unique_id=1794939362 node_paths=PackedStringArray("start_points", "entities_root")]
+[node name="Match" type="Node" parent="." unique_id=804633166 node_paths=PackedStringArray("start_points", "entities_root")]
 script = ExtResource("12_lk2hp")
 settings = ExtResource("13_p0fhe")
 start_points = [NodePath("../StartPoints/Player1"), NodePath("../StartPoints/Player2"), NodePath("../StartPoints/Player3"), NodePath("../StartPoints/Player4")]
 entities_root = NodePath("../Entities")
 map_half_size = Vector2(78, 78)
 
-[node name="FogOfWar" type="Node3D" parent="." unique_id=522316887]
+[node name="FogOfWar" type="Node3D" parent="." unique_id=1552270630]
 script = ExtResource("14_tcryj")
 
-[node name="CameraRig" type="Node3D" parent="." unique_id=406760805 node_paths=PackedStringArray("camera")]
+[node name="CameraRig" type="Node3D" parent="." unique_id=412176578 node_paths=PackedStringArray("camera")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, -38)
 script = ExtResource("15_51cwg")
 camera = NodePath("Camera")
 bounds = Vector2(78, 78)
 
-[node name="Camera" type="Camera3D" parent="CameraRig" unique_id=442645812]
+[node name="Camera" type="Camera3D" parent="CameraRig" unique_id=1292172060]
 current = true
 fov = 45.0
 
-[node name="PlayerController" type="Node" parent="." unique_id=1529720605 node_paths=PackedStringArray("camera")]
+[node name="PlayerController" type="Node" parent="." unique_id=480545964 node_paths=PackedStringArray("camera")]
 script = ExtResource("16_s7pxq")
 camera = NodePath("../CameraRig/Camera")
 
-[node name="Hud" type="CanvasLayer" parent="." unique_id=177745697 node_paths=PackedStringArray("controller")]
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1294433434 node_paths=PackedStringArray("controller")]
 script = ExtResource("17_0r2m6")
 controller = NodePath("../PlayerController")

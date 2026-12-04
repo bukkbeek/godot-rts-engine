@@ -16,7 +16,9 @@ signal notified(message: String)
 
 enum Mode { NORMAL, ATTACK_MOVE, PLACE_BUILDING }
 
-@export var player_id: int = 0
+## The player this controller commands. -1 = the match's first human player
+## ([method RTSMatch.get_local_player_id]), or player 0 when there is none.
+@export var player_id: int = -1
 @export var camera: Camera3D
 ## Pixels the mouse must move before a click becomes a box selection.
 @export var drag_threshold: float = 6.0
@@ -44,6 +46,8 @@ var _idle_index: int = 0
 
 func _ready() -> void:
 	RTSInput.ensure_actions()
+	if player_id < 0:
+		player_id = maxi(RTSMatch.current.get_local_player_id(), 0) if RTSMatch.current != null else 0
 	_ghost_material_ok = _make_ghost_material(Color(0.55, 0.85, 0.6, 0.45))
 	_ghost_material_bad = _make_ghost_material(Color(0.9, 0.35, 0.3, 0.45))
 	if camera == null:

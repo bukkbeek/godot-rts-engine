@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="GodotRTSEngine"
-run/main_scene="res://addons/rts_engine/samples/sandbox/sandbox.tscn"
+run/main_scene="res://addons/rts_engine/samples/menu/skirmish_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

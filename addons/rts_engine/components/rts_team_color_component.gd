@@ -58,7 +58,7 @@ func _apply_recursive(node: Node, color: Color) -> void:
 
 func _apply_material_copies(node: GeometryInstance3D, color: Color) -> void:
 	# The original shared material is kept in meta so owner changes recolor correctly.
-	var original: Variant = node.get_meta(&"rts_team_material", null)
+	var original: Variant = node.get_meta(&"rts_team_material") if node.has_meta(&"rts_team_material") else null
 	if original == null:
 		if node.material_override is ShaderMaterial:
 			original = node.material_override

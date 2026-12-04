@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RTSMapInfo" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_map_info.gd" id="1_ffevp"]
+
+[resource]
+script = ExtResource("1_ffevp")
+display_name = "Four Corners"
+description = "A large square map with a base in each corner. Good for 2 vs 2, free-for-all or a 3-player game."
+scene_path = "res://addons/rts_engine/samples/skirmish_4p/skirmish_4p.tscn"
+max_players = 4

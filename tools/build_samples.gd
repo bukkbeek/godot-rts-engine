@@ -24,6 +24,7 @@ func _init() -> void:
 			[Vector3(-30, 0, 18), Vector3(30, 0, -18)], 62.0)
 	_build_map("skirmish_4p", "Skirmish4P", ADDON + "samples/sample_match_settings_4p.tres",
 			[Vector3(-42, 0, -42), Vector3(42, 0, -42), Vector3(-42, 0, 42), Vector3(42, 0, 42)], 78.0)
+	_build_menu()
 	print("build_samples: done")
 	quit()
 
@@ -870,7 +871,6 @@ func _build_map(file_name: String, node_name: String, settings_path: String, bas
 	controller.set_script(load(ADDON + "controller/rts_player_controller.gd"))
 	root.add_child(controller)
 	controller.camera = camera
-	controller.player_id = 0
 
 	var hud := CanvasLayer.new()
 	hud.name = "Hud"
@@ -879,5 +879,34 @@ func _build_map(file_name: String, node_name: String, settings_path: String, bas
 	hud.controller = controller
 
 	_pack(root, ADDON + "samples/%s/%s.tscn" % [file_name, file_name])
+
+#endregion
+
+
+#region Skirmish menu
+
+func _build_menu() -> void:
+	var sandbox := RTSMapInfo.new()
+	sandbox.display_name = "Riverside"
+	sandbox.description = "A compact map for a duel. Two bases face each other across open ground."
+	sandbox.scene_path = ADDON + "samples/sandbox/sandbox.tscn"
+	sandbox.max_players = 2
+	_save(sandbox, ADDON + "samples/maps/riverside.tres")
+	var big := RTSMapInfo.new()
+	big.display_name = "Four Corners"
+	big.description = "A large square map with a base in each corner. Good for 2 vs 2, free-for-all or a 3-player game."
+	big.scene_path = ADDON + "samples/skirmish_4p/skirmish_4p.tscn"
+	big.max_players = 4
+	_save(big, ADDON + "samples/maps/four_corners.tres")
+
+	var menu := Control.new()
+	menu.name = "SkirmishMenu"
+	menu.set_script(load(ADDON + "ui/rts_skirmish_menu.gd"))
+	var maps: Array[RTSMapInfo] = [load(ADDON + "samples/maps/riverside.tres"), load(ADDON + "samples/maps/four_corners.tres")]
+	menu.maps = maps
+	var factions: Array[RTSFactionData] = [load(SAMPLE + "kingdom_faction.tres")]
+	menu.factions = factions
+	menu.base_settings = load(ADDON + "samples/sample_match_settings.tres")
+	_pack(menu, ADDON + "samples/menu/skirmish_menu.tscn")
 
 #endregion

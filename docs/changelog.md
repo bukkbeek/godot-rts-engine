@@ -2,6 +2,22 @@
 
 All notable changes are listed here, newest first. Every commit adds an entry.
 
+## 0.5.0 (in progress): Step 5, polish
+
+### Added
+- Skirmish menu (`RTSSkirmishMenu`, the new main scene `samples/menu/skirmish_menu.tscn`): choose a map with a start-point preview, 2 to 4 players with name, human or computer, faction, color, team and difficulty, plus fog of war and game speed. `RTSMapInfo` describes a map; the samples are Riverside and Four Corners.
+- `RTSSkirmish`: launch a map with settings from code, restart it, or go back to the menu.
+- Pause menu (F10 or the Menu button): game speed, Resume, Restart, Main menu. P pauses, + and - change speed from 0.5x to 3x. The top bar shows the speed.
+- Theme styles for option buttons, popups and text fields.
+- Tests: the menu's rules, launching with the human in any seat, pause, speed, restart and returning to the menu (210 checks).
+
+### Changed
+- The human can sit in any seat: the player controller, fog of war and camera follow `RTSMatch.get_local_player_id()` by default (`player_id` and `viewer_player_id` default to -1). The camera starts at the local player's base facing the map center.
+- The end screen's Restart and Quit replay the setup and return to the menu.
+
+### Fixed
+- An error was logged for every team-colored mesh on the Compatibility renderer the first time it was colored.
+
 ## 0.4.0 (2026-12-03): Step 4, fog of war, minimap, performance and editor tools
 
 ### Added

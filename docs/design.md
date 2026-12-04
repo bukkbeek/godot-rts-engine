@@ -2,7 +2,7 @@
 
 This is the single source of truth for the framework's design. **Keep it current.** Anyone picking up the work, human or AI agent, should be able to continue from this file alone. When a decision changes, update it here in the same commit.
 
-Last updated: 2026-12-03 (step 4 complete, all four plan steps done).
+Last updated: 2026-12-04 (step 5, polish, in progress).
 
 ---
 
@@ -31,6 +31,7 @@ A **simple but powerful** framework for building Age of Empires-style 3D RTS gam
 | Winning | `RTSVictoryCondition` resources; default is conquest (lose every unit and building). Allies win together |
 | Fog of war | Per-player vision grid, shared with allies. Modes: off, normal (explored areas stay dim and remember buildings), explored (map revealed, enemies hidden outside vision) |
 | Performance target | 300 units plus 300 buildings at 60 fps |
+| Match flow | `RTSSkirmishMenu` (main scene) builds `RTSMatchSettings` and `RTSSkirmish.launch` loads the map with them. One human seat, any position. Game speed (0.5x to 3x) is `Engine.time_scale`, set from the pause menu or + / - |
 | Workflow | Commit locally as each piece is finished, and add a changelog entry each time. The owner pushes |
 
 ## 3. Architecture
@@ -193,6 +194,14 @@ The plugin adds an **RTS** dock (right side, next to the Inspector):
 
 `RTSContentFactory` is a plain `@tool` class, so the same functions work from scripts and tests.
 
+### 3.4.9 Match flow: skirmish menu, pause and speed
+
+- `RTSMapInfo` (data): `display_name`, `description`, `scene_path`, `max_players`, optional `preview`.
+- `RTSSkirmishMenu` (ui, Control built in code): lists `maps`, offers `factions`, and copies `base_settings` for everything except the players. A seat is a Dictionary (name, human, faction, color, team, difficulty). Rules: 2 to the map's `max_players` seats, exactly one human, unique colors (picking a taken color swaps it), and `RTSMatchSettings.get_validation_errors()` must pass. The preview instantiates the map scene once and reads the `RTSMatch` start points and `map_half_size`. The setup is kept in a static so it survives a trip into a match and back.
+- `RTSSkirmish` (core, static helpers): `launch(tree, scene_path, settings)` instantiates the map, sets `RTSMatch.settings` before it enters the tree, and swaps it in as the current scene on the next idle frame. It remembers the launch for `restart(tree)`; `leave(tree)` goes to `menu_scene_path` (set by the menu) or quits. Both reset pause and `Engine.time_scale`.
+- Local seat: `RTSMatch.get_local_player_id()` is the first human slot. `RTSPlayerController.player_id`, `RTSFogOfWar.viewer_player_id` default to -1, meaning "the local player", and `RTSCameraRig.start_at_local_player` moves the camera to that player's start point, facing the map center. With no human, the fog is off (spectating).
+- Pause and speed live in `RTSHud` (which runs with `PROCESS_MODE_ALWAYS`): F10 or the Menu button opens the pause menu (pauses the tree; speed buttons, Resume, Restart, Main menu or Quit), P pauses without the menu, + / - step through `RTSHud.SPEEDS`. The end screen's Restart and Quit go through `RTSSkirmish` unless `end_screen_action` is connected. New input actions: `rts_menu`, `rts_pause`, `rts_speed_up`, `rts_speed_down`.
+
 ### 3.5 Team color
 
 `shaders/team_color.gdshader` takes `base_color`, `team_tint` (0 to 1) and an optional `team_mask` texture, plus `instance uniform team_color`. The component sets `team_color` per instance, so **one material is shared by all players** and still batches. Instance uniforms are not color-converted automatically, so the shader linearizes the sRGB value itself.
@@ -239,6 +248,7 @@ Shared materials are in `materials/`:
 | 2. Playable core slice | RTS camera (WASD, edge pan, zoom, rotate), box and click selection, control groups, command queue, NavigationServer3D movement and formations, gathering and drop-off, building placement (ghost, grid, validity) and construction, combat, resource nodes (trees, mines, berries), HUD (flat, sharp-edged, 1080p) generated from Resources | **Done** |
 | 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions, end screen, 4-player sample map | **Done** |
 | 4. Scale and end-user tooling | Fog of war (the AI already only acts on what it has seen), minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, caches, LOD), editor creation wizard and validation dock, docs | **Done** |
+| 5. Polish | Skirmish setup menu and match flow, pause menu and game speed, a siege unit and workshop, bots that use stone (extra town centers, towers), docs | In progress |
 
 ## 6. Open questions
 

@@ -9,7 +9,7 @@ Units, buildings, techs and factions are Godot Resources (`.tres`) plus scenes (
 ## Quick start
 
 1. Open the project in Godot 4.7. The **RTS Engine** plugin is already enabled.
-2. Press **F5** to play the sandbox (`addons/rts_engine/samples/sandbox/sandbox.tscn`) against a computer player. For a 2 vs 2 match, open `samples/skirmish_4p/skirmish_4p.tscn` and press **F6**. Controls are in the [user guide](docs/user-guide.md#controls).
+2. Press **F5**. The skirmish menu opens: pick a map, 2 to 4 players (faction, color, team, computer difficulty) and press **Start match**. Controls are in the [user guide](docs/user-guide.md#controls). You can also open a map scene such as `samples/sandbox/sandbox.tscn` and press **F6** to play its built-in setup.
 3. Open the **RTS** tab next to the Inspector to create a unit or building, or to validate your content.
 4. Run the tests headlessly:
    ```

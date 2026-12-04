@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RTSMapInfo" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_map_info.gd" id="1_ny1db"]
+
+[resource]
+script = ExtResource("1_ny1db")
+display_name = "Riverside"
+description = "A compact map for a duel. Two bases face each other across open ground."
+scene_path = "res://addons/rts_engine/samples/sandbox/sandbox.tscn"

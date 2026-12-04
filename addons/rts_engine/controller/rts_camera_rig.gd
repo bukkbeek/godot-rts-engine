@@ -5,6 +5,9 @@ extends Node3D
 ## [Camera3D] looks down at it from [member distance].
 
 @export var camera: Camera3D
+## When the match starts, move to the local player's start point (looking toward
+## the map center), so any seat starts at home.
+@export var start_at_local_player: bool = true
 @export_group("Movement")
 ## Pan speed in meters per second at the default zoom (scales with zoom).
 @export var pan_speed: float = 22.0
@@ -37,6 +40,23 @@ func _ready() -> void:
 				camera = child
 	_target_distance = distance
 	_update_camera()
+	if start_at_local_player and not Engine.is_editor_hint() and RTSMatch.current != null:
+		_go_home.call_deferred()
+
+
+func _go_home() -> void:
+	var rts := RTSMatch.current
+	if rts == null:
+		return
+	var id := rts.get_local_player_id()
+	if id < 0 or id >= rts.start_points.size() or rts.start_points[id] == null:
+		return
+	var home := rts.get_start_position(id)
+	var to_center := Vector3(-home.x, 0.0, -home.z)
+	if to_center.length() > 1.0:
+		home += to_center.normalized() * 4.0
+		rotation.y = atan2(-to_center.x, -to_center.z)
+	focus(home)
 
 
 ## Moves the rig so it looks at [param point].

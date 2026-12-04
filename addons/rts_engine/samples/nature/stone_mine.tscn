@@ -16,28 +16,28 @@ size = Vector3(0.8, 0.7, 0.8)
 [sub_resource type="BoxMesh" id="BoxMesh_r371o"]
 size = Vector3(0.6, 0.5, 0.6)
 
-[node name="StoneMine" type="Node3D" unique_id=270005654]
+[node name="StoneMine" type="Node3D" unique_id=1266906104]
 script = ExtResource("1_2cjwi")
 
-[node name="Rock1" type="MeshInstance3D" parent="." unique_id=1720200682]
+[node name="Rock1" type="MeshInstance3D" parent="." unique_id=2094726180]
 transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 0, 0.5, 0)
 material_override = ExtResource("2_cnidi")
 mesh = SubResource("BoxMesh_6ua3g")
 
-[node name="Rock2" type="MeshInstance3D" parent="." unique_id=2045462132]
+[node name="Rock2" type="MeshInstance3D" parent="." unique_id=1923032288]
 transform = Transform3D(0.89748764, -0.12613367, -0.42261827, 0.1391731, 0.99026805, 0, 0.41850537, -0.058817096, 0.90630776, 0.7, 0.35, 0.5)
 material_override = ExtResource("2_cnidi")
 mesh = SubResource("BoxMesh_rqy3r")
 
-[node name="Rock3" type="MeshInstance3D" parent="." unique_id=1007857103]
+[node name="Rock3" type="MeshInstance3D" parent="." unique_id=1870123629]
 transform = Transform3D(0.76604444, 0.056022625, 0.6403416, 0, 0.9961947, -0.08715574, -0.6427876, 0.06676517, 0.7631294, -0.6, 0.3, -0.4)
 material_override = ExtResource("3_ii6v7")
 mesh = SubResource("BoxMesh_r371o")
 
-[node name="Selectable" type="Node" parent="." unique_id=288064614]
+[node name="Selectable" type="Node" parent="." unique_id=1741135355]
 script = ExtResource("4_5tei5")
 
-[node name="ResourceSource" type="Node" parent="." unique_id=7794127]
+[node name="ResourceSource" type="Node" parent="." unique_id=570760722]
 script = ExtResource("5_ixsew")
 resource = ExtResource("6_beibt")
 amount = 350

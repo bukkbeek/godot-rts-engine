@@ -6,7 +6,7 @@ How to use the RTS Engine framework and add your own content. For the internals,
 
 1. Copy `addons/rts_engine/` into your Godot 4.7 project.
 2. Enable **RTS Engine** in **Project Settings > Plugins**.
-3. Open `addons/rts_engine/samples/sandbox/sandbox.tscn` and press **F6** to see it running.
+3. Open `addons/rts_engine/samples/menu/skirmish_menu.tscn` and press **F6** to set up and play a match, or open a map such as `samples/sandbox/sandbox.tscn` and press **F6** to play it straight away.
 
 ## 2. Making a map
 
@@ -48,13 +48,32 @@ Trees, mines and berry bushes are ordinary entity scenes with an `RTSResourceSou
 | Esc | Cancel placement or targeting |
 | Minimap: left click or drag | Move the camera there |
 | Minimap: right click | Send the selected units there |
+| F10 or the Menu button | Pause menu: game speed, restart, back to the main menu |
+| P or Pause | Pause or resume |
+| + / - | Faster or slower game speed (0.5x to 3x) |
 
 ### Sample maps
 
-| Map | Players |
-| --- | --- |
-| `samples/sandbox/sandbox.tscn` | You against one computer player |
-| `samples/skirmish_4p/skirmish_4p.tscn` | 2 vs 2: you and a computer ally against two computer players |
+| Map | Menu name | Players | Built-in setup (F6) |
+| --- | --- | --- | --- |
+| `samples/sandbox/sandbox.tscn` | Riverside | 2 | You against one computer player |
+| `samples/skirmish_4p/skirmish_4p.tscn` | Four Corners | up to 4 | 2 vs 2: you and a computer ally against two computer players |
+
+### The skirmish menu
+
+`samples/menu/skirmish_menu.tscn` is the project's main scene. It is an `RTSSkirmishMenu` node with three exports:
+
+- **Maps:** `RTSMapInfo` resources (name, description, scene, max players). To add your map, make a map scene with at least as many start points as **Max Players**, create an `RTSMapInfo` for it and add it here. The menu draws a preview from the scene's start points.
+- **Factions:** the factions players can pick.
+- **Base Settings:** match settings that hold everything except the players (palette, cap rule, damage table, resource types, victory conditions, AI difficulties). The menu copies them and fills in the players, fog and game speed.
+
+Exactly one player must be human (any seat). The menu remembers the last setup while the game runs. The HUD's Restart replays the same setup, and Main menu returns here.
+
+To start a match from your own code or UI instead, build an `RTSMatchSettings` and call:
+
+```gdscript
+RTSSkirmish.launch(get_tree(), "res://maps/valley.tscn", settings)
+```
 
 ## 3. Match settings
 

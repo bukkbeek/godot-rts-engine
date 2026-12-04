@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/ui/rts_skirmish_menu.gd" id="1_munsc"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_map_info.gd" id="2_a104n"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/maps/riverside.tres" id="3_sh3vu"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/maps/four_corners.tres" id="4_602yo"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_faction_data.gd" id="5_03nec"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/kingdom_faction.tres" id="6_fwvsu"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/sample_match_settings.tres" id="7_m3h8s"]
+
+[node name="SkirmishMenu" type="Control" unique_id=1401499678]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_munsc")
+maps = Array[ExtResource("2_a104n")]([ExtResource("3_sh3vu"), ExtResource("4_602yo")])
+factions = Array[ExtResource("5_03nec")]([ExtResource("6_fwvsu")])
+base_settings = ExtResource("7_m3h8s")

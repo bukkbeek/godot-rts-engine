@@ -240,6 +240,15 @@ func place_building(player_id: int, data: RTSBuildingData, position: Vector3, ya
 #endregion
 
 
+## The id of the first human player (the one at the keyboard), or -1 when every
+## player is a computer.
+func get_local_player_id() -> int:
+	for player in players:
+		if player.is_human():
+			return player.player_id
+	return -1
+
+
 ## Returns the player with [param player_id], or null (e.g. -1 = neutral).
 func get_player(player_id: int) -> RTSPlayer:
 	if player_id < 0 or player_id >= players.size():

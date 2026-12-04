@@ -41,6 +41,7 @@ func _run() -> void:
 	_test_team_color_fallback()
 	await _test_fog_of_war()
 	_test_content_factory()
+	await _test_skirmish_menu()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -712,6 +713,72 @@ func _test_content_factory() -> void:
 	_check(RTSContentFactory.validate_project("res://addons/rts_engine").is_empty(), "all sample content is valid")
 	_check(load("res://addons/rts_engine/editor/rts_dock.gd") != null, "editor dock script loads")
 	_remove_folder(folder)
+
+
+func _test_skirmish_menu() -> void:
+	_begin("skirmish menu, launch, pause and speed")
+	var menu := load(ADDON + "samples/menu/skirmish_menu.tscn").instantiate() as RTSSkirmishMenu
+	root.add_child(menu)
+	current_scene = menu
+	await process_frame
+	_check_eq(menu.slots.size(), 2, "menu starts with two players")
+	_check(menu.get_setup_errors().is_empty(), "default setup is valid: %s" % [menu.get_setup_errors()])
+	menu.slots.append(menu._new_slot(false))
+	_check(not menu.get_setup_errors().is_empty(), "three players do not fit the 2-player map")
+	menu._select_map(1)
+	_check_eq(menu.slots.size(), 3, "four-player map keeps three players")
+	_check_eq(menu._map_starts.size(), 4, "preview reads four start points")
+	menu.slots[0].human = false
+	_check(not menu.get_setup_errors().is_empty(), "a setup without a human is refused")
+	menu.slots[2].human = true
+	menu.slots[0].team = 1
+	menu.slots[1].team = 1
+	_check(menu.get_setup_errors().is_empty(), "setup with human in seat 3 is valid: %s" % [menu.get_setup_errors()])
+	_check_eq(menu.slots[0].color != menu.slots[2].color, true, "new players get free colors")
+	_check(menu.start_match(), "match starts")
+	for i in 4:
+		await process_frame
+	var map := current_scene
+	_check(map != menu and is_instance_valid(map), "map became the current scene")
+	var rts := RTSMatch.current
+	_check(rts != null and rts.players.size() == 3, "match has three players")
+	if rts == null:
+		return
+	_check_eq(rts.get_local_player_id(), 2, "local player is seat 3")
+	_check_eq(rts.players[0].team, rts.players[1].team, "teams carried over")
+	var controller := map.get_node("PlayerController") as RTSPlayerController
+	_check_eq(controller.player_id, 2, "controller commands the human seat")
+	_check_eq(rts.fog.viewer_player_id, 2, "fog shows the human seat")
+	var rig := map.get_node("CameraRig") as Node3D
+	_check(rig.global_position.distance_to(rts.get_start_position(2)) < 8.0, "camera starts at home")
+	_check_eq(rts.ai_controllers.size(), 2, "two bots")
+
+	var hud := map.get_node("Hud") as RTSHud
+	hud.toggle_pause_menu()
+	_check(paused, "pause menu pauses the match")
+	hud.set_speed(2.0)
+	_check_eq(Engine.time_scale, 2.0, "speed buttons set the time scale")
+	hud.change_speed(1)
+	_check_eq(Engine.time_scale, 3.0, "speed up steps to 3x")
+	hud.toggle_pause_menu()
+	_check(not paused, "closing the menu resumes")
+	RTSSkirmish.restart(self)
+	for i in 4:
+		await process_frame
+	_check(current_scene != map and RTSMatch.current != null and RTSMatch.current.players.size() == 3, "restart relaunches with the same players")
+	_check_eq(Engine.time_scale, 1.0, "restart resets speed")
+	RTSSkirmish.leave(self)
+	for i in 4:
+		await process_frame
+	_check(current_scene is RTSSkirmishMenu, "leaving returns to the menu")
+	if current_scene is RTSSkirmishMenu:
+		_check_eq((current_scene as RTSSkirmishMenu).slots.size(), 3, "menu remembers the setup")
+		_check_eq((current_scene as RTSSkirmishMenu).map_index, 1, "menu remembers the map")
+	RTSSkirmish.menu_scene_path = ""
+	RTSSkirmish.last_scene_path = ""
+	if current_scene != null:
+		current_scene.queue_free()
+	await process_frame
 
 
 func _remove_folder(path: String) -> void:

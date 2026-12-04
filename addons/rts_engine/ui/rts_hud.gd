@@ -6,7 +6,8 @@ extends CanvasLayer
 ## Flat panels with sharp corners, laid out for 1920x1080.
 
 ## Emitted when the player picks Restart or Quit on the end screen. If nothing is
-## connected the HUD reloads the scene or quits the game itself.
+## connected the HUD restarts the match ([method RTSSkirmish.restart]) or leaves it
+## ([method RTSSkirmish.leave]: back to the menu, or quit) itself.
 signal end_screen_action(action: StringName)
 
 @export var controller: RTSPlayerController
@@ -14,6 +15,8 @@ signal end_screen_action(action: StringName)
 const CARD_COLUMNS := 5
 const CARD_BUTTON_SIZE := Vector2(104, 58)
 const MINIMAP_SIZE := 220.0
+## Game speeds the player can pick (Engine.time_scale).
+const SPEEDS: Array[float] = [0.5, 1.0, 1.5, 2.0, 3.0]
 
 ## The minimap in the bottom-left corner.
 var minimap: RTSMinimap
@@ -34,10 +37,16 @@ var _queue_production: RTSProductionComponent
 var _card_signature: String = ""
 var _player_labels: Dictionary[int, Label] = {}
 var _end_panel: Control
+var _pause_panel: Control
+var _speed_label: Label
+var _speed_buttons: Array[Button] = []
+var _paused_by_key: bool = false
 
 
 func _ready() -> void:
 	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	RTSInput.ensure_actions()
 	if controller == null:
 		push_error("RTSHud needs a controller.")
 		return
@@ -103,6 +112,12 @@ func _process(delta: float) -> void:
 		_notice.modulate.a = clampf(_notice_time / 0.5, 0.0, 1.0)
 	var elapsed := RTSMatch.current.elapsed if RTSMatch.current != null else 0.0
 	_time_label.text = _format_time(elapsed)
+	if get_tree().paused:
+		_speed_label.text = "Paused"
+	elif is_equal_approx(Engine.time_scale, 1.0):
+		_speed_label.text = ""
+	else:
+		_speed_label.text = "%sx" % String.num(Engine.time_scale, 1).trim_suffix(".0")
 	for updater: Callable in _dynamic_labels:
 		updater.call()
 	var signature := _compute_card_signature()
@@ -131,6 +146,9 @@ func _build_top_bar(player: RTSPlayer) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
+	_speed_label = Label.new()
+	_speed_label.add_theme_color_override(&"font_color", RTSTheme.TEXT)
+	row.add_child(_speed_label)
 	_time_label = Label.new()
 	_time_label.add_theme_color_override(&"font_color", RTSTheme.TEXT_DIM)
 	row.add_child(_time_label)
@@ -154,6 +172,12 @@ func _build_top_bar(player: RTSPlayer) -> void:
 		item.add_child(name_label)
 		row.add_child(item)
 		_player_labels[other.player_id] = name_label
+	var menu_button := Button.new()
+	menu_button.text = "Menu (F10)"
+	menu_button.custom_minimum_size = Vector2(96, 0)
+	menu_button.focus_mode = Control.FOCUS_NONE
+	menu_button.pressed.connect(toggle_pause_menu)
+	row.add_child(menu_button)
 
 
 func _resource_item(res: RTSResourceType) -> Control:
@@ -236,7 +260,7 @@ func show_end_screen(winners: Array[RTSPlayer]) -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override(&"separation", 10)
 	column.add_child(buttons)
-	for entry: Array in [["Keep watching", &"close"], ["Restart", &"restart"], ["Quit", &"quit"]]:
+	for entry: Array in [["Keep watching", &"close"], ["Restart", &"restart"], [_leave_text(), &"quit"]]:
 		var button := Button.new()
 		button.text = entry[0]
 		button.custom_minimum_size = Vector2(140, 44)
@@ -247,13 +271,15 @@ func show_end_screen(winners: Array[RTSPlayer]) -> void:
 
 func _on_end_action(action: StringName) -> void:
 	if action == &"close":
-		_end_panel.queue_free()
+		if _end_panel != null:
+			_end_panel.queue_free()
+		_close_pause_menu()
 		return
 	if end_screen_action.get_connections().is_empty():
 		if action == &"restart":
-			get_tree().reload_current_scene()
+			RTSSkirmish.restart(get_tree())
 		elif action == &"quit":
-			get_tree().quit()
+			RTSSkirmish.leave(get_tree())
 	else:
 		end_screen_action.emit(action)
 
@@ -613,3 +639,125 @@ func _tooltip(item: Resource) -> String:
 
 func _num(value: float) -> String:
 	return str(roundi(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
+
+
+#region Pause menu and game speed
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _root == null or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action(RTSInput.MENU):
+		toggle_pause_menu()
+	elif event.is_action(RTSInput.PAUSE) and _pause_panel == null:
+		_paused_by_key = not get_tree().paused
+		get_tree().paused = _paused_by_key
+		show_notice("Paused" if _paused_by_key else "")
+	elif event.is_action(RTSInput.CANCEL) and _pause_panel != null:
+		_close_pause_menu()
+	elif event.is_action(RTSInput.SPEED_UP):
+		change_speed(1)
+	elif event.is_action(RTSInput.SPEED_DOWN):
+		change_speed(-1)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## Steps the game speed up ([param step] > 0) or down through [constant SPEEDS].
+func change_speed(step: int) -> void:
+	var index := 0
+	for i in SPEEDS.size():
+		if Engine.time_scale >= SPEEDS[i] - 0.01:
+			index = i
+	set_speed(SPEEDS[clampi(index + step, 0, SPEEDS.size() - 1)])
+
+
+## Sets the game speed (Engine.time_scale) for the whole match.
+func set_speed(speed: float) -> void:
+	Engine.time_scale = speed
+	for button in _speed_buttons:
+		button.button_pressed = is_equal_approx(button.get_meta(&"speed"), speed)
+	show_notice("Speed %sx" % String.num(speed, 1).trim_suffix(".0"))
+
+
+## Opens or closes the pause menu. The match is paused while it is open.
+func toggle_pause_menu() -> void:
+	if _pause_panel != null:
+		_close_pause_menu()
+	else:
+		_open_pause_menu()
+
+
+func _open_pause_menu() -> void:
+	if _root == null:
+		return
+	get_tree().paused = true
+	var shade := ColorRect.new()
+	shade.name = "PauseMenu"
+	shade.color = Color(0, 0, 0, 0.45)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(shade)
+	_pause_panel = shade
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override(&"panel", RTSTheme.flat_box(RTSTheme.BACKGROUND, RTSTheme.PANEL_BORDER, 1, 28))
+	panel.custom_minimum_size = Vector2(420, 0)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 12)
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "Paused"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override(&"font_size", 32)
+	column.add_child(title)
+	var speed_caption := Label.new()
+	speed_caption.text = "GAME SPEED"
+	speed_caption.add_theme_font_size_override(&"font_size", RTSTheme.FONT_SIZE_SMALL)
+	speed_caption.add_theme_color_override(&"font_color", RTSTheme.TEXT_DIM)
+	column.add_child(speed_caption)
+	var speeds := HBoxContainer.new()
+	speeds.add_theme_constant_override(&"separation", 4)
+	column.add_child(speeds)
+	_speed_buttons.clear()
+	for speed in SPEEDS:
+		var button := Button.new()
+		button.text = "%sx" % String.num(speed, 1).trim_suffix(".0")
+		button.toggle_mode = true
+		button.button_pressed = is_equal_approx(Engine.time_scale, speed)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size = Vector2(0, 38)
+		button.set_meta(&"speed", speed)
+		button.pressed.connect(set_speed.bind(speed))
+		speeds.add_child(button)
+		_speed_buttons.append(button)
+	var hint := Label.new()
+	hint.text = "In game: + and - change speed, P pauses."
+	hint.add_theme_font_size_override(&"font_size", RTSTheme.FONT_SIZE_SMALL)
+	hint.add_theme_color_override(&"font_color", RTSTheme.TEXT_DIM)
+	column.add_child(hint)
+	for entry: Array in [["Resume", &"close"], ["Restart", &"restart"], [_leave_text(), &"quit"]]:
+		var button := Button.new()
+		button.text = entry[0]
+		button.custom_minimum_size = Vector2(0, 44)
+		button.add_theme_font_size_override(&"font_size", RTSTheme.FONT_SIZE)
+		var action: StringName = entry[1]
+		button.pressed.connect(func() -> void: _on_end_action(action))
+		column.add_child(button)
+
+
+func _close_pause_menu() -> void:
+	if _pause_panel != null:
+		_pause_panel.queue_free()
+		_pause_panel = null
+	_speed_buttons.clear()
+	_paused_by_key = false
+	get_tree().paused = false
+
+
+func _leave_text() -> String:
+	return "Main menu" if not RTSSkirmish.menu_scene_path.is_empty() else "Quit"
+
+#endregion
