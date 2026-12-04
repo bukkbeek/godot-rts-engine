@@ -194,6 +194,8 @@ The plugin adds an **RTS** dock (right side, next to the Inspector):
 
 - **Icons** tab: renders every icon (see 3.4.12) with one button, imports the files and sets each resource's `icon`.
 
+`plugin.gd` also opens `rts_engine/editor/startup_scene` (if set) in the 3D view once per editor run, after the file system scan and the restore of last-open scenes.
+
 `RTSContentFactory` is a plain `@tool` class, so the same functions work from scripts and tests.
 
 ### 3.4.13 Command card hotkeys

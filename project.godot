@@ -33,3 +33,7 @@ enabled=PackedStringArray("res://addons/rts_engine/plugin.cfg")
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+
+[rts_engine]
+
+editor/startup_scene="res://addons/rts_engine/samples/sandbox/sandbox.tscn"

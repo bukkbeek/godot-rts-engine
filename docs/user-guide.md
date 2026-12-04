@@ -236,6 +236,8 @@ Signals: `RTSMatch.player_defeated(player)`, `RTSMatch.match_ended(winners)`, `R
 
 ## 12. Editor dock
 
+When the project opens, the editor shows the scene in the project setting `rts_engine/editor/startup_scene` in the 3D view (this repository uses the sandbox; F5 still runs the skirmish menu). Clear the setting to turn this off.
+
 The plugin adds an **RTS** tab next to the Inspector.
 
 - **Create:** pick Unit or Building, type an id (lowercase snake_case, for example `spearman`) and a name, choose a folder, and optionally a faction and the building that trains it. Click **Create**. You get a scene copied from the template and a data resource that points at it, already listed in the faction. Open the scene and swap the mesh.

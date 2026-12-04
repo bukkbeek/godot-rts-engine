@@ -24,6 +24,7 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 - Tests: save and load round trip (276 checks).
 
 ### Changed
+- The editor opens the sandbox in the 3D view when the project opens (project setting `rts_engine/editor/startup_scene`, empty by default for other projects).
 - The human can sit in any seat: the player controller, fog of war and camera follow `RTSMatch.get_local_player_id()` by default (`player_id` and `viewer_player_id` default to -1). The camera starts at the local player's base facing the map center.
 - The end screen's Restart and Quit replay the setup and return to the menu.
 - Bots only shelter workers that are close to the raid, and the 10-minute bot test counts sheltered workers.
