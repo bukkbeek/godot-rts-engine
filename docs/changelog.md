@@ -32,6 +32,7 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 - Arrows (`pierce`) do 20% against the new `siege` armor type.
 
 ### Fixed
+- Shift-click selection raised "Trying to assign an array of type Array to Array[RTSEntity]" (`RTSPlayerController.click_select`). New test covers click, shift-click, double-click and box select.
 - The Validate tab found nothing when scanning from `res://`.
 - An error was logged for every team-colored mesh on the Compatibility renderer the first time it was colored.
 

@@ -197,7 +197,9 @@ func click_select(screen_position: Vector2, additive: bool) -> void:
 		set_selection(_entities_on_screen(func(e: RTSEntity) -> bool:
 			return e.player_id == player_id and e.data == entity.data))
 		return
-	var result: Array[RTSEntity] = selection.duplicate() if additive else []
+	var result: Array[RTSEntity] = []
+	if additive:
+		result.assign(selection)
 	if additive and result.has(entity):
 		result.erase(entity)
 	else:

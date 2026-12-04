@@ -48,6 +48,7 @@ func _run() -> void:
 	await _test_icons()
 	await _test_card_hotkeys()
 	await _test_save_load()
+	await _test_click_select()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -1045,6 +1046,45 @@ func _test_save_load() -> void:
 	current_scene.queue_free()
 	current_scene = null
 	await process_frame
+
+
+func _test_click_select() -> void:
+	_begin("selection: click, shift-click, double-click and box")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var controller := _controller(sandbox)
+	var camera := controller.camera
+	var villagers: Array[RTSUnit] = []
+	for entity in rts_match.get_entities(0):
+		if entity.data.id == &"villager":
+			villagers.append(entity as RTSUnit)
+	var spot := func(e: RTSEntity) -> Vector2: return camera.unproject_position(e.global_position + Vector3.UP * 1.0)
+	var on_screen := villagers.filter(func(v: RTSUnit) -> bool:
+		return not camera.is_position_behind(v.global_position) and controller.get_viewport().get_visible_rect().has_point(spot.call(v)))
+	_check(on_screen.size() >= 2, "two villagers on screen")
+	if on_screen.size() < 2:
+		await _stop_sandbox(sandbox)
+		return
+	var first: RTSUnit = on_screen[0]
+	var second: RTSUnit = on_screen[1]
+	controller.click_select(spot.call(first), false)
+	_check(controller.selection.size() == 1 and controller.pick_entity(spot.call(first)) == controller.selection[0], "click selects one entity")
+	var picked_second := controller.pick_entity(spot.call(second))
+	controller._last_click_entity = null  # not a double-click
+	controller.click_select(spot.call(second), true)
+	_check(controller.selection.size() == 2 and controller.selection.has(picked_second), "shift-click adds to the selection")
+	controller._last_click_entity = null  # not a double-click
+	controller.click_select(spot.call(second), true)
+	_check(controller.selection.size() == 1 and not controller.selection.has(picked_second), "shift-click again removes it")
+	controller._last_click_entity = null  # not a double-click
+	controller.click_select(spot.call(first), false)
+	controller.click_select(spot.call(first), false)
+	_check(controller.selection.size() >= 2 and controller.selection.all(func(e: RTSEntity) -> bool: return e.data.id == &"villager"), "double-click selects all visible villagers")
+	controller.click_select(Vector2(-500, -500), false)
+	_check(controller.selection.is_empty(), "clicking nothing clears the selection")
+	controller.box_select(controller.get_viewport().get_visible_rect(), false)
+	_check(not controller.selection.is_empty() and controller.selection.all(func(e: RTSEntity) -> bool: return e is RTSUnit), "box select prefers units")
+	await _stop_sandbox(sandbox)
 
 
 func _remove_folder(path: String) -> void:
