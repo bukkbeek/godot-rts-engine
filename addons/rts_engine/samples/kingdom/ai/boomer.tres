@@ -71,3 +71,5 @@ max_production_buildings = 4
 expand_bank = 450
 tech_priority = Array[ExtResource("12_ggf6v")]([ExtResource("6_1tv83"), ExtResource("13_3fqbx")])
 first_attack_size = 18
+siege_ratio = 0.2
+max_town_centers = 3

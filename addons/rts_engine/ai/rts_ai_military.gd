@@ -90,14 +90,30 @@ func choose_unit(building: RTSBuildingData) -> RTSUnitData:
 			candidates.append(unit)
 	if candidates.is_empty():
 		return null
+	var siege_owned := 0
+	for member in ai.army:
+		if is_siege(member.data):
+			siege_owned += 1
+	var siege_room := ai.army.size() >= ai.profile.siege_min_army \
+			and siege_owned < maxi(1, floori(ai.army.size() * ai.profile.siege_ratio))
 	var best: RTSUnitData = null
 	var best_score := -INF
 	for unit in candidates:
+		if is_siege(unit):
+			if siege_room:
+				return unit
+			continue
 		var score := score_unit(unit)
 		if score > best_score:
 			best_score = score
 			best = unit
 	return best
+
+
+## True if [param data] is siege: its weapon can only attack buildings.
+static func is_siege(data: RTSEntityData) -> bool:
+	return data != null and not data.weapons.is_empty() and data.weapons[0] != null \
+			and data.weapons[0].targets == RTSWeaponData.Targets.BUILDINGS
 
 
 ## How useful [param unit] is now: strength (damage, health, range) for its price,
@@ -147,7 +163,7 @@ func _find_threat() -> void:
 	threat = null
 	var best_distance := INF
 	for building in ai.buildings:
-		var enemy := ai.rts.find_nearest_enemy(building, ai.profile.defend_radius)
+		var enemy := ai.rts.find_nearest_enemy(building, ai.profile.defend_radius, RTSWeaponData.Targets.UNITS)
 		if enemy == null or not (enemy is RTSUnit):
 			continue
 		var distance := RTSMath.flat_distance(enemy.global_position, ai.home)

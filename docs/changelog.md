@@ -9,11 +9,15 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 - `RTSSkirmish`: launch a map with settings from code, restart it, or go back to the menu.
 - Pause menu (F10 or the Menu button): game speed, Resume, Restart, Main menu. P pauses, + and - change speed from 0.5x to 3x. The top bar shows the speed.
 - Theme styles for option buttons, popups and text fields.
-- Tests: the menu's rules, launching with the human in any seat, pause, speed, restart and returning to the menu (210 checks).
+- Siege: `RTSWeaponData.targets` (any, units or buildings). Sample **Battering Ram** (smashes buildings, ignores units, shrugs off arrows) from the new **Siege Workshop**.
+- Sample **Watch Tower** (wood and stone): shoots arrows, sees far.
+- Bots use stone: towers toward the nearest enemy and at outlying drop-offs, then extra town centers next to free resources (`towers`, `max_town_centers`, `expand_workers` on `RTSAIProfile`). Bots add a workshop and a few rams once their army is big (`siege_ratio`, `siege_min_army`).
+- Tests: the menu's rules, launching with the human in any seat, pause, speed, restart and returning to the menu, siege targeting, and the bots' tower and expansion choices (227 checks).
 
 ### Changed
 - The human can sit in any seat: the player controller, fog of war and camera follow `RTSMatch.get_local_player_id()` by default (`player_id` and `viewer_player_id` default to -1). The camera starts at the local player's base facing the map center.
 - The end screen's Restart and Quit replay the setup and return to the menu.
+- Arrows (`pierce`) do 20% against the new `siege` armor type.
 
 ### Fixed
 - An error was logged for every team-colored mesh on the Compatibility renderer the first time it was colored.

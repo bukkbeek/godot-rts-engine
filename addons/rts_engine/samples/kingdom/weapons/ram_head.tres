@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RTSWeaponData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="1_oes5h"]
+
+[resource]
+script = ExtResource("1_oes5h")
+display_name = "Ram"
+damage = 40.0
+damage_type = &"siege"
+attack_range = 0.8
+cooldown = 3.0
+targets = 2

@@ -158,8 +158,8 @@ A component is a direct child `Node` of an entity that extends `RTSComponent`. I
 | --- | --- |
 | `RTSAIScout` | Remembers enemies its own entities can see (a slice of 40 lookers per tick, using `vision_range`), or everything with `omniscient`. Sends the fastest military unit (or a worker) past the enemy start points once |
 | `RTSAIEconomy` | Trains workers up to `worker_target × worker_multiplier` (max 60% of the cap). Splits workers by `gather_weights`, shifted toward what the current build goal is missing and away from resources piling up in the bank (above 300 less, above 600 none, below 80 more). Sends idle workers to the nearest free source near a drop-off (2 per source, 1 per farm), and moves one worker per tick from an over-staffed to an under-staffed resource |
-| `RTSAIBuilder` | Staffs unfinished and damaged buildings, keeps population room with the cheapest housing building, follows `build_order` (saving resources for the current step in `ai.reserved`, building the producer or researching the prerequisite first when needed), adds drop-offs where workers walk too far, builds farms when natural food runs out, adds production buildings when rich, and researches techs |
-| `RTSAIMilitary` | Trains the army at every military building (keeps 2 queued), choosing units by strength for price, range, and counters against seen enemies from the damage table. States: GATHERING at a rally point, DEFENDING when enemies come within `defend_radius` of a building, ATTACKING the nearest (or weakest) enemy's known buildings once the army reaches the attack size and `first_attack_time` has passed. Retreats below `retreat_ratio`, then the next wave needs `attack_growth` times more units |
+| `RTSAIBuilder` | Staffs unfinished and damaged buildings, keeps population room with the cheapest housing building, follows `build_order` (saving resources for the current step in `ai.reserved`, building the producer or researching the prerequisite first when needed), adds drop-offs where workers walk too far, builds farms when natural food runs out, adds production buildings when rich (a siege workshop only once the army has `siege_min_army` units), spends stone on `towers` (first toward the nearest enemy, then at outlying drop-offs) and on extra town centers up to `max_town_centers` next to the best unclaimed resource cluster once it has `expand_workers`, and researches techs. Tower and expansion buildings are found from the data unless the profile names them |
+| `RTSAIMilitary` | Trains the army at every military building (keeps 2 queued), choosing units by strength for price, range, and counters against seen enemies from the damage table. Siege (a unit whose weapon only targets buildings) is trained only while it is below `siege_ratio` of an army of at least `siege_min_army`. States: GATHERING at a rally point, DEFENDING when enemies come within `defend_radius` of a building, ATTACKING the nearest (or weakest) enemy's known buildings once the army reaches the attack size and `first_attack_time` has passed. Retreats below `retreat_ratio`, then the next wave needs `attack_growth` times more units |
 
 Priorities: workers spend first; the build order reserves what it needs; the army and research only spend what is not reserved. Custom behaviour: list extra `RTSAIModule` scripts in `profile.custom_modules`. The AI knows the faction only through data: its worker is the first trainable unit with `gatherable`, its army is every unit with weapons and no `gatherable`.
 
@@ -201,6 +201,12 @@ The plugin adds an **RTS** dock (right side, next to the Inspector):
 - `RTSSkirmish` (core, static helpers): `launch(tree, scene_path, settings)` instantiates the map, sets `RTSMatch.settings` before it enters the tree, and swaps it in as the current scene on the next idle frame. It remembers the launch for `restart(tree)`; `leave(tree)` goes to `menu_scene_path` (set by the menu) or quits. Both reset pause and `Engine.time_scale`.
 - Local seat: `RTSMatch.get_local_player_id()` is the first human slot. `RTSPlayerController.player_id`, `RTSFogOfWar.viewer_player_id` default to -1, meaning "the local player", and `RTSCameraRig.start_at_local_player` moves the camera to that player's start point, facing the map center. With no human, the fog is off (spectating).
 - Pause and speed live in `RTSHud` (which runs with `PROCESS_MODE_ALWAYS`): F10 or the Menu button opens the pause menu (pauses the tree; speed buttons, Resume, Restart, Main menu or Quit), P pauses without the menu, + / - step through `RTSHud.SPEEDS`. The end screen's Restart and Quit go through `RTSSkirmish` unless `end_screen_action` is connected. New input actions: `rts_menu`, `rts_pause`, `rts_speed_up`, `rts_speed_down`.
+
+### 3.4.10 Siege and defenses
+
+- `RTSWeaponData.targets` (`ANY`, `UNITS`, `BUILDINGS`) limits what a weapon may hit. Auto-targeting passes it to `RTSSpatialGrid.find_nearest_enemy(entity, radius, targets)`, attack orders on the wrong kind are refused, and the smart right-click falls back to a move. `can_target(entity)` is the single rule.
+- Sample siege: the **Battering Ram** (`siege` damage, x3 against buildings, `targets = BUILDINGS`, armor type `siege`, 2 population) from the **Siege Workshop**. The damage table gives `pierce` only 0.2 against `siege`, so arrows barely scratch rams and infantry has to deal with them.
+- Sample defense: the **Watch Tower** (50 wood, 125 stone), a building with tower arrows and long vision. It is the faction's stone sink besides the town center.
 
 ### 3.5 Team color
 
@@ -248,7 +254,7 @@ Shared materials are in `materials/`:
 | 2. Playable core slice | RTS camera (WASD, edge pan, zoom, rotate), box and click selection, control groups, command queue, NavigationServer3D movement and formations, gathering and drop-off, building placement (ghost, grid, validity) and construction, combat, resource nodes (trees, mines, berries), HUD (flat, sharp-edged, 1080p) generated from Resources | **Done** |
 | 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions, end screen, 4-player sample map | **Done** |
 | 4. Scale and end-user tooling | Fog of war (the AI already only acts on what it has seen), minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, caches, LOD), editor creation wizard and validation dock, docs | **Done** |
-| 5. Polish | Skirmish setup menu and match flow, pause menu and game speed, a siege unit and workshop, bots that use stone (extra town centers, towers), docs | In progress |
+| 5. Polish | Skirmish setup menu and match flow, pause menu and game speed, a siege unit and workshop, watch towers, bots that use siege and stone (towers, extra town centers), docs | In progress |
 
 ## 6. Open questions
 
@@ -257,5 +263,3 @@ Shared materials are in `materials/`:
 
 - Should training be gated by the building cap? (Currently only placement will check `can_add_building()`.)
 - Should a destroyed building refund its queue? (Currently yes, 100%.)
-- Bots do not use stone for anything except town centers yet. A future profile option could build extra town centers when stone piles up.
-- Buildings take a while to destroy with infantry alone. A siege unit (damage type `siege`, already in the damage table) would speed up late games.

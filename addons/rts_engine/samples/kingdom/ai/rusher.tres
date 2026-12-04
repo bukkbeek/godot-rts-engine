@@ -53,4 +53,7 @@ army_units = Array[ExtResource("1_s6c12")]([ExtResource("2_nvxyd"), ExtResource(
 first_attack_size = 5
 attack_growth = 1.1
 retreat_ratio = 0.2
+siege_ratio = 0.0
+towers = 1
+max_town_centers = 1
 scout_delay = 15.0

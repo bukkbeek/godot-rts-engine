@@ -55,6 +55,25 @@ extends Resource
 @export var defend_radius: float = 18.0
 ## Attack the weakest enemy instead of the nearest.
 @export var target_weakest: bool = false
+## Share of the army that may be siege (units whose weapon only targets buildings).
+## Siege is only trained once the army has [member siege_min_army] units.
+@export_range(0.0, 1.0, 0.05) var siege_ratio: float = 0.15
+@export_range(0, 200, 1) var siege_min_army: int = 6
+
+@export_group("Stone")
+## Defensive towers to build once the build order is done: one toward the nearest
+## enemy, then at outlying drop-offs.
+@export_range(0, 20, 1) var towers: int = 2
+## The tower to build. Null = the cheapest faction building with a weapon that
+## trains nothing and provides no population or drop-off.
+@export var tower_building: RTSBuildingData
+## Town centers to own in total. Extra ones go next to unclaimed resources.
+@export_range(1, 10, 1) var max_town_centers: int = 2
+## The expansion building. Null = the building that trains the worker and accepts
+## resources (the town center).
+@export var expansion_building: RTSBuildingData
+## Workers needed before expanding.
+@export_range(0, 200, 1) var expand_workers: int = 20
 
 @export_group("Scouting")
 ## Send a unit to look at enemy start positions.

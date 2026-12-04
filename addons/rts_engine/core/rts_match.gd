@@ -330,8 +330,9 @@ func spawn_entity(data: RTSEntityData, player_id: int, position: Vector3, yaw: f
 #region Queries
 
 ## Nearest enemy of [param entity] within [param radius] meters (edge distance).
-func find_nearest_enemy(entity: RTSEntity, radius: float) -> RTSEntity:
-	return grid.find_nearest_enemy(entity, radius)
+## [param targets] limits the kind ([enum RTSWeaponData.Targets]).
+func find_nearest_enemy(entity: RTSEntity, radius: float, targets: int = RTSWeaponData.Targets.ANY) -> RTSEntity:
+	return grid.find_nearest_enemy(entity, radius, targets)
 
 
 ## Nearest completed building of [param player_id] that accepts [param resource_id].

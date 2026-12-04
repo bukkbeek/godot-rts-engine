@@ -289,6 +289,15 @@ func _build_kingdom() -> void:
 	bow.projectile_speed = 22.0
 	_save(bow, SAMPLE + "weapons/bow.tres")
 
+	var ram_head := RTSWeaponData.new()
+	ram_head.display_name = "Ram"
+	ram_head.damage = 40.0
+	ram_head.damage_type = &"siege"
+	ram_head.attack_range = 0.8
+	ram_head.cooldown = 3.0
+	ram_head.targets = RTSWeaponData.Targets.BUILDINGS
+	_save(ram_head, SAMPLE + "weapons/ram_head.tres")
+
 	# --- Techs (researched at buildings)
 	var wheelbarrow := RTSTechData.new()
 	wheelbarrow.id = &"wheelbarrow"
@@ -386,6 +395,22 @@ func _build_kingdom() -> void:
 	archer.weapons = [bow]
 	archer.move_speed = 4.0
 
+	var ram := RTSUnitData.new()
+	ram.id = &"battering_ram"
+	ram.display_name = "Battering Ram"
+	ram.description = "Siege. Smashes buildings, cannot attack units. Arrows barely scratch it; escort it with infantry."
+	ram.tags = [&"siege", &"military", &"mechanical"]
+	ram.cost = _cost({&"wood": 160, &"gold": 75})
+	ram.build_time = 35.0
+	ram.max_health = 220.0
+	ram.armor_type = &"siege"
+	ram.armor = 1.0
+	ram.vision_range = 6.0
+	ram.radius = 0.9
+	ram.weapons = [ram_head]
+	ram.move_speed = 2.6
+	ram.population_cost = 2
+
 	# --- Buildings
 	var town_center := RTSBuildingData.new()
 	town_center.id = &"town_center"
@@ -448,6 +473,35 @@ func _build_kingdom() -> void:
 	range_building.radius = 1.8
 	range_building.footprint = Vector2i(3, 3)
 	range_building.trains = [archer]
+
+	var workshop := RTSBuildingData.new()
+	workshop.id = &"siege_workshop"
+	workshop.display_name = "Siege Workshop"
+	workshop.description = "Builds battering rams."
+	workshop.tags = [&"military"]
+	workshop.cost = _cost({&"wood": 175})
+	workshop.build_time = 55.0
+	workshop.max_health = 1200.0
+	workshop.armor_type = &"building"
+	workshop.vision_range = 6.0
+	workshop.radius = 1.9
+	workshop.footprint = Vector2i(4, 3)
+	workshop.trains = [ram]
+
+	var tower := RTSBuildingData.new()
+	tower.id = &"watch_tower"
+	tower.display_name = "Watch Tower"
+	tower.description = "Shoots arrows at nearby enemies and sees far. Costs stone."
+	tower.tags = [&"defense"]
+	tower.cost = _cost({&"wood": 50, &"stone": 125})
+	tower.build_time = 60.0
+	tower.max_health = 1000.0
+	tower.armor_type = &"building"
+	tower.armor = 1.0
+	tower.vision_range = 11.0
+	tower.radius = 1.0
+	tower.weapons = [arrows]
+	tower.footprint = Vector2i(2, 2)
 
 	var blacksmith := RTSBuildingData.new()
 	blacksmith.id = &"blacksmith"
@@ -525,6 +579,41 @@ func _build_kingdom() -> void:
 	_add_components(s, false)
 	archer.scene = _pack(s, SAMPLE + "units/archer.tscn")
 
+	s = _entity_root(ADDON + "core/rts_unit.gd", "BatteringRam")
+	_mesh(s, "Frame", _box(Vector3(1.0, 0.25, 2.0)), "neutral_wood", Vector3(0, 0.45, 0))
+	for i in 4:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var row := -0.65 if i < 2 else 0.65
+		_mesh(s, "Wheel%d" % i, _cylinder(0.3, 0.12), "neutral_wood", Vector3(side * 0.56, 0.3, row), Vector3(0, 0, 90))
+	_mesh(s, "Roof", _prism(Vector3(1.1, 0.7, 2.1)), "team_full", Vector3(0, 0.95, 0))
+	_mesh(s, "Log", _cylinder(0.16, 2.4), "neutral_wood", Vector3(0, 0.7, -0.2), Vector3(90, 0, 0))
+	_mesh(s, "Head", _cylinder(0.22, 0.3), "neutral_metal", Vector3(0, 0.7, -1.45), Vector3(90, 0, 0))
+	_add_components(s, false)
+	ram.scene = _pack(s, SAMPLE + "units/battering_ram.tscn")
+
+	s = _entity_root(ADDON + "core/rts_building.gd", "SiegeWorkshop")
+	_mesh(s, "Floor", _box(Vector3(4.0, 0.2, 3.2)), "neutral_wood", Vector3(0, 0.1, 0))
+	_mesh(s, "Walls", _box(Vector3(3.8, 1.6, 1.6)), "neutral_wood", Vector3(0, 0.9, -0.7))
+	_mesh(s, "Roof", _prism(Vector3(4.0, 0.9, 1.9)), "team_full", Vector3(0, 2.15, -0.7))
+	for i in 2:
+		_mesh(s, "Post%d" % i, _cylinder(0.09, 1.7), "neutral_wood", Vector3(-1.8 + i * 3.6, 0.85, 1.3))
+	_mesh(s, "Beam", _box(Vector3(3.8, 0.18, 0.18)), "neutral_wood", Vector3(0, 1.72, 1.3))
+	_mesh(s, "Crane", _cylinder(0.06, 2.2), "neutral_wood", Vector3(1.4, 2.0, 0.6), Vector3(30, 0, 0))
+	_mesh(s, "Logs", _cylinder(0.14, 1.6), "neutral_wood", Vector3(-1.0, 0.34, 0.9), Vector3(0, 0, 90))
+	_add_components(s, true)
+	workshop.scene = _pack(s, SAMPLE + "buildings/siege_workshop.tscn")
+
+	s = _entity_root(ADDON + "core/rts_building.gd", "WatchTower")
+	_mesh(s, "Base", _box(Vector3(1.8, 0.5, 1.8)), "neutral_stone", Vector3(0, 0.25, 0))
+	_mesh(s, "Shaft", _cylinder(0.7, 4.0, 0.6), "neutral_stone", Vector3(0, 2.5, 0))
+	_mesh(s, "Platform", _box(Vector3(1.7, 0.25, 1.7)), "neutral_wood", Vector3(0, 4.6, 0))
+	for i in 4:
+		var corner := Vector3(-0.7 if i % 2 == 0 else 0.7, 5.05, -0.7 if i < 2 else 0.7)
+		_mesh(s, "Merlon%d" % i, _box(Vector3(0.3, 0.6, 0.3)), "neutral_stone", corner)
+	_mesh(s, "Roof", _cylinder(1.05, 1.0, 0.0), "team_full", Vector3(0, 5.85, 0))
+	_add_components(s, true, ["attack", "no_production"])
+	tower.scene = _pack(s, SAMPLE + "buildings/watch_tower.tscn")
+
 	s = _entity_root(ADDON + "core/rts_building.gd", "TownCenter")
 	_mesh(s, "Base", _box(Vector3(4.4, 0.4, 4.4)), "neutral_stone", Vector3(0, 0.2, 0))
 	_mesh(s, "Walls", _box(Vector3(4, 2.4, 4)), "neutral_stone", Vector3(0, 1.6, 0))
@@ -589,6 +678,7 @@ func _build_kingdom() -> void:
 	# Save data after scenes are assigned. Give every resource its path first so
 	# files reference each other externally instead of embedding copies.
 	var data_files := [[villager, "units/villager"], [spearman, "units/spearman"], [pikeman, "units/pikeman"], [archer, "units/archer"], [range_building, "buildings/archery_range"],
+			[ram, "units/battering_ram"], [workshop, "buildings/siege_workshop"], [tower, "buildings/watch_tower"],
 			[town_center, "buildings/town_center"], [house, "buildings/house"], [barracks, "buildings/barracks"],
 			[blacksmith, "buildings/blacksmith"], [lumber, "buildings/storehouse"], [farm, "buildings/farm"]]
 	for pair in data_files:
@@ -601,8 +691,8 @@ func _build_kingdom() -> void:
 	faction.id = &"kingdom"
 	faction.display_name = "Kingdom"
 	faction.description = "Sample faction built from primitive meshes."
-	faction.units = [villager, spearman, archer, pikeman]
-	faction.buildings = [town_center, house, farm, lumber, barracks, range_building, blacksmith]
+	faction.units = [villager, spearman, archer, pikeman, ram]
+	faction.buildings = [town_center, house, farm, lumber, barracks, range_building, workshop, blacksmith, tower]
 	faction.techs = [wheelbarrow, padded, forging]
 	faction.bonuses = [_modifier(&"max_health", RTSStatModifier.Operation.MULTIPLY, 1.1, [&"landmark"])]
 	faction.starting_entities = [town_center, villager, villager, villager, villager, villager]
@@ -680,6 +770,9 @@ func _build_kingdom_ai(villager: RTSUnitData, spearman: RTSUnitData, archer: RTS
 	rush.attack_growth = 1.1
 	rush.retreat_ratio = 0.2
 	rush.army_units = [spearman, archer]
+	rush.siege_ratio = 0.0
+	rush.towers = 1
+	rush.max_town_centers = 1
 	rush.build_order = [_step(house), _step(barracks, 1, 6), _step(spearman, 3), _step(house, 2), _step(range_building)]
 	rush.scout_delay = 15.0
 	rush.research_all = false
@@ -695,6 +788,9 @@ func _build_kingdom_ai(villager: RTSUnitData, spearman: RTSUnitData, archer: RTS
 	boom.expand_bank = 450
 	boom.max_production_buildings = 4
 	boom.housing_margin = 6
+	boom.max_town_centers = 3
+	boom.expand_workers = 20
+	boom.siege_ratio = 0.2
 	boom.build_order = [_step(villager, 8), _step(house), _step(storehouse, 1, 8), _step(house, 2), _step(villager, 14),
 			_step(wheelbarrow), _step(villager, 20), _step(barracks), _step(range_building), _step(blacksmith)]
 	boom.tech_priority = [wheelbarrow, padded]

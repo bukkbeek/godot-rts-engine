@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RTSUnitData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_qrmql"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_wur1w"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_4yn0v"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/units/battering_ram.tscn" id="4_u37c3"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="5_wic17"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="6_6wsp6"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/weapons/ram_head.tres" id="7_im42j"]
+
+[sub_resource type="Resource" id="Resource_6pk84"]
+script = ExtResource("1_qrmql")
+amounts = Dictionary[StringName, int]({
+&"gold": 75,
+&"wood": 160
+})
+
+[resource]
+script = ExtResource("5_wic17")
+population_cost = 2
+move_speed = 2.6
+id = &"battering_ram"
+display_name = "Battering Ram"
+description = "Siege. Smashes buildings, cannot attack units. Arrows barely scratch it; escort it with infantry."
+tags = Array[StringName]([&"siege", &"military", &"mechanical"])
+scene = ExtResource("4_u37c3")
+cost = SubResource("Resource_6pk84")
+build_time = 35.0
+max_health = 220.0
+armor_type = &"siege"
+armor = 1.0
+vision_range = 6.0
+radius = 0.9
+weapons = Array[ExtResource("6_6wsp6")]([ExtResource("7_im42j")])

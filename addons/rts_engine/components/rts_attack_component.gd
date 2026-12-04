@@ -52,7 +52,7 @@ func can_handle_order(order: RTSOrder) -> bool:
 	if not can_attack() or _mover == null:
 		return false
 	if order.type == RTSOrder.Type.ATTACK:
-		return order.has_valid_target() and entity.is_enemy_of(order.target)
+		return order.has_valid_target() and entity.is_enemy_of(order.target) and weapon.can_target(order.target)
 	return order.type == RTSOrder.Type.ATTACK_MOVE
 
 
@@ -96,7 +96,7 @@ func _physics_process(delta: float) -> void:
 		_scan_timer -= delta
 		if _scan_timer <= 0.0 and _may_auto_target():
 			_scan_timer = scan_interval
-			target = RTSMatch.current.find_nearest_enemy(entity, _scan_range()) if RTSMatch.current != null else null
+			target = RTSMatch.current.find_nearest_enemy(entity, _scan_range(), weapon.targets) if RTSMatch.current != null else null
 			if target != null:
 				_anchor = entity.global_position
 		if target == null:

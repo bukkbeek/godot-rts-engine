@@ -310,7 +310,7 @@ func command_at(screen_position: Vector2, queue: bool = false, attack_move: bool
 ## The order a unit gets when right-clicking [param target], or null to just move.
 func get_default_order(unit: RTSUnit, target: RTSEntity) -> RTSOrder:
 	var attack := unit.get_component(RTSAttackComponent) as RTSAttackComponent
-	if unit.is_enemy_of(target) and attack != null and attack.can_attack():
+	if unit.is_enemy_of(target) and attack != null and attack.can_attack() and attack.weapon.can_target(target):
 		return RTSOrder.attack(target)
 	var source := target.get_component(RTSResourceSourceComponent) as RTSResourceSourceComponent
 	var gatherer := unit.get_component(RTSGathererComponent) as RTSGathererComponent

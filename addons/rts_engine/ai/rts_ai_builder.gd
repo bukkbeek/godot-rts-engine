@@ -23,6 +23,7 @@ func think(_delta: float) -> void:
 	_farms()
 	if is_build_order_done():
 		_expand()
+		_stone_projects()
 	_research()
 
 
@@ -267,16 +268,30 @@ func _expand() -> void:
 	if ai.count_foundations() > 1:
 		return
 	# At least one of each building that trains the army, more when rich.
+	# Siege workshops come later: one, once the army is big enough.
 	var producers: Array[RTSBuildingData] = []
-	for unit in ai.military_data:
+	var siege_only: Array[RTSBuildingData] = []
+	var army_types := ai.profile.army_units if not ai.profile.army_units.is_empty() else ai.military_data
+	for unit in army_types:
+		if unit == null:
+			continue
 		for data in ai.get_producer_types(unit):
 			if not producers.has(data):
 				producers.append(data)
+				if RTSAIMilitary.is_siege(unit):
+					siege_only.append(data)
+			elif not RTSAIMilitary.is_siege(unit):
+				siege_only.erase(data)
 	for data in producers:
 		if not ai.player.is_unlocked(data):
 			continue
 		var owned := ai.count_owned(data)
 		var rich := ai.get_bank() >= ai.profile.expand_bank
+		if siege_only.has(data):
+			if owned == 0 and ai.army.size() >= ai.profile.siege_min_army and ai.profile.siege_ratio > 0.0 and ai.can_spend(data.cost):
+				_place(data)
+				return
+			continue
 		if owned == 0 or (rich and owned < ai.profile.max_production_buildings):
 			if ai.can_spend(data.cost):
 				_place(data)
@@ -294,6 +309,133 @@ func _expand() -> void:
 			continue
 		_place(types[0])
 		return
+
+
+#region Stone: towers and expansions
+
+## Spends stone once the base is set up: towers, then extra town centers.
+func _stone_projects() -> void:
+	if ai.count_foundations() > 1 or ai.military.threat != null:
+		return
+	var tower := get_tower_type()
+	if tower != null and ai.count_owned(tower) < ai.profile.towers and not _has_pending(tower):
+		if ai.can_spend(tower.cost):
+			var spot: Variant = find_tower_spot(tower)
+			if spot != null:
+				ai.build(tower, spot, 0.0, 8.0, 1)
+				return
+		elif ai.workers.size() >= 15:
+			ai.reserve(tower.cost)
+		return
+	var center := get_expansion_type()
+	if center == null or ai.count_owned(center) >= ai.profile.max_town_centers or _has_pending(center):
+		return
+	if ai.workers.size() < ai.profile.expand_workers:
+		return
+	if not ai.can_spend(center.cost):
+		ai.reserve(center.cost)
+		return
+	var site: Variant = find_expansion_site(center)
+	if site != null:
+		ai.build(center, site, 3.0, 14.0)
+
+
+## The tower this bot builds, or null.
+func get_tower_type() -> RTSBuildingData:
+	if ai.profile.tower_building != null:
+		return ai.profile.tower_building if ai.player.is_unlocked(ai.profile.tower_building) else null
+	return ai.cheapest_building(func(b: RTSBuildingData) -> bool:
+		return not b.weapons.is_empty() and b.trains.is_empty() and b.drop_off_for.is_empty() and b.population_provided == 0)
+
+
+## The expansion building (usually the town center), or null.
+func get_expansion_type() -> RTSBuildingData:
+	if ai.profile.expansion_building != null:
+		return ai.profile.expansion_building if ai.player.is_unlocked(ai.profile.expansion_building) else null
+	if ai.player.faction == null or ai.worker_data == null:
+		return null
+	for building in ai.player.faction.buildings:
+		if building != null and building.trains.has(ai.worker_data) and not building.drop_off_for.is_empty() \
+				and ai.player.is_unlocked(building) and ai.worker_data.can_build(building):
+			return building
+	return null
+
+
+## Where the next tower goes: first between home and the nearest enemy start,
+## then next to drop-offs away from home. Skips places a tower already covers.
+func find_tower_spot(tower: RTSBuildingData) -> Variant:
+	var candidates: Array[Vector3] = []
+	var nearest := INF
+	var toward := Vector3.ZERO
+	for enemy in ai.get_enemies():
+		var start := ai.rts.get_start_position(enemy.player_id)
+		var distance := RTSMath.flat_distance(start, ai.home)
+		if distance < nearest and distance > 1.0:
+			nearest = distance
+			toward = (start - ai.home).normalized()
+	if toward != Vector3.ZERO:
+		candidates.append(ai.home + toward * 13.0)
+	for building in ai.buildings:
+		if building.is_constructed and not building.data.drop_off_for.is_empty() \
+				and RTSMath.flat_distance(building.global_position, ai.home) > 10.0:
+			candidates.append(building.global_position)
+	candidates.append(ai.home + Vector3(-toward.z, 0.0, toward.x) * 12.0)
+	candidates.append(ai.home - Vector3(-toward.z, 0.0, toward.x) * 12.0)
+	var cover := tower.weapons[0].attack_range + 4.0 if not tower.weapons.is_empty() else 10.0
+	for candidate in candidates:
+		var covered := false
+		for building in ai.buildings:
+			if building.data == tower and RTSMath.flat_distance(building.global_position, candidate) < cover:
+				covered = true
+				break
+		if not covered:
+			return candidate
+	return null
+
+
+## A spot near unclaimed resources for a new town center, or null. Prefers big
+## clusters of non-food sources close to home and far from enemies.
+func find_expansion_site(center: RTSBuildingData) -> Variant:
+	var claimed: Array[Vector3] = []
+	for building in ai.buildings:
+		if building.data == center:
+			claimed.append(building.global_position)
+	var enemy_buildings: Array[Vector3] = []
+	for entity in ai.known_enemies:
+		if is_instance_valid(entity) and entity is RTSBuilding:
+			enemy_buildings.append(ai.known_enemies[entity])
+	var sources: Array[Vector3] = []
+	for entity in ai.rts.get_entities(-1):
+		var source := entity.get_component(RTSResourceSourceComponent) as RTSResourceSourceComponent
+		if source != null and source.resource_id() != ai.profile.farm_resource and source.amount > 0:
+			sources.append(entity.global_position)
+	var best: Variant = null
+	var best_score := -INF
+	for position in sources:
+		var free := true
+		for spot in claimed:
+			if RTSMath.flat_distance(spot, position) < 26.0:
+				free = false
+				break
+		if free:
+			for spot in enemy_buildings:
+				if RTSMath.flat_distance(spot, position) < 24.0:
+					free = false
+					break
+		var from_home := RTSMath.flat_distance(position, ai.home)
+		if not free or from_home > ai.profile.gather_radius * 2.0:
+			continue
+		var cluster := 0
+		for other in sources:
+			if RTSMath.flat_distance(other, position) < 10.0:
+				cluster += 1
+		var score := cluster - from_home * 0.08
+		if score > best_score:
+			best_score = score
+			best = position
+	return best
+
+#endregion
 
 
 func _research() -> void:

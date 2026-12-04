@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_unit.gd" id="1_1xjjg"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="2_vpphr"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="3_yetn1"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_metal.tres" id="4_xytrh"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="5_tl2fr"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="6_wy2qd"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="7_mk0c5"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_mover_component.gd" id="8_mhny4"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_attack_component.gd" id="9_bi0cq"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_mn65g"]
+size = Vector3(1, 0.25, 2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bjm3x"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jwh0v"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jimo8"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ljq47"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.12
+
+[sub_resource type="PrismMesh" id="PrismMesh_x5uif"]
+size = Vector3(1.1, 0.7, 2.1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_eoe08"]
+top_radius = 0.16
+bottom_radius = 0.16
+height = 2.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xs2tl"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.3
+
+[node name="BatteringRam" type="Node3D" unique_id=1676105540]
+script = ExtResource("1_1xjjg")
+
+[node name="Frame" type="MeshInstance3D" parent="." unique_id=1687750180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+material_override = ExtResource("2_vpphr")
+mesh = SubResource("BoxMesh_mn65g")
+
+[node name="Wheel0" type="MeshInstance3D" parent="." unique_id=567959429]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.56, 0.3, -0.65)
+material_override = ExtResource("2_vpphr")
+mesh = SubResource("CylinderMesh_bjm3x")
+
+[node name="Wheel1" type="MeshInstance3D" parent="." unique_id=1879606023]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.56, 0.3, -0.65)
+material_override = ExtResource("2_vpphr")
+mesh = SubResource("CylinderMesh_jwh0v")
+
+[node name="Wheel2" type="MeshInstance3D" parent="." unique_id=1510908391]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.56, 0.3, 0.65)
+material_override = ExtResource("2_vpphr")
+mesh = SubResource("CylinderMesh_jimo8")
+
+[node name="Wheel3" type="MeshInstance3D" parent="." unique_id=1499687052]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.56, 0.3, 0.65)
+material_override = ExtResource("2_vpphr")
+mesh = SubResource("CylinderMesh_ljq47")
+
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=487342044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+material_override = ExtResource("3_yetn1")
+mesh = SubResource("PrismMesh_x5uif")
+
+[node name="Log" type="MeshInstance3D" parent="." unique_id=751097426]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.7, -0.2)
+material_override = ExtResource("2_vpphr")
+mesh = SubResource("CylinderMesh_eoe08")
+
+[node name="Head" type="MeshInstance3D" parent="." unique_id=79224369]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.7, -1.45)
+material_override = ExtResource("4_xytrh")
+cast_shadow = 0
+visibility_range_end = 60.0
+visibility_range_end_margin = 5.0
+visibility_range_fade_mode = 1
+mesh = SubResource("CylinderMesh_xs2tl")
+
+[node name="Health" type="Node" parent="." unique_id=659375902]
+script = ExtResource("5_tl2fr")
+
+[node name="Selectable" type="Node" parent="." unique_id=1259450739]
+script = ExtResource("6_wy2qd")
+
+[node name="TeamColor" type="Node" parent="." unique_id=1641215194]
+script = ExtResource("7_mk0c5")
+
+[node name="Mover" type="Node" parent="." unique_id=2023333306]
+script = ExtResource("8_mhny4")
+
+[node name="Attack" type="Node" parent="." unique_id=1058762143]
+script = ExtResource("9_bi0cq")

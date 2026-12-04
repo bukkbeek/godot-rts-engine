@@ -1,45 +1,48 @@
 [gd_resource type="Resource" script_class="RTSFactionData" format=3]
 
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_profile.gd" id="1_molt2"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/ai/balanced.tres" id="2_l12oc"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/ai/rusher.tres" id="3_72qdi"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/ai/boomer.tres" id="4_ha3sl"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="5_6bx5p"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="6_avjuk"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/town_center_data.tres" id="7_cvf8c"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/house_data.tres" id="8_5xr65"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/farm_data.tres" id="9_o8ofa"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/storehouse_data.tres" id="10_720bs"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/barracks_data.tres" id="11_r523e"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/archery_range_data.tres" id="12_d7fjy"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/blacksmith_data.tres" id="13_r25e2"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_faction_data.gd" id="14_n1i6v"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_entity_data.gd" id="15_gghod"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/villager_data.tres" id="16_nh62n"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="17_b2r1d"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/wheelbarrow.tres" id="18_7qab5"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="19_j6n3w"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/iron_spears.tres" id="20_d5qas"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="21_44yei"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/spearman_data.tres" id="22_cubn5"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/archer_data.tres" id="23_7too6"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/pikeman_data.tres" id="24_a877m"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_profile.gd" id="1_ha3sl"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/ai/balanced.tres" id="2_6bx5p"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/ai/rusher.tres" id="3_avjuk"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/ai/boomer.tres" id="4_cvf8c"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="5_5xr65"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="6_o8ofa"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/town_center_data.tres" id="7_720bs"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/house_data.tres" id="8_r523e"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/farm_data.tres" id="9_d7fjy"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/storehouse_data.tres" id="10_r25e2"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/barracks_data.tres" id="11_n1i6v"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/archery_range_data.tres" id="12_gghod"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/siege_workshop_data.tres" id="13_nh62n"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/blacksmith_data.tres" id="14_b2r1d"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/watch_tower_data.tres" id="15_7qab5"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_faction_data.gd" id="16_j6n3w"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_entity_data.gd" id="17_d5qas"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/villager_data.tres" id="18_44yei"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="19_cubn5"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/wheelbarrow.tres" id="20_7too6"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="21_a877m"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/iron_spears.tres" id="22_hxsjj"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="23_plwx8"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/spearman_data.tres" id="24_b1kax"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/archer_data.tres" id="25_bjgav"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/pikeman_data.tres" id="26_w0urp"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/battering_ram_data.tres" id="27_2xr8t"]
 
-[sub_resource type="Resource" id="Resource_hxsjj"]
-script = ExtResource("5_6bx5p")
+[sub_resource type="Resource" id="Resource_fpblk"]
+script = ExtResource("5_5xr65")
 stat = &"max_health"
 operation = 1
 value = 1.1
 target_tags = Array[StringName]([&"landmark"])
 
 [resource]
-script = ExtResource("14_n1i6v")
+script = ExtResource("16_j6n3w")
 id = &"kingdom"
 display_name = "Kingdom"
 description = "Sample faction built from primitive meshes."
-units = Array[ExtResource("21_44yei")]([ExtResource("16_nh62n"), ExtResource("22_cubn5"), ExtResource("23_7too6"), ExtResource("24_a877m")])
-buildings = Array[ExtResource("6_avjuk")]([ExtResource("7_cvf8c"), ExtResource("8_5xr65"), ExtResource("9_o8ofa"), ExtResource("10_720bs"), ExtResource("11_r523e"), ExtResource("12_d7fjy"), ExtResource("13_r25e2")])
-techs = Array[ExtResource("17_b2r1d")]([ExtResource("18_7qab5"), ExtResource("19_j6n3w"), ExtResource("20_d5qas")])
-bonuses = Array[ExtResource("5_6bx5p")]([SubResource("Resource_hxsjj")])
-starting_entities = Array[ExtResource("15_gghod")]([ExtResource("7_cvf8c"), ExtResource("16_nh62n"), ExtResource("16_nh62n"), ExtResource("16_nh62n"), ExtResource("16_nh62n"), ExtResource("16_nh62n")])
-ai_profiles = Array[ExtResource("1_molt2")]([ExtResource("2_l12oc"), ExtResource("3_72qdi"), ExtResource("4_ha3sl")])
+units = Array[ExtResource("23_plwx8")]([ExtResource("18_44yei"), ExtResource("24_b1kax"), ExtResource("25_bjgav"), ExtResource("26_w0urp"), ExtResource("27_2xr8t")])
+buildings = Array[ExtResource("6_o8ofa")]([ExtResource("7_720bs"), ExtResource("8_r523e"), ExtResource("9_d7fjy"), ExtResource("10_r25e2"), ExtResource("11_n1i6v"), ExtResource("12_gghod"), ExtResource("13_nh62n"), ExtResource("14_b2r1d"), ExtResource("15_7qab5")])
+techs = Array[ExtResource("19_cubn5")]([ExtResource("20_7too6"), ExtResource("21_a877m"), ExtResource("22_hxsjj")])
+bonuses = Array[ExtResource("5_5xr65")]([SubResource("Resource_fpblk")])
+starting_entities = Array[ExtResource("17_d5qas")]([ExtResource("7_720bs"), ExtResource("18_44yei"), ExtResource("18_44yei"), ExtResource("18_44yei"), ExtResource("18_44yei"), ExtResource("18_44yei")])
+ai_profiles = Array[ExtResource("1_ha3sl")]([ExtResource("2_6bx5p"), ExtResource("3_avjuk"), ExtResource("4_cvf8c")])

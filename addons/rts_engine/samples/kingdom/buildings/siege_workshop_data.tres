@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RTSBuildingData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_g22y6"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_cprvt"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_omewy"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/siege_workshop.tscn" id="4_0ym8q"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="5_n7tmh"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="6_wphvy"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/battering_ram_data.tres" id="7_45cal"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="8_ke22i"]
+
+[sub_resource type="Resource" id="Resource_selta"]
+script = ExtResource("1_g22y6")
+amounts = Dictionary[StringName, int]({
+&"wood": 175
+})
+
+[resource]
+script = ExtResource("5_n7tmh")
+footprint = Vector2i(4, 3)
+trains = Array[ExtResource("6_wphvy")]([ExtResource("7_45cal")])
+id = &"siege_workshop"
+display_name = "Siege Workshop"
+description = "Builds battering rams."
+tags = Array[StringName]([&"military"])
+scene = ExtResource("4_0ym8q")
+cost = SubResource("Resource_selta")
+build_time = 55.0
+max_health = 1200.0
+armor_type = &"building"
+vision_range = 6.0
+radius = 1.9
+blocks_navigation = true

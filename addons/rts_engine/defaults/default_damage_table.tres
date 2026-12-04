@@ -10,7 +10,8 @@ multipliers = Dictionary[StringName, Dictionary]({
 },
 &"pierce": {
 &"building": 0.15,
-&"heavy": 0.6
+&"heavy": 0.6,
+&"siege": 0.2
 },
 &"siege": {
 &"building": 3.0

@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_building.gd" id="1_v6nks"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_stone.tres" id="2_3c247"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="3_nf77v"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="4_8xer7"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="5_qv1pg"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="6_nm6l1"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="7_306s0"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_attack_component.gd" id="8_owjqg"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_h1xtn"]
+size = Vector3(1.8, 0.5, 1.8)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ixsgr"]
+top_radius = 0.6
+bottom_radius = 0.7
+height = 4.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_78ejm"]
+size = Vector3(1.7, 0.25, 1.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ivyaj"]
+size = Vector3(0.3, 0.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_krb24"]
+size = Vector3(0.3, 0.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ox1jw"]
+size = Vector3(0.3, 0.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4aewd"]
+size = Vector3(0.3, 0.6, 0.3)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2fd22"]
+top_radius = 0.0
+bottom_radius = 1.05
+height = 1.0
+
+[node name="WatchTower" type="Node3D" unique_id=279649858]
+script = ExtResource("1_v6nks")
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=620497086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = ExtResource("2_3c247")
+mesh = SubResource("BoxMesh_h1xtn")
+
+[node name="Shaft" type="MeshInstance3D" parent="." unique_id=1373834549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+material_override = ExtResource("2_3c247")
+mesh = SubResource("CylinderMesh_ixsgr")
+
+[node name="Platform" type="MeshInstance3D" parent="." unique_id=923827661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+material_override = ExtResource("3_nf77v")
+mesh = SubResource("BoxMesh_78ejm")
+
+[node name="Merlon0" type="MeshInstance3D" parent="." unique_id=413065375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 5.05, -0.7)
+material_override = ExtResource("2_3c247")
+mesh = SubResource("BoxMesh_ivyaj")
+
+[node name="Merlon1" type="MeshInstance3D" parent="." unique_id=1842523253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 5.05, -0.7)
+material_override = ExtResource("2_3c247")
+mesh = SubResource("BoxMesh_krb24")
+
+[node name="Merlon2" type="MeshInstance3D" parent="." unique_id=105276638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 5.05, 0.7)
+material_override = ExtResource("2_3c247")
+mesh = SubResource("BoxMesh_ox1jw")
+
+[node name="Merlon3" type="MeshInstance3D" parent="." unique_id=413628988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 5.05, 0.7)
+material_override = ExtResource("2_3c247")
+mesh = SubResource("BoxMesh_4aewd")
+
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=1309079297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.85, 0)
+material_override = ExtResource("4_8xer7")
+mesh = SubResource("CylinderMesh_2fd22")
+
+[node name="Health" type="Node" parent="." unique_id=1754044596]
+script = ExtResource("5_qv1pg")
+
+[node name="Selectable" type="Node" parent="." unique_id=817550598]
+script = ExtResource("6_nm6l1")
+
+[node name="TeamColor" type="Node" parent="." unique_id=790751510]
+script = ExtResource("7_306s0")
+
+[node name="Attack" type="Node" parent="." unique_id=196320914]
+script = ExtResource("8_owjqg")

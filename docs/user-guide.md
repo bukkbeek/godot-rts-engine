@@ -98,6 +98,7 @@ Create a new **RTSMatchSettings** resource (or duplicate `samples/sample_match_s
    - `scene`: your new scene
    - `cost`: create an **RTSCost** and add entries such as `food: 25`, `wood: 45`
    - `build_time`, `max_health`, `armor_type`, `armor`, `radius`, `move_speed`, `weapons`
+   - siege: give its weapon `damage_type = siege` and `targets = Buildings`. It then ignores units, and bots train it in small numbers once their army is big enough
    - `required_techs`: techs needed before it can be trained (optional)
 3. **Hook it up:**
    - add it to your faction's **Units**
@@ -183,7 +184,8 @@ To make your own personality, duplicate a profile and change:
 
 - **Economy:** `worker_target`, `gather_weights` (share of workers per resource id), `farm_building`.
 - **Build order:** a list of `RTSAIBuildStep` (item, how many to own, wait for this many workers). The bot saves up for each step in turn. If an item needs a building or tech first, the bot gets that first.
-- **Army:** `army_units` (leave empty to use every military unit), `first_attack_size`, `attack_growth`, `retreat_ratio`, `defend_radius`, `target_weakest`.
+- **Army:** `army_units` (leave empty to use every military unit), `first_attack_size`, `attack_growth`, `retreat_ratio`, `defend_radius`, `target_weakest`, `siege_ratio` and `siege_min_army` (how much of the army may be siege, and from what army size).
+- **Stone:** `towers` (how many defensive towers), `max_town_centers` and `expand_workers` (extra town centers next to free resources once the bot has that many workers). `tower_building` and `expansion_building` are found from your data when left empty.
 - **Research:** `tech_priority`, `research_all`.
 
 An empty profile still plays a full game with any faction: the AI reads everything from your data. Its worker is the first unit with **Gatherable** that some building trains; its army is every unit with weapons and no **Gatherable**.

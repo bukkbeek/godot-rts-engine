@@ -42,6 +42,8 @@ func _run() -> void:
 	await _test_fog_of_war()
 	_test_content_factory()
 	await _test_skirmish_menu()
+	await _test_siege()
+	await _test_ai_stone()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -779,6 +781,66 @@ func _test_skirmish_menu() -> void:
 	if current_scene != null:
 		current_scene.queue_free()
 	await process_frame
+
+
+func _test_siege() -> void:
+	_begin("siege: rams hit only buildings, bots add them later")
+	var sandbox := await _start_sandbox(true)
+	var rts_match := RTSMatch.current
+	var ram_data: RTSUnitData = load(SAMPLE + "units/battering_ram_data.tres")
+	var spearman: RTSUnitData = load(SAMPLE + "units/spearman_data.tres")
+	var house_data: RTSBuildingData = load(SAMPLE + "buildings/house_data.tres")
+	var ram := rts_match.spawn_entity(ram_data, 0, Vector3(0, 0, 30)) as RTSUnit
+	var enemy := rts_match.spawn_entity(spearman, 1, Vector3(2.5, 0, 30)) as RTSUnit
+	enemy.issue(RTSOrder.move(enemy.global_position))
+	var attack := ram.get_component(RTSAttackComponent) as RTSAttackComponent
+	_check(not attack.can_handle_order(RTSOrder.attack(enemy)), "a ram refuses to attack a unit")
+	_check(_controller(sandbox).get_default_order(ram, enemy) == null, "right-clicking a unit with a ram is just a move")
+	var house := rts_match.spawn_entity(house_data, 1, Vector3(0, 0, 25)) as RTSBuilding
+	await _simulate(2.0)
+	_check(attack.target == house, "an idle ram picks the building, not the nearer unit")
+	var house_health := house.get_component(RTSHealthComponent) as RTSHealthComponent
+	await _simulate(8.0)
+	_check(not is_instance_valid(house) or house_health.current_health < house_health.max_health * 0.6, "the ram smashes the house")
+	var table := rts_match.settings.damage_table
+	_check(table.get_multiplier(&"pierce", &"siege") < 0.5, "arrows barely hurt siege")
+
+	var ai := rts_match.ai_controllers[1]
+	ai.profile = load(SAMPLE + "ai/balanced.tres")
+	var workshop: RTSBuildingData = load(SAMPLE + "buildings/siege_workshop_data.tres")
+	ai.refresh()
+	_check(ai.military.choose_unit(workshop) == null, "no rams while the army is small")
+	for i in ai.profile.siege_min_army:
+		rts_match.spawn_entity(spearman, 1, Vector3(-20 + i, 0, -30))
+	ai.refresh()
+	_check(ai.military.choose_unit(workshop) == ram_data, "a ram once the army is big enough")
+	_check(RTSAIMilitary.is_siege(ram_data) and not RTSAIMilitary.is_siege(spearman), "siege is detected from the weapon")
+	await _stop_sandbox(sandbox)
+
+
+func _test_ai_stone() -> void:
+	_begin("AI: towers and extra town centers spend stone")
+	var sandbox := await _start_sandbox(true)
+	var rts_match := RTSMatch.current
+	var ai := rts_match.ai_controllers[1]
+	ai.profile = load(SAMPLE + "ai/balanced.tres")
+	var tower: RTSBuildingData = load(SAMPLE + "buildings/watch_tower_data.tres")
+	var center: RTSBuildingData = load(SAMPLE + "buildings/town_center_data.tres")
+	ai.refresh()
+	_check_eq(ai.builder.get_tower_type(), tower, "the tower is found from the data")
+	_check_eq(ai.builder.get_expansion_type(), center, "the town center is the expansion building")
+	var spot: Variant = ai.builder.find_tower_spot(tower)
+	_check(spot != null, "a tower spot is found")
+	if spot != null:
+		var enemy_start := rts_match.get_start_position(0)
+		_check(RTSMath.flat_distance(spot, enemy_start) < RTSMath.flat_distance(ai.home, enemy_start), "the first tower faces the enemy")
+		var placed := rts_match.spawn_entity(tower, 1, spot)
+		ai.refresh()
+		var next: Variant = ai.builder.find_tower_spot(tower)
+		_check(placed != null and (next == null or RTSMath.flat_distance(next, spot) > 8.0), "the next tower goes somewhere else")
+	var site: Variant = ai.builder.find_expansion_site(center)
+	_check(site != null and RTSMath.flat_distance(site, ai.home) >= 26.0, "an expansion site away from the base")
+	await _stop_sandbox(sandbox)
 
 
 func _remove_folder(path: String) -> void:
