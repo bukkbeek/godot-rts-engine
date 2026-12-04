@@ -122,8 +122,12 @@ func _process(delta: float) -> void:
 		_speed_label.text = ""
 	else:
 		_speed_label.text = "%sx" % String.num(Engine.time_scale, 1).trim_suffix(".0")
-	for updater: Callable in _dynamic_labels:
-		updater.call()
+	# Updaters are bound methods, not lambdas: a lambda that captured a freed
+	# entity or label errors before its body can check. They return false once
+	# something they show is gone, and are dropped.
+	for i in range(_dynamic_labels.size() - 1, -1, -1):
+		if not (_dynamic_labels[i] as Callable).call():
+			_dynamic_labels.remove_at(i)
 	var signature := _compute_card_signature()
 	if signature != _card_signature:
 		_card_signature = signature
@@ -406,12 +410,7 @@ func _show_single(entity: RTSEntity) -> void:
 		_selection_box.add_child(bar)
 		var hp_label := Label.new()
 		_selection_box.add_child(hp_label)
-		_dynamic_labels.append(func() -> void:
-			if not is_instance_valid(health) or not is_instance_valid(bar):
-				return
-			bar.max_value = health.max_health
-			bar.value = health.current_health
-			hp_label.text = "Health  %d / %d" % [ceili(health.current_health), roundi(health.max_health)])
+		_dynamic_labels.append(_update_health_bar.bind(health, bar, hp_label))
 
 	var stats := Label.new()
 	stats.add_theme_color_override(&"font_color", RTSTheme.TEXT_DIM)
@@ -420,9 +419,7 @@ func _show_single(entity: RTSEntity) -> void:
 
 	var status := Label.new()
 	_selection_box.add_child(status)
-	_dynamic_labels.append(func() -> void:
-		if is_instance_valid(entity) and is_instance_valid(status):
-			status.text = _status_text(entity))
+	_dynamic_labels.append(_update_status_label.bind(entity, status))
 
 	var description := Label.new()
 	description.text = entity.data.description
@@ -431,6 +428,37 @@ func _show_single(entity: RTSEntity) -> void:
 	description.add_theme_color_override(&"font_color", RTSTheme.TEXT_DIM)
 	description.add_theme_font_size_override(&"font_size", RTSTheme.FONT_SIZE_SMALL)
 	_selection_box.add_child(description)
+
+
+# Live updaters. Parameters are untyped on purpose: a freed object passed to a
+# typed parameter is an error, an untyped one can be checked.
+
+func _update_health_bar(health: Variant, bar: Variant, label: Variant) -> bool:
+	if not (is_instance_valid(health) and is_instance_valid(bar) and is_instance_valid(label)):
+		return false
+	bar.max_value = health.max_health
+	bar.value = health.current_health
+	label.text = "Health  %d / %d" % [ceili(health.current_health), roundi(health.max_health)]
+	return true
+
+
+func _update_status_label(entity: Variant, label: Variant) -> bool:
+	if not (is_instance_valid(entity) and is_instance_valid(label)):
+		return false
+	label.text = _status_text(entity)
+	return true
+
+
+func _update_queue_bar(production: Variant, bar: Variant) -> bool:
+	if not (is_instance_valid(production) and is_instance_valid(bar)):
+		return false
+	bar.value = production.get_progress_ratio()
+	return true
+
+
+func _cancel_queue_item(production: Variant, index: int) -> void:
+	if is_instance_valid(production):
+		production.cancel(index)
 
 
 func _stats_text(entity: RTSEntity) -> String:
@@ -669,7 +697,7 @@ func _rebuild_queue() -> void:
 		button.tooltip_text = "%s\nClick to cancel (full refund)" % String(item.get("display_name"))
 		var index := i
 		var production := _queue_production
-		button.pressed.connect(func() -> void: production.cancel(index))
+		button.pressed.connect(_cancel_queue_item.bind(production, index))
 		slot.add_child(button)
 		if i == 0:
 			var bar := ProgressBar.new()
@@ -677,9 +705,7 @@ func _rebuild_queue() -> void:
 			bar.show_percentage = false
 			bar.max_value = 1.0
 			slot.add_child(bar)
-			_dynamic_labels.append(func() -> void:
-				if is_instance_valid(bar) and is_instance_valid(production):
-					bar.value = production.get_progress_ratio())
+			_dynamic_labels.append(_update_queue_bar.bind(production, bar))
 		_queue_box.add_child(slot)
 
 

@@ -50,6 +50,7 @@ func _run() -> void:
 	await _test_save_load()
 	await _test_click_select()
 	await _test_template_workflow()
+	await _test_hud_live_labels()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -1119,6 +1120,48 @@ func _test_template_workflow() -> void:
 	_check(guard != null, "the new unit came out")
 	if guard != null:
 		_check(guard.get_component(RTSAttackComponent) != null and guard.get_component(RTSMoverComponent) != null, "the unit template can move and fight")
+	await _stop_sandbox(sandbox)
+
+
+func _test_hud_live_labels() -> void:
+	_begin("HUD: live labels survive training, rebuilt queues and destroyed selections")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var controller := _controller(sandbox)
+	var hud := sandbox.get_node("Hud") as RTSHud
+	var p0 := rts_match.get_player(0)
+	p0.add_resource(&"food", 500)
+	var tc := _find_entity(rts_match, 0, &"town_center") as RTSBuilding
+	rts_match.spawn_entity(load(SAMPLE + "buildings/house_data.tres"), 0, tc.global_position + Vector3(-10, 0, -8))
+	var production := tc.get_component(RTSProductionComponent) as RTSProductionComponent
+	var villager: RTSUnitData = load(SAMPLE + "units/villager_data.tres")
+	controller.set_selection([tc] as Array[RTSEntity])
+	for i in 3:
+		production.enqueue(villager)
+	await process_frame
+	var most := 0
+	for step in 16:
+		await _simulate(5.0)
+		most = maxi(most, hud._dynamic_labels.size())
+	_check_eq(production.get_queue().size(), 0, "three villagers trained with the town center selected")
+	_check(most <= 4, "old queue bars are dropped when the queue is rebuilt (at most %d live labels)" % most)
+	var unit := _find_entity(rts_match, 0, &"villager")
+	controller.set_selection([unit] as Array[RTSEntity])
+	await process_frame
+	var labels := hud._dynamic_labels.size()
+	_check(labels >= 2, "a selected unit has live health and status labels")
+	# Freed behind the HUD's back (no removed signal): updaters must notice, not error.
+	for child in hud._selection_box.get_children():
+		child.free()
+	await process_frame
+	_check_eq(hud._dynamic_labels.size(), 0, "updaters for freed labels are dropped")
+	controller.set_selection([tc] as Array[RTSEntity])
+	production.enqueue(villager)
+	await process_frame
+	tc.destroy()
+	await process_frame
+	await process_frame
+	_check(controller.selection.is_empty() and hud._dynamic_labels.is_empty(), "destroying the selected building clears its live labels")
 	await _stop_sandbox(sandbox)
 
 

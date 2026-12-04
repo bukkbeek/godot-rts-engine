@@ -143,6 +143,8 @@ A component is a direct child `Node` of an entity that extends `RTSComponent`. I
 - `RTSWorldOverlay` draws health bars, construction progress and the drag rectangle.
 - `RTSTheme`: flat `StyleBoxFlat`, corner radius 0, dark neutral panels, crisp text at 1920x1080.
 
+- HUD live labels (health bar, status, queue progress) are bound methods with untyped parameters in `_dynamic_labels`, not lambdas. A lambda whose captured object was freed errors before its body runs, so each updater checks `is_instance_valid` and returns false to be dropped. Use the same pattern for any long-lived callback that refers to entities or controls.
+
 ### 3.4.4 Victory, defeat and teams
 
 - A player is defeated as soon as **any** condition in `settings.victory_conditions` says so. An empty list means the match never ends by itself.

@@ -33,6 +33,7 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 - Arrows (`pierce`) do 20% against the new `siege` armor type.
 
 ### Fixed
+- "Lambda capture at index 0 was freed" errors from the HUD (`rts_hud.gd` `_process`): each rebuild of the production queue left the old progress bar's updater behind. Live labels are now bound methods that check their objects and drop themselves when anything they show is gone. New HUD test.
 - Shift-click selection raised "Trying to assign an array of type Array to Array[RTSEntity]" (`RTSPlayerController.click_select`). New test covers click, shift-click, double-click and box select.
 - The Validate tab found nothing when scanning from `res://`.
 - An error was logged for every team-colored mesh on the Compatibility renderer the first time it was colored.
