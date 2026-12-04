@@ -24,7 +24,7 @@ func _draw() -> void:
 		return
 	var camera := controller.camera
 	for entity in RTSMatch.current.get_entities():
-		if entity.is_removed() or entity.player_id < 0:
+		if entity.is_removed() or entity.player_id < 0 or not entity.is_visible_in_tree():
 			continue
 		var health := entity.get_component(RTSHealthComponent) as RTSHealthComponent
 		if health == null:

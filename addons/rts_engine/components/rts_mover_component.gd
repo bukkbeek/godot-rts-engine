@@ -144,9 +144,18 @@ func _arrive() -> void:
 		(entity as RTSUnit).complete_order(finished)
 
 
+## Whether the navigation map is usable, checked once per physics frame for all units.
+static var _nav_checked_frame: int = -1
+static var _nav_ready: bool = false
+
+
 func _has_navigation() -> bool:
 	if agent == null or not agent.is_inside_tree():
 		return false
-	var map := agent.get_navigation_map()
-	return map.is_valid() and not NavigationServer3D.map_get_regions(map).is_empty() \
-		and NavigationServer3D.map_get_iteration_id(map) > 0
+	var frame := Engine.get_physics_frames()
+	if frame != _nav_checked_frame:
+		_nav_checked_frame = frame
+		var map := agent.get_navigation_map()
+		_nav_ready = map.is_valid() and NavigationServer3D.map_get_iteration_id(map) > 0 \
+			and not NavigationServer3D.map_get_regions(map).is_empty()
+	return _nav_ready

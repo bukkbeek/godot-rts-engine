@@ -279,9 +279,10 @@ func can_research(tech: RTSTechData) -> bool:
 func get_stat(data: RTSEntityData, stat: StringName) -> float:
 	if data == null:
 		return 0.0
-	var key := "%s/%s" % [data.id, stat]
-	if _stat_cache.has(key):
-		return _stat_cache[key]
+	# Cache by data object, then stat name: no string building on the hot path.
+	var per_data: Dictionary = _stat_cache.get(data, {})
+	if per_data.has(stat):
+		return per_data[stat]
 	var base: Variant = data.get(stat)
 	var value: float = float(base) if base != null else 0.0
 	var multiplier := 1.0
@@ -297,7 +298,8 @@ func get_stat(data: RTSEntityData, stat: StringName) -> float:
 			RTSStatModifier.Operation.SET:
 				set_value = modifier.value
 	value = float(set_value) if set_value != null else value * multiplier
-	_stat_cache[key] = value
+	per_data[stat] = value
+	_stat_cache[data] = per_data
 	return value
 
 #endregion

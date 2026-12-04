@@ -69,3 +69,34 @@ func find_nearest(position: Vector3, radius: float, filter: Callable) -> RTSEnti
 			best_distance = distance
 			best = entity
 	return best
+
+
+## Nearest enemy of [param entity] whose edge is within [param radius] meters.
+## The hot path for auto-targeting, so it avoids callables and temporary arrays.
+func find_nearest_enemy(entity: RTSEntity, radius: float) -> RTSEntity:
+	var position := entity.global_position
+	var reach := radius + 6.0
+	var min_cell := cell_of(position - Vector3(reach, 0, reach))
+	var max_cell := cell_of(position + Vector3(reach, 0, reach))
+	var player := entity.get_player()
+	if player == null:
+		return null
+	var own_radius := entity.data.radius
+	var best: RTSEntity = null
+	var best_distance := INF
+	for x in range(min_cell.x, max_cell.x + 1):
+		for y in range(min_cell.y, max_cell.y + 1):
+			var bucket: Array = _cells.get(Vector2i(x, y), [])
+			for other: RTSEntity in bucket:
+				if other.player_id < 0 or other.player_id == entity.player_id or other.is_removed():
+					continue
+				var other_player := other.get_player()
+				if other_player == null or not player.is_enemy(other_player):
+					continue
+				var dx := other.global_position.x - position.x
+				var dz := other.global_position.z - position.z
+				var distance := sqrt(dx * dx + dz * dz) - own_radius - other.data.radius
+				if distance <= radius and distance < best_distance:
+					best_distance = distance
+					best = other
+	return best

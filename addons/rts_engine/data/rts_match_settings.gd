@@ -6,6 +6,12 @@ extends Resource
 const MIN_PLAYERS := 2
 const MAX_PLAYERS := 4
 
+enum FogMode {
+	OFF, ## Everything is visible.
+	NORMAL, ## Unexplored ground is black, explored ground out of sight is dimmed.
+	EXPLORED, ## The map starts explored; only enemies out of sight are hidden.
+}
+
 @export var players: Array[RTSPlayerSlot] = []
 @export var resource_types: Array[RTSResourceType] = []
 @export var palette: RTSColorPalette
@@ -13,6 +19,8 @@ const MAX_PLAYERS := 4
 @export var damage_table: RTSDamageTable
 ## Multiplies all training, construction and research speed (1.0 = normal).
 @export_range(0.1, 20, 0.1) var game_speed: float = 1.0
+## Fog of war for the human player (needs an [RTSFogOfWar] node in the map).
+@export var fog_of_war: FogMode = FogMode.NORMAL
 ## A player is defeated when any of these says so. Empty = the match never ends.
 @export var victory_conditions: Array[RTSVictoryCondition] = []
 ## Remove a defeated player's remaining units and buildings.

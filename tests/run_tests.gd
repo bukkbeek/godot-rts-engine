@@ -39,6 +39,8 @@ func _run() -> void:
 	await _test_ai_attacks_and_wins()
 	await _test_bot_match()
 	_test_team_color_fallback()
+	await _test_fog_of_war()
+	_test_content_factory()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -651,3 +653,75 @@ func _test_team_color_fallback() -> void:
 	_check(blue == blue_again, "one shared copy per color")
 	_check(blue != red and blue != original, "different colors get different copies")
 	_check(blue.get_shader_parameter(&"use_material_color") == true, "copy uses the material color")
+
+
+#region Step 4: fog of war and editor tools
+
+func _test_fog_of_war() -> void:
+	_begin("fog of war: team vision, exploration and hidden enemies")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	await process_frame
+	var fog := rts_match.fog
+	_check(fog != null and fog.enabled, "the map has fog of war")
+	var tc := _find_entity(rts_match, 0, &"town_center")
+	var enemy_tc := _find_entity(rts_match, 1, &"town_center")
+	fog.refresh()
+	_check(fog.is_visible_at(tc.global_position), "own base is visible")
+	_check(not fog.is_explored_at(enemy_tc.global_position), "enemy base starts unexplored")
+	_check(not enemy_tc.visible, "unseen enemy building is hidden")
+	var spearman: RTSUnitData = load(SAMPLE + "units/spearman_data.tres")
+	var enemy_unit := rts_match.spawn_entity(spearman, 1, Vector3(0, 0, 0))
+	fog.refresh()
+	_check(not enemy_unit.visible, "enemy unit out of sight is hidden")
+	var scout := rts_match.spawn_entity(spearman, 0, Vector3(2, 0, 0))
+	fog.refresh()
+	_check(enemy_unit.visible, "enemy unit in sight is shown")
+	scout.global_position = enemy_tc.global_position + Vector3(0, 0, 5)
+	fog.refresh()
+	_check(enemy_tc.visible, "enemy building is shown once seen")
+	scout.destroy()
+	await process_frame
+	fog.refresh()
+	_check(enemy_tc.visible, "a discovered building stays on the map")
+	_check(fog.is_explored_at(enemy_tc.global_position) and not fog.is_visible_at(enemy_tc.global_position), "seen ground stays explored")
+	_check(not enemy_unit.visible, "the enemy unit is hidden again")
+	await _stop_sandbox(sandbox)
+
+
+func _test_content_factory() -> void:
+	_begin("editor tools: create a unit and a building, validate content")
+	_check(RTSContentFactory.check_id("heavy_archer") == "", "snake_case id accepted")
+	_check(RTSContentFactory.check_id("Heavy Archer") != "", "id with spaces rejected")
+	var folder := "user://rts_factory_test"
+	_remove_folder(folder)
+	var faction: RTSFactionData = (load(SAMPLE + "kingdom_faction.tres") as RTSFactionData).duplicate()
+	faction.units = faction.units.duplicate()
+	faction.buildings = faction.buildings.duplicate()
+	var building := RTSContentFactory.create_building("siege_works", "Siege Works", folder, faction)
+	_check(building != null and faction.buildings.has(building), "building created and added to the faction")
+	var unit := RTSContentFactory.create_unit("ram", "Battering Ram", folder, faction, building)
+	_check(unit != null and faction.units.has(unit), "unit created and added to the faction")
+	_check(unit != null and building.trains.has(unit), "the new building trains the new unit")
+	_check(unit != null and unit.scene.instantiate() is RTSUnit, "unit scene is a working copy of the template")
+	_check(unit != null and unit.get_validation_errors().is_empty(), "new unit data is valid: %s" % [unit.get_validation_errors() if unit else []])
+	_check(faction.get_validation_errors().is_empty(), "faction still validates")
+	_check(RTSContentFactory.create_unit("ram", "", folder) == null, "duplicate ids are refused")
+	var content := RTSContentFactory.find_content("res://addons/rts_engine/samples")
+	_check(content.has(SAMPLE + "kingdom_faction.tres"), "content scan finds the faction")
+	_check(RTSContentFactory.validate_project("res://addons/rts_engine").is_empty(), "all sample content is valid")
+	_check(load("res://addons/rts_engine/editor/rts_dock.gd") != null, "editor dock script loads")
+	_remove_folder(folder)
+
+
+func _remove_folder(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return
+	for sub in dir.get_directories():
+		_remove_folder(path + "/" + sub)
+	for file in dir.get_files():
+		dir.remove(file)
+	DirAccess.remove_absolute(path)
+
+#endregion

@@ -23,37 +23,37 @@ height = 1.6
 [sub_resource type="BoxMesh" id="BoxMesh_y1ab4"]
 size = Vector3(0.5, 0.35, 0.25)
 
-[node name="Blacksmith" type="Node3D" unique_id=1531070602]
+[node name="Blacksmith" type="Node3D" unique_id=1740936543]
 script = ExtResource("1_f614i")
 
-[node name="Walls" type="MeshInstance3D" parent="." unique_id=1725136704]
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=1980656110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 material_override = ExtResource("2_ky51e")
 mesh = SubResource("BoxMesh_8ad0b")
 
-[node name="Roof" type="MeshInstance3D" parent="." unique_id=261895522]
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=203777679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 material_override = ExtResource("3_xqmc3")
 mesh = SubResource("PrismMesh_4rcrp")
 
-[node name="Chimney" type="MeshInstance3D" parent="." unique_id=1558094212]
+[node name="Chimney" type="MeshInstance3D" parent="." unique_id=1772408425]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.6, -1)
 material_override = ExtResource("2_ky51e")
 mesh = SubResource("CylinderMesh_uond1")
 
-[node name="Anvil" type="MeshInstance3D" parent="." unique_id=685806881]
+[node name="Anvil" type="MeshInstance3D" parent="." unique_id=1421558057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 1.8)
 material_override = ExtResource("4_yxv7l")
 mesh = SubResource("BoxMesh_y1ab4")
 
-[node name="Health" type="Node" parent="." unique_id=2105304971]
+[node name="Health" type="Node" parent="." unique_id=1259158966]
 script = ExtResource("5_r2nm5")
 
-[node name="Selectable" type="Node" parent="." unique_id=1763941018]
+[node name="Selectable" type="Node" parent="." unique_id=1166833769]
 script = ExtResource("6_62l5d")
 
-[node name="TeamColor" type="Node" parent="." unique_id=398867574]
+[node name="TeamColor" type="Node" parent="." unique_id=937485042]
 script = ExtResource("7_uuvq3")
 
-[node name="Production" type="Node" parent="." unique_id=1148132381]
+[node name="Production" type="Node" parent="." unique_id=1771315311]
 script = ExtResource("8_u80y0")

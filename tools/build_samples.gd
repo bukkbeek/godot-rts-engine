@@ -46,6 +46,13 @@ func _mesh(parent: Node, node_name: String, mesh: Mesh, material: String, positi
 	node.material_override = _mats[material]
 	node.position = position
 	node.rotation_degrees = rotation_deg
+	# Detail LOD: small parts cast no shadow and disappear when the camera is far away.
+	var extent := mesh.get_aabb().size
+	if maxf(extent.x, maxf(extent.y, extent.z)) < 0.5:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.visibility_range_end = 60.0
+		node.visibility_range_end_margin = 5.0
+		node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	parent.add_child(node)
 	return node
 
@@ -839,6 +846,11 @@ func _build_map(file_name: String, node_name: String, settings_path: String, bas
 	rts_match.entities_root = entities
 	rts_match.start_points = points
 	rts_match.map_half_size = Vector2(half, half)
+
+	var fog := Node3D.new()
+	fog.name = "FogOfWar"
+	fog.set_script(load(ADDON + "core/rts_fog_of_war.gd"))
+	root.add_child(fog)
 
 	var rig := Node3D.new()
 	rig.name = "CameraRig"

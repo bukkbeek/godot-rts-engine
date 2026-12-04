@@ -64,5 +64,8 @@ func _physics_process(delta: float) -> void:
 		apply_hit(hit_source, hit_target, damage, weapon, _last_target_position)
 		queue_free()
 		return
-	global_position += offset.normalized() * step
-	look_at(_last_target_position, Vector3.UP)
+	var direction := offset.normalized()
+	global_position += direction * step
+	# look_at fails when flying straight up or down.
+	if absf(direction.dot(Vector3.UP)) < 0.99:
+		look_at(_last_target_position, Vector3.UP)

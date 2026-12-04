@@ -2,7 +2,7 @@
 
 This is the single source of truth for the framework's design. **Keep it current.** Anyone picking up the work, human or AI agent, should be able to continue from this file alone. When a decision changes, update it here in the same commit.
 
-Last updated: 2026-12-03 (step 3 complete).
+Last updated: 2026-12-03 (step 4 complete, all four plan steps done).
 
 ---
 
@@ -29,6 +29,8 @@ A **simple but powerful** framework for building Age of Empires-style 3D RTS gam
 | Docs | `README.md` is the entry point. All docs live in `docs/`: `design.md` (this file), `user-guide.md`, `changelog.md` |
 | Computer players | Data-driven bots: personality in `RTSAIProfile`, skill in `RTSAIDifficulty` (Easy, Normal, Hard, Expert). Nothing faction-specific is hardcoded |
 | Winning | `RTSVictoryCondition` resources; default is conquest (lose every unit and building). Allies win together |
+| Fog of war | Per-player vision grid, shared with allies. Modes: off, normal (explored areas stay dim and remember buildings), explored (map revealed, enemies hidden outside vision) |
+| Performance target | 300 units plus 300 buildings at 60 fps |
 | Workflow | Commit locally as each piece is finished, and add a changelog entry each time. The owner pushes |
 
 ## 3. Architecture
@@ -70,7 +72,7 @@ Runtime (Nodes)                what things DO      addons/rts_engine/core/, comp
 | `RTSAIBuildStep` | One step of an opening | `item` (unit, building or tech), `count`, `min_workers` |
 | `RTSAIDifficulty` | Bot skill | `think_interval`, `gather_multiplier`, `worker_multiplier`, `army_multiplier`, `first_attack_time`, `defends`, `uses_counters`, `researches`, `omniscient` |
 
-Every data class that can be misconfigured has `get_validation_errors() -> PackedStringArray`. Tests use it now, and the editor tools will use it in step 4.
+Every data class that can be misconfigured has `get_validation_errors() -> PackedStringArray`. Tests and the editor Validate tab use it.
 
 ### 3.3 Runtime (`core/`)
 
@@ -162,6 +164,35 @@ Priorities: workers spend first; the build order reserves what it needs; the arm
 
 `tools/bot_match.gd` plays a headless bot-vs-bot match and prints a timeline for tuning. A 33-minute Normal vs Normal match on the sandbox ends with one bot winning by conquest.
 
+### 3.4.6 Fog of war and minimap
+
+- `RTSFogOfWar` (Node3D in the map, sets `RTSMatch.current.fog`) keeps two grids of `cell_size` metres for the viewing player (`viewer_player_id`, usually the human): **visible** now and **explored** ever. Every `update_interval` (0.1 s) it clears the visible grid and stamps a cached circle brush (`blend_rect`) for each entity owned by the player or an ally, sized by `vision_range`. No per-cell script loops.
+- `shaders/fog_of_war.gdshader` draws it: a full-screen quad that rebuilds world position from the depth buffer and darkens unexplored (`unexplored_color`) and explored-but-not-visible (`explored_color`) ground, with smoothed edges. It works on Forward+, Mobile and Compatibility.
+- Hiding: enemy **units** are hidden outside vision. **Buildings and resources** stay visible once explored (remembered). `is_entity_shown(entity)` is the single rule; the controller (selection, smart orders), world overlay and minimap all use it.
+- `settings.fog_of_war`: `OFF`, `NORMAL`, `EXPLORED`. Bots never read the fog: they use their own memory (`RTSAIScout`) unless their difficulty is `omniscient`.
+- `RTSMinimap` (Control, bottom left of the HUD, 220 px): ground, fog layer (`shaders/minimap_fog.gdshader` on the same images), a dot per shown entity in its player color (buildings bigger), and the camera view as a trapezoid. Left click or drag moves the camera; right click orders the selected units there. Redraws every 0.1 s.
+
+### 3.4.7 Performance
+
+Measured with `tools/stress_test.gd` (headless, 150 units plus 150 buildings per player, both armies fighting, 600 entities): game logic costs about **3.3 ms per physics tick** on average (p95 5 to 6 ms), well inside the 16.7 ms budget of 60 fps. What keeps it there:
+
+- `RTSSpatialGrid` for every nearest-enemy, source and drop-off query, with the enemy scan inlined (no lambdas in hot loops).
+- Stat lookups cached per player as `_stat_cache[data][stat]` (no string keys), and cleared only when a modifier changes.
+- Auto-targeting and AI thinking are time-sliced and staggered between entities and bots.
+- `RTSMoverComponent` checks once per physics frame whether navigation is ready, not once per unit.
+- Rendering: one shared team color material per mesh (instances batch), small detail meshes (under 0.5 m) cast no shadows and fade out past 60 m (`visibility_range_end`). Fog is two small image uploads every 0.1 s.
+
+`tools/stress_test.gd` options: `SECONDS`, `UNITS`, `BUILDINGS`, plus `AVOID=0`, `NAV=0` and `DISABLE=<component>` to isolate costs. Run it without `--headless` to include your GPU's rendering time.
+
+### 3.4.8 Editor tools (`editor/`)
+
+The plugin adds an **RTS** dock (right side, next to the Inspector):
+
+- **Create** tab: makes a new unit or building from an id, name and folder. `RTSContentFactory` copies the template scene, writes a matching data `.tres` pointing at it, and optionally adds the item to a faction's roster and to a building's `trains` list. Ids are checked (snake_case, unique).
+- **Validate** tab: scans the project for RTS resources (`find_content`, reading each `.tres` header) and lists every problem their `get_validation_errors()` reports: missing scenes, bad ids, broken references, costs with unknown resources. Double-click a problem to open that resource.
+
+`RTSContentFactory` is a plain `@tool` class, so the same functions work from scripts and tests.
+
 ### 3.5 Team color
 
 `shaders/team_color.gdshader` takes `base_color`, `team_tint` (0 to 1) and an optional `team_mask` texture, plus `instance uniform team_color`. The component sets `team_color` per instance, so **one material is shared by all players** and still batches. Instance uniforms are not color-converted automatically, so the shader linearizes the sRGB value itself.
@@ -207,9 +238,12 @@ Shared materials are in `materials/`:
 | 1. Architecture and data model | Addon layout, data Resources, runtime core, health, selection, team color and production components, templates, sample faction, sandbox, tests, docs | **Done** |
 | 2. Playable core slice | RTS camera (WASD, edge pan, zoom, rotate), box and click selection, control groups, command queue, NavigationServer3D movement and formations, gathering and drop-off, building placement (ghost, grid, validity) and construction, combat, resource nodes (trees, mines, berries), HUD (flat, sharp-edged, 1080p) generated from Resources | **Done** |
 | 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions, end screen, 4-player sample map | **Done** |
-| 4. Scale and end-user tooling | Fog of war (the AI already only acts on what it has seen), minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, MultiMesh and LOD), editor creation wizard and validation dock, docs | Next |
+| 4. Scale and end-user tooling | Fog of war (the AI already only acts on what it has seen), minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, caches, LOD), editor creation wizard and validation dock, docs | **Done** |
 
 ## 6. Open questions
+
+- MultiMesh rendering for very large unit counts was not needed to reach the target; it stays an option if a game needs thousands of units.
+- Fog of war is computed for one viewer. A spectator mode that switches viewers would only need to change `viewer_player_id` and call `refresh()`.
 
 - Should training be gated by the building cap? (Currently only placement will check `can_add_building()`.)
 - Should a destroyed building refund its queue? (Currently yes, 100%.)

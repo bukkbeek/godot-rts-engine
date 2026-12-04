@@ -39,6 +39,8 @@ var ended: bool = false
 var winners: Array[RTSPlayer] = []
 ## Seconds since the match started (scaled by Engine.time_scale).
 var elapsed: float = 0.0
+## The map's fog of war, or null (set by [RTSFogOfWar]).
+var fog: RTSFogOfWar
 ## Computer players' controllers, by player id.
 var ai_controllers: Dictionary[int, RTSAIController] = {}
 ## Spatial index of all registered entities.
@@ -320,9 +322,7 @@ func spawn_entity(data: RTSEntityData, player_id: int, position: Vector3, yaw: f
 
 ## Nearest enemy of [param entity] within [param radius] meters (edge distance).
 func find_nearest_enemy(entity: RTSEntity, radius: float) -> RTSEntity:
-	return grid.find_nearest(entity.global_position, radius + 6.0, func(other: RTSEntity) -> bool:
-		return entity.is_enemy_of(other) and not other.is_removed() \
-			and RTSMath.edge_distance(entity, other) <= radius)
+	return grid.find_nearest_enemy(entity, radius)
 
 
 ## Nearest completed building of [param player_id] that accepts [param resource_id].

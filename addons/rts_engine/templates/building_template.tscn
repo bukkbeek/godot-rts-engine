@@ -14,27 +14,27 @@ size = Vector3(3, 2, 3)
 [sub_resource type="PrismMesh" id="PrismMesh_nv8wv"]
 size = Vector3(3.2, 1.2, 3.2)
 
-[node name="BuildingTemplate" type="Node3D" unique_id=746266657]
+[node name="BuildingTemplate" type="Node3D" unique_id=849712517]
 script = ExtResource("1_63gsy")
 
-[node name="Walls" type="MeshInstance3D" parent="." unique_id=164418965]
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=473922523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 material_override = ExtResource("2_bt4om")
 mesh = SubResource("BoxMesh_vvk2t")
 
-[node name="Roof" type="MeshInstance3D" parent="." unique_id=426852820]
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=1105844336]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
 material_override = ExtResource("3_ykiwp")
 mesh = SubResource("PrismMesh_nv8wv")
 
-[node name="Health" type="Node" parent="." unique_id=784103465]
+[node name="Health" type="Node" parent="." unique_id=1400907377]
 script = ExtResource("4_tj1qf")
 
-[node name="Selectable" type="Node" parent="." unique_id=610278548]
+[node name="Selectable" type="Node" parent="." unique_id=1942835929]
 script = ExtResource("5_oitg2")
 
-[node name="TeamColor" type="Node" parent="." unique_id=1949016251]
+[node name="TeamColor" type="Node" parent="." unique_id=2009924080]
 script = ExtResource("6_adp7w")
 
-[node name="Production" type="Node" parent="." unique_id=34093305]
+[node name="Production" type="Node" parent="." unique_id=1778794280]
 script = ExtResource("7_28dgr")

@@ -255,7 +255,7 @@ func _entities_on_screen(filter: Callable) -> Array[RTSEntity]:
 	var result: Array[RTSEntity] = []
 	var rect := get_viewport().get_visible_rect()
 	for entity in RTSMatch.current.get_entities():
-		if entity.is_removed() or camera.is_position_behind(entity.global_position):
+		if entity.is_removed() or not entity.is_visible_in_tree() or camera.is_position_behind(entity.global_position):
 			continue
 		if rect.has_point(camera.unproject_position(entity.global_position)) and filter.call(entity):
 			result.append(entity)

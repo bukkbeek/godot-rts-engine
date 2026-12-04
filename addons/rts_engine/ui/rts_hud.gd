@@ -13,6 +13,10 @@ signal end_screen_action(action: StringName)
 
 const CARD_COLUMNS := 5
 const CARD_BUTTON_SIZE := Vector2(104, 58)
+const MINIMAP_SIZE := 220.0
+
+## The minimap in the bottom-left corner.
+var minimap: RTSMinimap
 
 var theme: Theme
 var _root: Control
@@ -259,11 +263,24 @@ func _on_end_action(action: StringName) -> void:
 #region Bottom panels
 
 func _build_bottom() -> void:
+	var minimap_panel := PanelContainer.new()
+	minimap_panel.name = "MinimapPanel"
+	minimap_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	minimap_panel.custom_minimum_size = Vector2(MINIMAP_SIZE, MINIMAP_SIZE)
+	minimap_panel.position = Vector2(0, -MINIMAP_SIZE)
+	minimap_panel.add_theme_stylebox_override(&"panel", RTSTheme.flat_box(RTSTheme.BACKGROUND, RTSTheme.PANEL_BORDER, 1, 6))
+	_root.add_child(minimap_panel)
+	minimap = RTSMinimap.new()
+	minimap.name = "Minimap"
+	minimap.controller = controller
+	minimap.camera_rig = controller.camera.get_parent() as RTSCameraRig if controller.camera != null else null
+	minimap_panel.add_child(minimap)
+
 	var selection_panel := PanelContainer.new()
 	selection_panel.name = "SelectionPanel"
 	selection_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	selection_panel.custom_minimum_size = Vector2(560, 220)
-	selection_panel.position = Vector2(0, -220)
+	selection_panel.custom_minimum_size = Vector2(520, MINIMAP_SIZE)
+	selection_panel.position = Vector2(MINIMAP_SIZE - 1, -MINIMAP_SIZE)
 	selection_panel.add_theme_stylebox_override(&"panel", RTSTheme.flat_box(RTSTheme.BACKGROUND, RTSTheme.PANEL_BORDER, 1, 14))
 	_root.add_child(selection_panel)
 	_selection_box = VBoxContainer.new()

@@ -20,7 +20,8 @@ The quickest start is to duplicate `samples/sandbox/sandbox.tscn`. A map is any 
 | `RTSNavigationBaker` | Bakes the navmesh. Put the ground's `StaticBody3D` in the group `rts_navigation_source` |
 | `RTSCameraRig` with a `Camera3D` child | The RTS camera |
 | `RTSPlayerController` | Mouse and keyboard input for the human player. Point **Camera** at the camera |
-| `RTSHud` (CanvasLayer) | The interface. Point **Controller** at the player controller |
+| `RTSHud` (CanvasLayer) | The interface, including the minimap. Point **Controller** at the player controller |
+| `RTSFogOfWar` (optional) | Fog of war for the human player. Without it, everything is visible |
 | Light and `WorldEnvironment` | As in any 3D scene |
 
 When the match starts, each player's faction `starting_entities` spawn at that player's start point. Buildings go on the point and units are lined up in front of them.
@@ -45,6 +46,8 @@ Trees, mines and berry bushes are ordinary entity scenes with an `RTSResourceSou
 | Period | Select the next idle worker |
 | Delete | Destroy the selection |
 | Esc | Cancel placement or targeting |
+| Minimap: left click or drag | Move the camera there |
+| Minimap: right click | Send the selected units there |
 
 ### Sample maps
 
@@ -63,6 +66,7 @@ Create a new **RTSMatchSettings** resource (or duplicate `samples/sample_match_s
 - **Cap Rule:** `defaults/default_cap_rule.tres`. A pool of 300 is split per player: 150, 100 or 75 each. Change the pools or add overrides per player count.
 - **Damage Table:** `defaults/default_damage_table.tres`.
 - **Victory Conditions:** `defaults/victory_conquest.tres` (lose every unit and building). See section 11.
+- **Fog Of War:** Off, Normal (unexplored is black, explored areas stay dim and remember buildings), or Explored (map revealed, enemy units hidden outside vision). Needs an `RTSFogOfWar` node in the map.
 - **AI Difficulties:** the four files in `defaults/ai/` (Easy, Normal, Hard, Expert), in that order.
 
 ## 4. Adding a unit
@@ -182,7 +186,26 @@ For anything else, extend `RTSVictoryCondition` and override `is_defeated(player
 
 Signals: `RTSMatch.player_defeated(player)`, `RTSMatch.match_ended(winners)`, `RTSPlayer.defeated`.
 
-## 12. Running the tests
+## 12. Editor dock
+
+The plugin adds an **RTS** tab next to the Inspector.
+
+- **Create:** pick Unit or Building, type an id (lowercase snake_case, for example `spearman`) and a name, choose a folder, and optionally a faction and the building that trains it. Click **Create**. You get a scene copied from the template and a data resource that points at it, already listed in the faction. Open the scene and swap the mesh.
+- **Validate:** click **Check all content** to check every RTS resource: missing scenes, bad or duplicate ids, references to things that do not exist, costs in unknown resources. Double-click a line to open the resource. Run it before you ship.
+
+## 13. Fog of war and performance
+
+Add an `RTSFogOfWar` node to the map (the samples have one) and pick a mode in the match settings. **Cell Size** (1 m) sets the detail; **Update Interval** (0.1 s) sets how often vision refreshes. The colors of unexplored and explored areas are exports too.
+
+The framework is built for 150 units and 150 buildings per player in a 2-player match (the cap). To check your own content at that scale:
+
+```
+godot --headless --path . --script res://tools/stress_test.gd
+```
+
+It prints the game-logic time per physics tick (keep it under about 10 ms). Run it without `--headless` to measure rendering too. Keep unit meshes simple, reuse materials (the team color shader shares one material across players), and give tiny decorative meshes a visibility range.
+
+## 14. Running the tests
 
 ```
 godot --headless --path . --script res://tests/run_tests.gd

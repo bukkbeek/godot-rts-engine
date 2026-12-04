@@ -2,6 +2,20 @@
 
 All notable changes are listed here, newest first. Every commit adds an entry.
 
+## 0.4.0 (2026-12-03): Step 4, fog of war, minimap, performance and editor tools
+
+### Added
+- `RTSFogOfWar`: per-player vision grid shared with allies, with explored memory, drawn by a depth-based full-screen shader (`fog_of_war.gdshader`). Modes in `RTSMatchSettings.fog_of_war`: off, normal, explored. Enemy units hide outside vision; buildings and resources are remembered once seen. Selection, orders, overlay and minimap respect it.
+- `RTSMinimap` in the HUD (bottom left): terrain, fog, colored entity dots, the camera view; click to move the camera, right click to order units.
+- Editor **RTS** dock: Create tab (new unit or building from a template, wired into a faction and producer) and Validate tab (project-wide content check). Backed by `RTSContentFactory`.
+- `tools/stress_test.gd`: 300 units plus 300 buildings, prints logic time per tick.
+- Tests grew to 184 checks: fog of war, team color fallback, content factory.
+
+### Changed
+- Performance: enemy search inlined into `RTSSpatialGrid.find_nearest_enemy`, stat cache keyed by data then stat, navigation readiness checked once per frame. 600 entities in battle cost about 3.3 ms of logic per tick (was 4.8 ms).
+- Sample maps: small detail meshes cast no shadows and fade out past 60 m. Both sample maps include fog of war.
+- HUD: the selection panel moved right to make room for the minimap.
+
 ## 0.3.0 (2026-12-03): Step 3, computer bots and full matches
 
 ### Added
