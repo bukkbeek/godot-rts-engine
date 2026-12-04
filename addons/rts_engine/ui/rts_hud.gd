@@ -505,6 +505,7 @@ func _compute_card_signature() -> String:
 		var building := entity as RTSBuilding
 		if building != null:
 			parts.append(str(building.is_constructed))
+			parts.append(str(building.garrison.size()))
 	var player := controller.get_player()
 	if player != null:
 		parts.append(str(player.get_researched_tech_ids().size()))
@@ -566,6 +567,11 @@ func _add_unit_commands(units: Array[RTSUnit]) -> void:
 
 func _add_building_commands(building: RTSBuilding) -> void:
 	var player := controller.get_player()
+	var data_check := building.get_building_data()
+	if building.player_id == controller.player_id and building.is_constructed and data_check.garrison_capacity > 0:
+		_card_button("Ungarrison\n%d / %d" % [building.garrison.size(), data_check.garrison_capacity],
+				"Let every unit out.\nRight-click this building with units to garrison them.\nEach garrisoned unit adds arrows.",
+				not building.garrison.is_empty(), controller.ungarrison_selected)
 	var production := building.get_component(RTSProductionComponent) as RTSProductionComponent
 	if production == null or player == null or not building.is_constructed:
 		return

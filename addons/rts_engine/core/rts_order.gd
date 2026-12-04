@@ -11,6 +11,7 @@ enum Type {
 	ATTACK_MOVE, ## Walk to [member position], fighting enemies met on the way.
 	GATHER, ## Gather from [member target] (a resource source) and return loads.
 	BUILD, ## Construct or repair [member target] (a building).
+	GARRISON, ## Walk into [member target] (an own building) and shelter there.
 }
 
 var type: Type = Type.MOVE
@@ -51,6 +52,14 @@ static func gather(source: RTSEntity) -> RTSOrder:
 static func build(building: RTSEntity) -> RTSOrder:
 	var order := RTSOrder.new()
 	order.type = Type.BUILD
+	order.target = building
+	order.position = building.global_position
+	return order
+
+
+static func garrison(building: RTSEntity) -> RTSOrder:
+	var order := RTSOrder.new()
+	order.type = Type.GARRISON
 	order.target = building
 	order.position = building.global_position
 	return order

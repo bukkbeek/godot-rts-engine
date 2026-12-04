@@ -76,6 +76,14 @@ func stop_order() -> void:
 		_mover.stop()
 
 
+## Extra projectiles per shot from units garrisoned in this building.
+func get_extra_shots() -> int:
+	var building := entity as RTSBuilding
+	if building == null or building.garrison.is_empty():
+		return 0
+	return floori(building.garrison.size() * building.get_building_data().garrison_arrows)
+
+
 ## Total damage per hit before armor.
 func get_damage() -> float:
 	return weapon.damage + entity.get_stat(&"attack_bonus") if weapon != null else 0.0
@@ -135,6 +143,8 @@ func _fire() -> void:
 	attacked.emit(target)
 	if weapon.projectile_speed > 0.0:
 		RTSProjectile.launch(entity, target, get_damage(), weapon)
+		for i in get_extra_shots():
+			RTSProjectile.launch(entity, target, get_damage(), weapon)
 	else:
 		RTSProjectile.apply_hit(entity, target, get_damage(), weapon, target.global_position)
 

@@ -25,15 +25,15 @@ top_radius = 0.18
 bottom_radius = 0.14
 height = 0.22
 
-[node name="Villager" type="Node3D" unique_id=1099330157]
+[node name="Villager" type="Node3D" unique_id=1552148055]
 script = ExtResource("1_yhj8l")
 
-[node name="Body" type="MeshInstance3D" parent="." unique_id=1614893055]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1999818706]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 material_override = ExtResource("2_hndms")
 mesh = SubResource("CapsuleMesh_m44ws")
 
-[node name="Head" type="MeshInstance3D" parent="." unique_id=1722339842]
+[node name="Head" type="MeshInstance3D" parent="." unique_id=456020071]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 material_override = ExtResource("3_tiyf6")
 cast_shadow = 0
@@ -42,7 +42,7 @@ visibility_range_end_margin = 5.0
 visibility_range_fade_mode = 1
 mesh = SubResource("SphereMesh_q377q")
 
-[node name="Basket" type="MeshInstance3D" parent="." unique_id=2001444975]
+[node name="Basket" type="MeshInstance3D" parent="." unique_id=265734799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.3)
 material_override = ExtResource("4_pv4ht")
 cast_shadow = 0
@@ -51,23 +51,23 @@ visibility_range_end_margin = 5.0
 visibility_range_fade_mode = 1
 mesh = SubResource("CylinderMesh_qohyt")
 
-[node name="Health" type="Node" parent="." unique_id=2025775077]
+[node name="Health" type="Node" parent="." unique_id=1065961221]
 script = ExtResource("5_vf01s")
 
-[node name="Selectable" type="Node" parent="." unique_id=1682823858]
+[node name="Selectable" type="Node" parent="." unique_id=130519683]
 script = ExtResource("6_ofndy")
 
-[node name="TeamColor" type="Node" parent="." unique_id=202575705]
+[node name="TeamColor" type="Node" parent="." unique_id=380568298]
 script = ExtResource("7_ek8nc")
 
-[node name="Mover" type="Node" parent="." unique_id=1661466190]
+[node name="Mover" type="Node" parent="." unique_id=2100207698]
 script = ExtResource("8_0h388")
 
-[node name="Attack" type="Node" parent="." unique_id=544700427]
+[node name="Attack" type="Node" parent="." unique_id=1861488994]
 script = ExtResource("9_lh6vv")
 
-[node name="Gatherer" type="Node" parent="." unique_id=1038798403]
+[node name="Gatherer" type="Node" parent="." unique_id=927188541]
 script = ExtResource("10_2falu")
 
-[node name="Builder" type="Node" parent="." unique_id=848391951]
+[node name="Builder" type="Node" parent="." unique_id=295598981]
 script = ExtResource("11_keetu")

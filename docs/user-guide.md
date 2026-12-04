@@ -48,6 +48,7 @@ Trees, mines and berry bushes are ordinary entity scenes with an `RTSResourceSou
 | Esc | Cancel placement or targeting |
 | Minimap: left click or drag | Move the camera there |
 | Minimap: right click | Send the selected units there |
+| Right click an own town center or tower | Garrison the selected units (each adds an arrow); any order or the Ungarrison button lets them out |
 | F10 or the Menu button | Pause menu: game speed, restart, back to the main menu |
 | P or Pause | Pause or resume |
 | + / - | Faster or slower game speed (0.5x to 3x) |
@@ -116,6 +117,10 @@ Create a new **RTSMatchSettings** resource (or duplicate `samples/sample_match_s
    - `drop_off_for`: resources villagers can drop here
    - `population_provided`: houses use 5, for example
 3. Add it to your faction's **Buildings**.
+
+### Garrison
+
+Give a building **Garrison Capacity** above 0. **Garrison Tags** limits who fits (the samples allow `human`, so rams stay out). **Garrison Arrows** is how many extra arrows each unit inside adds to the building's weapon. Units inside are safe until the building falls, then they all come out.
 
 ## 6. Adding a tech
 

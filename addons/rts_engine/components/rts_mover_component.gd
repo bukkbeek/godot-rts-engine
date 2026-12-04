@@ -41,12 +41,18 @@ func _entity_ready() -> void:
 
 
 func can_handle_order(order: RTSOrder) -> bool:
+	if order.type == RTSOrder.Type.GARRISON:
+		var building := order.target as RTSBuilding
+		return building != null and building.can_garrison(entity as RTSUnit)
 	return order.type == RTSOrder.Type.MOVE
 
 
 func start_order(order: RTSOrder) -> void:
 	_order = order
-	move_to(order.position)
+	if order.type == RTSOrder.Type.GARRISON:
+		move_to(order.target.global_position, order.target.data.radius + entity.data.radius + 0.8)
+	else:
+		move_to(order.position)
 
 
 func stop_order() -> void:
@@ -141,7 +147,14 @@ func _arrive() -> void:
 	if _order != null:
 		var finished := _order
 		_order = null
-		(entity as RTSUnit).complete_order(finished)
+		var unit := entity as RTSUnit
+		if finished.type == RTSOrder.Type.GARRISON:
+			var building := finished.target as RTSBuilding
+			unit.complete_order(finished)
+			if is_instance_valid(building) and not building.is_removed():
+				building.garrison_unit(unit)
+			return
+		unit.complete_order(finished)
 
 
 ## Whether the navigation map is usable, checked once per physics frame for all units.

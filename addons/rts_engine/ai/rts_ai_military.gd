@@ -10,6 +10,11 @@ extends RTSAIModule
 
 enum State { GATHERING, DEFENDING, ATTACKING }
 
+var _sheltering: bool = false
+var _shelter_started: float = 0.0
+var _shelter_cooldown_until: float = 0.0
+## Longest a shelter lasts before workers go back out anyway (seconds).
+const SHELTER_MAX_TIME := 40.0
 var state: State = State.GATHERING
 ## Enemy unit closest to the base when it is under attack, else null.
 var threat: RTSEntity
@@ -24,6 +29,7 @@ var _attack_start_size: int = 0
 func think(_delta: float) -> void:
 	_train()
 	_find_threat()
+	_shelter_workers()
 	match state:
 		State.GATHERING:
 			if threat != null and ai.difficulty.defends:
@@ -170,6 +176,56 @@ func _find_threat() -> void:
 		if distance < best_distance:
 			best_distance = distance
 			threat = enemy
+
+
+## Garrisons workers near a raid, and lets them out once it is over.
+func _shelter_workers() -> void:
+	if not ai.profile.shelter_workers or not ai.difficulty.defends:
+		return
+	var now := ai.rts.elapsed
+	var expired := _sheltering and now - _shelter_started > SHELTER_MAX_TIME
+	if threat == null or not is_instance_valid(threat) or expired:
+		if expired:
+			_shelter_cooldown_until = now + 30.0
+		if _sheltering:
+			_sheltering = false
+			for worker in ai.workers:
+				if worker.current_order != null and worker.current_order.type == RTSOrder.Type.GARRISON:
+					worker.stop()
+			for building in ai.buildings:
+				if not building.garrison.is_empty():
+					building.ungarrison_all()
+			ai.log_decision("workers back to work")
+		return
+	var enemies := 0
+	var defenders := 0
+	for entity in ai.rts.grid.query(threat.global_position, 12.0):
+		if entity is RTSUnit and entity.has_component(RTSAttackComponent):
+			if ai.player.is_enemy(entity.get_player()):
+				enemies += 1
+			elif entity.player_id == ai.player_id and not entity.has_component(RTSGathererComponent):
+				defenders += 1
+	if enemies < 2 or enemies <= defenders or now < _shelter_cooldown_until:
+		return
+	var sent := 0
+	for building in ai.buildings:
+		if building.get_garrison_room() <= 0 or not building.is_constructed:
+			continue
+		if RTSMath.flat_distance(building.global_position, threat.global_position) > 22.0:
+			continue
+		for worker in ai.workers:
+			if building.get_garrison_room() <= 0:
+				break
+			if worker.current_order != null and worker.current_order.type == RTSOrder.Type.GARRISON:
+				continue
+			if RTSMath.flat_distance(worker.global_position, building.global_position) < 18.0 and building.can_garrison(worker):
+				worker.issue(RTSOrder.garrison(building))
+				if not _sheltering:
+					_shelter_started = now
+				_sheltering = true
+				sent += 1
+	if sent > 0:
+		ai.log_decision("%d workers take shelter" % sent)
 
 
 func _defend() -> void:

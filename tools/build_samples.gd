@@ -431,6 +431,7 @@ func _build_kingdom() -> void:
 	town_center.drop_off_for = [food, wood, gold, stone]
 	town_center.population_provided = 5
 	town_center.garrison_capacity = 15
+	town_center.garrison_tags = [&"human"]
 
 	var house := RTSBuildingData.new()
 	house.id = &"house"
@@ -502,6 +503,8 @@ func _build_kingdom() -> void:
 	tower.radius = 1.0
 	tower.weapons = [arrows]
 	tower.footprint = Vector2i(2, 2)
+	tower.garrison_capacity = 5
+	tower.garrison_tags = [&"human"]
 
 	var blacksmith := RTSBuildingData.new()
 	blacksmith.id = &"blacksmith"

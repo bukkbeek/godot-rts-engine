@@ -30,6 +30,7 @@ researches = Array[ExtResource("7_xa133")]([ExtResource("8_6qjai")])
 drop_off_for = Array[ExtResource("2_gap4w")]([ExtResource("3_7ob1s"), ExtResource("4_ruqd1"), ExtResource("5_c7yjr"), ExtResource("6_4fdtt")])
 population_provided = 5
 garrison_capacity = 15
+garrison_tags = Array[StringName]([&"human"])
 id = &"town_center"
 display_name = "Town Center"
 description = "Trains villagers, accepts all resources, houses 5."

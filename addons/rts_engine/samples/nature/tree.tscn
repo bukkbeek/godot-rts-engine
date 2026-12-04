@@ -21,27 +21,27 @@ height = 2.2
 top_radius = 0.0
 height = 1.4
 
-[node name="Tree" type="Node3D" unique_id=1024337844]
+[node name="Tree" type="Node3D" unique_id=226603689]
 script = ExtResource("1_vctmx")
 
-[node name="Trunk" type="MeshInstance3D" parent="." unique_id=1464681285]
+[node name="Trunk" type="MeshInstance3D" parent="." unique_id=2070805471]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 material_override = ExtResource("2_hfcdb")
 mesh = SubResource("CylinderMesh_gt7jg")
 
-[node name="Crown" type="MeshInstance3D" parent="." unique_id=288867431]
+[node name="Crown" type="MeshInstance3D" parent="." unique_id=1480590939]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 material_override = ExtResource("3_k66hr")
 mesh = SubResource("CylinderMesh_c3tml")
 
-[node name="CrownTop" type="MeshInstance3D" parent="." unique_id=2121088092]
+[node name="CrownTop" type="MeshInstance3D" parent="." unique_id=1052921219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
 material_override = ExtResource("3_k66hr")
 mesh = SubResource("CylinderMesh_6yaof")
 
-[node name="Selectable" type="Node" parent="." unique_id=306135984]
+[node name="Selectable" type="Node" parent="." unique_id=184108447]
 script = ExtResource("4_0axc2")
 
-[node name="ResourceSource" type="Node" parent="." unique_id=643157240]
+[node name="ResourceSource" type="Node" parent="." unique_id=783287702]
 script = ExtResource("5_u6f83")
 resource = ExtResource("6_e5htw")

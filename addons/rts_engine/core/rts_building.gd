@@ -5,17 +5,83 @@ extends RTSEntity
 ## A building only works (trains, researches, houses population) once constructed.
 
 signal constructed
+## Emitted when units enter or leave the building.
+signal garrison_changed
 
 ## False while the building is a foundation being built.
 @export var is_constructed: bool = true
 ## Construction progress from 0 to 1.
 var construction_progress: float = 1.0
+## Units sheltering inside (see [member RTSBuildingData.garrison_capacity]).
+var garrison: Array[RTSUnit] = []
 
 
 func _ready() -> void:
 	if not is_constructed:
 		construction_progress = 0.0
 	super._ready()
+	removed.connect(func() -> void: ungarrison_all())
+
+
+#region Garrison
+
+## Free garrison places.
+func get_garrison_room() -> int:
+	var data := get_building_data()
+	return (data.garrison_capacity if data != null else 0) - garrison.size()
+
+
+## True if [param unit] may enter now: constructed, same owner, room left and an
+## allowed tag.
+func can_garrison(unit: RTSUnit) -> bool:
+	var data := get_building_data()
+	if data == null or not is_constructed or is_removed() or unit == null or unit.player_id != player_id:
+		return false
+	if get_garrison_room() <= 0 or garrison.has(unit):
+		return false
+	if data.garrison_tags.is_empty():
+		return true
+	for tag in data.garrison_tags:
+		if unit.data.tags.has(tag):
+			return true
+	return false
+
+
+## Puts [param unit] inside. It disappears from the map until it leaves.
+func garrison_unit(unit: RTSUnit) -> bool:
+	if not can_garrison(unit):
+		return false
+	garrison.append(unit)
+	unit._enter_building(self)
+	garrison_changed.emit()
+	return true
+
+
+## Lets [param unit] out next to the building.
+func ungarrison(unit: RTSUnit) -> void:
+	var index := garrison.find(unit)
+	if index < 0:
+		return
+	garrison.remove_at(index)
+	if is_instance_valid(unit):
+		var angle := TAU * float(index % 12) / 12.0 + rotation.y
+		var distance := (data.radius if data != null else 1.0) + unit.data.radius + 0.6
+		unit._leave_building(global_position + Vector3(sin(angle), 0.0, cos(angle)) * distance)
+	garrison_changed.emit()
+
+
+## Lets every unit out. With a production component, they walk to its rally point.
+func ungarrison_all() -> void:
+	var production := get_component(RTSProductionComponent) as RTSProductionComponent
+	var units := garrison.duplicate()
+	for unit in units:
+		ungarrison(unit)
+	if production != null and production.rally_point != null and not is_removed():
+		for unit in units:
+			if is_instance_valid(unit) and not unit.is_removed():
+				unit.issue(RTSOrder.move(production.rally_point))
+
+#endregion
 
 
 ## Typed access to [member RTSEntity.data].

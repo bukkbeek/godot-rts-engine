@@ -208,6 +208,15 @@ The plugin adds an **RTS** dock (right side, next to the Inspector):
 - Sample siege: the **Battering Ram** (`siege` damage, x3 against buildings, `targets = BUILDINGS`, armor type `siege`, 2 population) from the **Siege Workshop**. The damage table gives `pierce` only 0.2 against `siege`, so arrows barely scratch rams and infantry has to deal with them.
 - Sample defense: the **Watch Tower** (50 wood, 125 stone), a building with tower arrows and long vision. It is the faction's stone sink besides the town center.
 
+### 3.4.11 Garrison
+
+- `RTSBuildingData.garrison_capacity`, `garrison_tags` (empty = any unit) and `garrison_arrows` (extra arrows per shot per unit inside). `RTSBuilding` owns the list (`garrison`, `can_garrison`, `garrison_unit`, `ungarrison`, `ungarrison_all`, signal `garrison_changed`).
+- Order `GARRISON`, handled by `RTSMoverComponent` (every unit has one, so existing unit scenes need no change): walk to the building, then enter.
+- A garrisoned unit (`RTSUnit.garrisoned_in`) is hidden, its processing is disabled and it is removed from the spatial grid, so nothing can target it. It still counts for population and victory. Fog of war leaves it hidden.
+- Any new order to a garrisoned unit brings it out first. Destroying the building lets everyone out. Ungarrison sends units to the rally point when there is one.
+- Player: right-click an own building that has room (after the gather and build checks); the Ungarrison button on the building's command card. AI: with `profile.shelter_workers`, workers near a raid of 2 or more enemies that outnumber the defenders shelter in buildings within reach, and come out when the threat is gone or after 40 s (then 30 s before sheltering again). Garrisoned units are left out of `ai.workers` and `ai.army`.
+- Samples: Town Center (15) and Watch Tower (5), units tagged `human` only.
+
 ### 3.5 Team color
 
 `shaders/team_color.gdshader` takes `base_color`, `team_tint` (0 to 1) and an optional `team_mask` texture, plus `instance uniform team_color`. The component sets `team_color` per instance, so **one material is shared by all players** and still batches. Instance uniforms are not color-converted automatically, so the shader linearizes the sRGB value itself.
@@ -254,7 +263,7 @@ Shared materials are in `materials/`:
 | 2. Playable core slice | RTS camera (WASD, edge pan, zoom, rotate), box and click selection, control groups, command queue, NavigationServer3D movement and formations, gathering and drop-off, building placement (ghost, grid, validity) and construction, combat, resource nodes (trees, mines, berries), HUD (flat, sharp-edged, 1080p) generated from Resources | **Done** |
 | 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions, end screen, 4-player sample map | **Done** |
 | 4. Scale and end-user tooling | Fog of war (the AI already only acts on what it has seen), minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, caches, LOD), editor creation wizard and validation dock, docs | **Done** |
-| 5. Polish | Skirmish setup menu and match flow, pause menu and game speed, a siege unit and workshop, watch towers, bots that use siege and stone (towers, extra town centers), docs | In progress |
+| 5. Polish | Skirmish setup menu and match flow, pause menu and game speed, a siege unit and workshop, watch towers, bots that use siege and stone (towers, extra town centers), garrison, icon renderer, command hotkeys, save and load, docs | In progress |
 
 ## 6. Open questions
 

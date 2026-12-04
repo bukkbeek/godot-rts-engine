@@ -18,6 +18,8 @@ amounts = Dictionary[StringName, int]({
 
 [resource]
 script = ExtResource("5_2vjqj")
+garrison_capacity = 5
+garrison_tags = Array[StringName]([&"human"])
 id = &"watch_tower"
 display_name = "Watch Tower"
 description = "Shoots arrows at nearby enemies and sees far. Costs stone."

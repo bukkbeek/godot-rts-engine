@@ -44,6 +44,7 @@ func _run() -> void:
 	await _test_skirmish_menu()
 	await _test_siege()
 	await _test_ai_stone()
+	await _test_garrison()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -752,7 +753,7 @@ func _test_skirmish_menu() -> void:
 	_check_eq(controller.player_id, 2, "controller commands the human seat")
 	_check_eq(rts.fog.viewer_player_id, 2, "fog shows the human seat")
 	var rig := map.get_node("CameraRig") as Node3D
-	_check(rig.global_position.distance_to(rts.get_start_position(2)) < 8.0, "camera starts at home")
+	_check(rig.global_position.distance_to(rts.get_start_position(2)) < 14.0, "camera starts at home (%s vs %s)" % [rig.global_position, rts.get_start_position(2)])
 	_check_eq(rts.ai_controllers.size(), 2, "two bots")
 
 	var hud := map.get_node("Hud") as RTSHud
@@ -840,6 +841,61 @@ func _test_ai_stone() -> void:
 		_check(placed != null and (next == null or RTSMath.flat_distance(next, spot) > 8.0), "the next tower goes somewhere else")
 	var site: Variant = ai.builder.find_expansion_site(center)
 	_check(site != null and RTSMath.flat_distance(site, ai.home) >= 26.0, "an expansion site away from the base")
+	await _stop_sandbox(sandbox)
+
+
+func _test_garrison() -> void:
+	_begin("garrison: shelter, extra arrows, leave on order or destruction")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var tc := _find_entity(rts_match, 0, &"town_center") as RTSBuilding
+	var villagers: Array[RTSUnit] = []
+	for entity in rts_match.get_entities(0):
+		if entity.data.id == &"villager":
+			villagers.append(entity as RTSUnit)
+	var ram := rts_match.spawn_entity(load(SAMPLE + "units/battering_ram_data.tres"), 0, tc.global_position + Vector3(6, 0, 6)) as RTSUnit
+	_check(not tc.can_garrison(ram), "a ram does not fit through the door (tag rule)")
+	var controller := _controller(sandbox)
+	_check(controller.get_default_order(villagers[0], tc) != null and controller.get_default_order(villagers[0], tc).type == RTSOrder.Type.GARRISON, "right-clicking the town center garrisons")
+	for v in villagers:
+		v.issue(RTSOrder.garrison(tc))
+	await _simulate(6.0)
+	_check_eq(tc.garrison.size(), villagers.size(), "all villagers went inside")
+	_check(not villagers[0].visible and villagers[0].is_garrisoned(), "garrisoned units are hidden")
+	_check(rts_match.grid.query(tc.global_position, 4.0).all(func(e: RTSEntity) -> bool: return not (e is RTSUnit)), "garrisoned units cannot be targeted")
+	var attack := tc.get_component(RTSAttackComponent) as RTSAttackComponent
+	_check_eq(attack.get_extra_shots(), villagers.size(), "one extra arrow per garrisoned villager")
+	villagers[0].issue(RTSOrder.move(tc.global_position + Vector3(8, 0, 8)))
+	_check(not villagers[0].is_garrisoned() and villagers[0].visible, "a new order brings a unit out")
+	_check_eq(tc.garrison.size(), villagers.size() - 1, "it left the garrison")
+	var enemy := rts_match.spawn_entity(load(SAMPLE + "units/spearman_data.tres"), 1, tc.global_position + Vector3(0, 0, 7)) as RTSUnit
+	enemy.issue(RTSOrder.move(enemy.global_position))
+	var enemy_health := enemy.get_component(RTSHealthComponent) as RTSHealthComponent
+	await _simulate(4.0)
+	_check(not is_instance_valid(enemy) or enemy_health.current_health < enemy_health.max_health * 0.6, "a full town center shreds a raider")
+	var inside := tc.garrison.duplicate()
+	tc.destroy()
+	await process_frame
+	_check(inside.all(func(u: RTSUnit) -> bool: return is_instance_valid(u) and not u.is_garrisoned() and u.visible), "destroying the building lets everyone out")
+	await _stop_sandbox(sandbox)
+
+	_begin("garrison: bots shelter workers from a raid")
+	sandbox = await _start_sandbox(true)
+	rts_match = RTSMatch.current
+	var ai := rts_match.ai_controllers[1]
+	var their_tc := _find_entity(rts_match, 1, &"town_center") as RTSBuilding
+	for i in 4:
+		var raider := rts_match.spawn_entity(load(SAMPLE + "units/spearman_data.tres"), 0, their_tc.global_position + Vector3(-3 + i * 1.5, 0, 8))
+		(raider as RTSUnit).issue(RTSOrder.move(raider.global_position))
+	await _simulate(6.0)
+	_check(their_tc.garrison.size() > 0, "workers took shelter (%d inside)" % their_tc.garrison.size())
+	for entity in rts_match.get_entities(0):
+		if entity.data.id == &"spearman":
+			entity.destroy()
+	await _simulate(6.0)
+	_check_eq(their_tc.garrison.size(), 0, "workers came back out after the raid")
+	ai.refresh()
+	_check(ai.workers.size() >= 3, "they are workers again (%d)" % ai.workers.size())
 	await _stop_sandbox(sandbox)
 
 

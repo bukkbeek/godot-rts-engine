@@ -55,6 +55,9 @@ extends Resource
 @export var defend_radius: float = 18.0
 ## Attack the weakest enemy instead of the nearest.
 @export var target_weakest: bool = false
+## Workers hide in garrisonable buildings when enemies raid the base and the army
+## near them is outnumbered; they come out when the threat is gone.
+@export var shelter_workers: bool = true
 ## Share of the army that may be siege (units whose weapon only targets buildings).
 ## Siege is only trained once the army has [member siege_min_army] units.
 @export_range(0.0, 1.0, 0.05) var siege_ratio: float = 0.15

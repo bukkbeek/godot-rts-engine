@@ -152,6 +152,8 @@ func refresh() -> void:
 		if entity is RTSBuilding:
 			buildings.append(entity)
 		elif entity is RTSUnit:
+			if (entity as RTSUnit).is_garrisoned():
+				continue
 			if entity.has_component(RTSGathererComponent):
 				workers.append(entity)
 			elif entity.has_component(RTSAttackComponent):

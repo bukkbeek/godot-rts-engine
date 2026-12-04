@@ -10,6 +10,8 @@ signal became_idle
 
 ## The order being executed, or null when idle.
 var current_order: RTSOrder
+## The building this unit is sheltering in, or null.
+var garrisoned_in: RTSBuilding
 var _orders: Array[RTSOrder] = []
 var _handler: RTSComponent
 
@@ -23,6 +25,12 @@ func get_unit_data() -> RTSUnitData:
 func issue(order: RTSOrder, queue: bool = false) -> void:
 	if order == null:
 		return
+	# Any new order brings a garrisoned unit back out first.
+	if garrisoned_in != null and not (order.type == RTSOrder.Type.GARRISON and order.target == garrisoned_in):
+		if is_instance_valid(garrisoned_in):
+			garrisoned_in.ungarrison(self)
+		else:
+			garrisoned_in = null
 	if not queue:
 		_orders.clear()
 		_stop_handler()
@@ -48,6 +56,35 @@ func complete_order(order: RTSOrder) -> void:
 	_handler = null
 	current_order = null
 	_next_order()
+
+
+func is_garrisoned() -> bool:
+	return garrisoned_in != null
+
+
+## Called by [method RTSBuilding.garrison_unit].
+func _enter_building(building: RTSBuilding) -> void:
+	_orders.clear()
+	_stop_handler()
+	current_order = null
+	garrisoned_in = building
+	global_position = Vector3(building.global_position.x, global_position.y, building.global_position.z)
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+	if RTSMatch.current != null:
+		RTSMatch.current.grid.remove(self)
+	order_changed.emit(null)
+
+
+## Called by [method RTSBuilding.ungarrison].
+func _leave_building(at: Vector3) -> void:
+	garrisoned_in = null
+	global_position = Vector3(at.x, global_position.y, at.z)
+	process_mode = Node.PROCESS_MODE_INHERIT
+	visible = true
+	if RTSMatch.current != null:
+		RTSMatch.current.grid.update(self)
+	became_idle.emit()
 
 
 func is_idle() -> bool:

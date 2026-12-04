@@ -28,6 +28,10 @@ extends RTSEntityData
 @export_range(0, 200, 1) var population_provided: int = 0
 ## Units that can garrison inside. 0 = none.
 @export_range(0, 100, 1) var garrison_capacity: int = 0
+## Only units with one of these tags may garrison. Empty = any unit.
+@export var garrison_tags: Array[StringName] = []
+## Extra arrows per shot for each garrisoned unit (buildings with a weapon).
+@export_range(0, 5, 0.05) var garrison_arrows: float = 1.0
 ## Maximum queued items (training + research).
 @export_range(1, 50, 1) var queue_size: int = 5
 

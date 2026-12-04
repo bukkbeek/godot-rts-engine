@@ -153,6 +153,8 @@ func set_selection(entities: Array[RTSEntity]) -> void:
 			selection.append(entity)
 			_set_selected(entity, true)
 			entity.removed.connect(_on_selected_removed.bind(entity))
+			if not entity.visibility_changed.is_connected(_on_selected_hidden):
+				entity.visibility_changed.connect(_on_selected_hidden.bind(entity))
 	selection_changed.emit(selection)
 
 
@@ -272,6 +274,18 @@ func _set_selected(entity: RTSEntity, value: bool) -> void:
 		selectable.set_selected(value)
 
 
+func _on_selected_hidden(entity: RTSEntity) -> void:
+	if is_instance_valid(entity) and not entity.visible and selection.has(entity):
+		_on_selected_removed(entity)
+
+
+## Lets every unit out of the selected buildings.
+func ungarrison_selected() -> void:
+	for building in get_selected_buildings():
+		if building.player_id == player_id:
+			building.ungarrison_all()
+
+
 func _on_selected_removed(entity: RTSEntity) -> void:
 	var remaining := selection.duplicate()
 	remaining.erase(entity)
@@ -323,6 +337,8 @@ func get_default_order(unit: RTSUnit, target: RTSEntity) -> RTSOrder:
 		var health := building.get_component(RTSHealthComponent) as RTSHealthComponent
 		if not building.is_constructed or (health != null and health.is_damaged()):
 			return RTSOrder.build(building)
+	if building != null and building.can_garrison(unit):
+		return RTSOrder.garrison(building)
 	return null
 
 

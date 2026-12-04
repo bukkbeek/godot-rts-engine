@@ -140,7 +140,7 @@ func _brush(radius: int) -> Image:
 
 func _update_entity_visibility(viewer: RTSPlayer) -> void:
 	for entity in _rts.get_entities():
-		if entity.is_removed():
+		if entity.is_removed() or (entity is RTSUnit and (entity as RTSUnit).garrisoned_in != null):
 			continue
 		var owner_player := entity.get_player()
 		if owner_player != null and viewer != null and viewer.is_ally(owner_player):
@@ -158,7 +158,8 @@ func _update_entity_visibility(viewer: RTSPlayer) -> void:
 
 func _show_all() -> void:
 	for entity in _rts.get_entities():
-		entity.visible = true
+		if not (entity is RTSUnit and (entity as RTSUnit).garrisoned_in != null):
+			entity.visible = true
 
 
 func world_to_cell(position: Vector3) -> Vector2i:

@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/kingdom_faction.tres" id="6_fwvsu"]
 [ext_resource type="Resource" path="res://addons/rts_engine/samples/sample_match_settings.tres" id="7_m3h8s"]
 
-[node name="SkirmishMenu" type="Control" unique_id=1936035768]
+[node name="SkirmishMenu" type="Control" unique_id=804064440]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_munsc")
