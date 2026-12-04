@@ -16,14 +16,15 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 
 - Garrison: right-click a town center or watch tower to shelter units inside. Each one adds an arrow per shot; any order or the Ungarrison button lets them out, and they all come out if the building falls. Bots hide their workers from raids (`shelter_workers`). New `garrison_tags` and `garrison_arrows` on `RTSBuildingData`, order `GARRISON`.
 
-- Icons: `RTSIconRenderer` renders a picture of every unit, building and tech from its own primitive scene (techs get `icon_scene`), plus command icons. One button in the RTS dock's new **Icons** tab, or `tools/render_icons.gd`. The command card, production queue and selection panel show the icons. All sample content has icons.
+- Icons: `RTSIconRenderer` renders a picture of every unit, building and tech from its own primitive scene (techs get `icon_scene`), plus command icons. Rendered with `tools/render_icons.gd`. The command card, production queue and selection panel show the icons. All sample content has icons.
 
 - Command card hotkeys: every slot has a key by position (`R T Y U I`, `F G H J K`, `Z X C V B`), shown in the button corner and the tooltip. Rebindable as `rts_card_0` to `rts_card_14`.
 
 - Save and load: `RTSSaveGame` saves the whole match (resources, techs, every entity with health, construction, production queue, carried load, orders and garrison, resource amounts, explored fog, the bots' progress) to `user://saves/`. Save game and Load game in the pause menu, Load saved game in the skirmish menu. Components add their own state with `save_state` and `load_state`.
-- Tests: save and load round trip (276 checks).
+- Tests: save and load round trip, selection, and the hand-made template workflow.
 
 ### Changed
+- Removed the **RTS** editor dock. Units and buildings are made by hand from the templates; the user guide now walks through both step by step. `RTSContentFactory` is now `RTSContentCheck` (find and validate content only), with the new `tools/validate_content.gd`. Icons are rendered with `tools/render_icons.gd`.
 - The editor opens the sandbox in the 3D view when the project opens (project setting `rts_engine/editor/startup_scene`, empty by default for other projects).
 - The human can sit in any seat: the player controller, fog of war and camera follow `RTSMatch.get_local_player_id()` by default (`player_id` and `viewer_player_id` default to -1). The camera starts at the local player's base facing the map center.
 - The end screen's Restart and Quit replay the setup and return to the menu.

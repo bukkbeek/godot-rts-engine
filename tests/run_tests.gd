@@ -49,6 +49,7 @@ func _run() -> void:
 	await _test_card_hotkeys()
 	await _test_save_load()
 	await _test_click_select()
+	await _test_template_workflow()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -702,28 +703,14 @@ func _test_fog_of_war() -> void:
 
 
 func _test_content_factory() -> void:
-	_begin("editor tools: create a unit and a building, validate content")
-	_check(RTSContentFactory.check_id("heavy_archer") == "", "snake_case id accepted")
-	_check(RTSContentFactory.check_id("Heavy Archer") != "", "id with spaces rejected")
-	var folder := "user://rts_factory_test"
-	_remove_folder(folder)
-	var faction: RTSFactionData = (load(SAMPLE + "kingdom_faction.tres") as RTSFactionData).duplicate()
-	faction.units = faction.units.duplicate()
-	faction.buildings = faction.buildings.duplicate()
-	var building := RTSContentFactory.create_building("siege_works", "Siege Works", folder, faction)
-	_check(building != null and faction.buildings.has(building), "building created and added to the faction")
-	var unit := RTSContentFactory.create_unit("ram", "Battering Ram", folder, faction, building)
-	_check(unit != null and faction.units.has(unit), "unit created and added to the faction")
-	_check(unit != null and building.trains.has(unit), "the new building trains the new unit")
-	_check(unit != null and unit.scene.instantiate() is RTSUnit, "unit scene is a working copy of the template")
-	_check(unit != null and unit.get_validation_errors().is_empty(), "new unit data is valid: %s" % [unit.get_validation_errors() if unit else []])
-	_check(faction.get_validation_errors().is_empty(), "faction still validates")
-	_check(RTSContentFactory.create_unit("ram", "", folder) == null, "duplicate ids are refused")
-	var content := RTSContentFactory.find_content("res://addons/rts_engine/samples")
+	_begin("content check: find and validate content")
+	var content := RTSContentCheck.find_content("res://addons/rts_engine/samples")
 	_check(content.has(SAMPLE + "kingdom_faction.tres"), "content scan finds the faction")
-	_check(RTSContentFactory.validate_project("res://addons/rts_engine").is_empty(), "all sample content is valid")
-	_check(load("res://addons/rts_engine/editor/rts_dock.gd") != null, "editor dock script loads")
-	_remove_folder(folder)
+	_check(RTSContentCheck.validate_project("res://addons/rts_engine").is_empty(), "all sample content is valid")
+	var broken := (load(SAMPLE + "units/villager_data.tres") as RTSUnitData).duplicate()
+	broken.id = &""
+	broken.scene = null
+	_check(not broken.get_validation_errors().is_empty(), "a unit without id or scene is reported")
 
 
 func _test_skirmish_menu() -> void:
@@ -909,7 +896,7 @@ func _test_garrison() -> void:
 
 func _test_icons() -> void:
 	_begin("icons: rendered pictures for content and commands")
-	_check(RTSContentFactory.find_content("res://").size() > 20, "content search works from res://")
+	_check(RTSContentCheck.find_content("res://").size() > 20, "content search works from res://")
 	var villager: RTSUnitData = load(SAMPLE + "units/villager_data.tres")
 	_check_eq(RTSIconRenderer.icon_path_for(villager, SAMPLE + "units/villager_data.tres"), SAMPLE + "units/icons/villager.png", "icon path sits next to the data")
 	_check(RTSIconRenderer.scene_for(villager) == villager.scene, "units are pictured from their scene")
@@ -1084,6 +1071,54 @@ func _test_click_select() -> void:
 	_check(controller.selection.is_empty(), "clicking nothing clears the selection")
 	controller.box_select(controller.get_viewport().get_visible_rect(), false)
 	_check(not controller.selection.is_empty() and controller.selection.all(func(e: RTSEntity) -> bool: return e is RTSUnit), "box select prefers units")
+	await _stop_sandbox(sandbox)
+
+
+## Follows the user guide's "add a unit / add a building" steps in code.
+func _test_template_workflow() -> void:
+	_begin("templates: a new unit and building made by hand work in a match")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var p0 := rts_match.get_player(0)
+	var unit_data := RTSUnitData.new()
+	unit_data.id = &"guard"
+	unit_data.display_name = "Guard"
+	unit_data.tags = [&"infantry", &"military", &"human"]
+	unit_data.scene = load(ADDON + "templates/unit_template.tscn")
+	unit_data.cost = RTSCost.new()
+	unit_data.cost.amounts = {&"food": 40}
+	unit_data.build_time = 10.0
+	unit_data.weapons = [load(SAMPLE + "weapons/spear.tres")]
+	var building_data := RTSBuildingData.new()
+	building_data.id = &"guard_house"
+	building_data.display_name = "Guard House"
+	building_data.scene = load(ADDON + "templates/building_template.tscn")
+	building_data.cost = RTSCost.new()
+	building_data.cost.amounts = {&"wood": 100}
+	building_data.footprint = Vector2i(3, 3)
+	building_data.trains = [unit_data]
+	var faction := p0.faction.duplicate() as RTSFactionData
+	faction.units = faction.units.duplicate()
+	faction.buildings = faction.buildings.duplicate()
+	faction.units.append(unit_data)
+	faction.buildings.append(building_data)
+	_check(unit_data.get_validation_errors().is_empty(), "the new unit data is valid: %s" % [unit_data.get_validation_errors()])
+	_check(faction.get_validation_errors().is_empty(), "the faction with both is valid: %s" % [faction.get_validation_errors()])
+	p0.faction = faction
+	var tc := _find_entity(rts_match, 0, &"town_center")
+	var spot := tc.global_position + Vector3(10, 0, -6)
+	_check_eq(rts_match.get_placement_error(0, building_data, spot), "", "the building can be placed")
+	var building := rts_match.spawn_entity(building_data, 0, spot) as RTSBuilding
+	_check(building != null and building.data == building_data, "the building template spawns as a building")
+	var production := building.get_component(RTSProductionComponent) as RTSProductionComponent
+	p0.add_resource(&"food", 100)
+	rts_match.spawn_entity(load(SAMPLE + "buildings/house_data.tres"), 0, tc.global_position + Vector3(-10, 0, -8))
+	_check(production.enqueue(unit_data), "it trains the new unit: %s" % production.get_queue_error(unit_data))
+	await _simulate(12.0)
+	var guard := _find_entity(rts_match, 0, &"guard") as RTSUnit
+	_check(guard != null, "the new unit came out")
+	if guard != null:
+		_check(guard.get_component(RTSAttackComponent) != null and guard.get_component(RTSMoverComponent) != null, "the unit template can move and fight")
 	await _stop_sandbox(sandbox)
 
 

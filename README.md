@@ -4,13 +4,13 @@ A simple, data-driven, plug-and-play framework for building Age of Empires-style
 
 Units, buildings, techs and factions are Godot Resources (`.tres`) plus scenes (`.tscn`). To add a new unit you duplicate a template scene, swap the mesh, fill in a Resource and list it in a faction. There is no engine code to touch.
 
-> **Status (0.4.0):** all four plan steps are done: the data model, a playable core (camera, selection, orders, gathering, building, combat, HUD), computer bots with personalities, difficulty levels, teams and victory conditions, and fog of war, a minimap, a performance pass (300 units plus 300 buildings) and an editor dock for creating and validating content. See [docs/changelog.md](docs/changelog.md).
+> **Status (0.5.0):** all five roadmap steps are done: the data model, a playable core (camera, selection, orders, gathering, building, combat, HUD), computer bots with personalities, difficulty levels, teams and victory conditions, fog of war, a minimap, a performance pass (300 units plus 300 buildings), and polish (skirmish menu, pause and speed, siege, towers, garrison, rendered icons, hotkeys, save and load). See [docs/changelog.md](docs/changelog.md).
 
 ## Quick start
 
 1. Open the project in Godot 4.7. The **RTS Engine** plugin is already enabled.
 2. Press **F5**. The skirmish menu opens: pick a map, 2 to 4 players (faction, color, team, computer difficulty) and press **Start match**. Controls are in the [user guide](docs/user-guide.md#controls). You can also open a map scene such as `samples/sandbox/sandbox.tscn` and press **F6** to play its built-in setup.
-3. Open the **RTS** tab next to the Inspector to create a unit or building, or to validate your content.
+3. To add your own unit or building, follow the step-by-step guide: [adding a unit](docs/user-guide.md#4-adding-a-unit) and [adding a building](docs/user-guide.md#5-adding-a-building). Check your content with `godot --headless --path . --script res://tools/validate_content.gd`.
 4. Run the tests headlessly:
    ```
    godot --headless --path . --script res://tests/run_tests.gd
@@ -35,7 +35,7 @@ addons/rts_engine/     The framework (copy this folder into any project)
   data/                Resource classes: unit, building, tech, faction, match settings...
   core/                Runtime: RTSMatch, RTSPlayer, RTSEntity, RTSUnit, RTSBuilding
   components/          Behaviour nodes: health, selection, team color, production, mover, attack, gatherer, builder...
-  editor/              The RTS dock: create units and buildings, validate content
+  editor/              Content check and icon renderer (used by tools/)
   ai/                  Computer players: controller plus economy, builder, military and scout modules
   controller/          Camera rig and the human player controller
   ui/                  Flat HUD, world overlay and theme

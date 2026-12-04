@@ -7,7 +7,6 @@ extends SceneTree
 ## Then import and assign the new files (headless is fine):
 ##   godot --headless --path . --import
 ##   godot --headless --path . --script res://tools/render_icons.gd -- --assign
-## In the editor, the RTS dock's Icons tab does all of this with one button.
 
 const COMMAND_PROPS := "res://addons/rts_engine/defaults/icons/props/"
 const COMMAND_ICONS := "res://addons/rts_engine/defaults/icons/"

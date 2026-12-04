@@ -8,7 +8,7 @@ extends RefCounted
 ## from a three-quarter view, tints team-colored parts with [member team_color],
 ## and saves a PNG. Scripts in the scene are not run.
 ##
-## Needs a real renderer: use it from the editor (RTS dock, Icons tab) or run
+## Needs a real renderer: run
 ## [code]tools/render_icons.gd[/code] without [code]--headless[/code].
 ## The icon files are named after the data id, next to the data in an
 ## [code]icons/[/code] folder: [code]units/villager_data.tres[/code] gets
@@ -116,7 +116,7 @@ static func scene_for(data: Resource) -> PackedScene:
 ## the editor or [code]--import[/code] has imported the PNG files).
 func render_project(tree: SceneTree, root: String = "res://") -> PackedStringArray:
 	var written := PackedStringArray()
-	for path in RTSContentFactory.find_content(root):
+	for path in RTSContentCheck.find_content(root):
 		var data := load(path)
 		var scene := scene_for(data)
 		if scene == null:
@@ -147,7 +147,7 @@ func render_folder(tree: SceneTree, scene_folder: String, icon_folder: String) -
 ## (when the file exists and is imported) and saves it. Returns how many changed.
 static func assign_icons(root: String = "res://") -> int:
 	var changed := 0
-	for path in RTSContentFactory.find_content(root):
+	for path in RTSContentCheck.find_content(root):
 		var data := load(path)
 		if not (data is RTSEntityData or data is RTSTechData):
 			continue

@@ -2,6 +2,15 @@
 
 How to use the RTS Engine framework and add your own content. For the internals, see [design.md](design.md).
 
+### How it fits together
+
+Everything in a game is made of two files:
+
+- a **scene** (`.tscn`): what the thing looks like, plus small component nodes that give it abilities (Health, Mover, Attack, Gatherer, Builder, Production and so on);
+- a **data resource** (`.tres`): its numbers and rules (id, cost, health, speed, weapons, what it trains), pointing at the scene.
+
+A **faction** (`RTSFactionData`) lists the units, buildings and techs a player can use. A **map** is a 3D scene with an `RTSMatch` node, and **match settings** say who plays which faction. There are no menus or wizards to learn: you copy a template scene, create a data resource in the Inspector, and add it to a faction. The sample faction in `addons/rts_engine/samples/kingdom/` is a complete example of every step below. Open its files side by side with your own whenever you are unsure.
+
 ## 1. Setup
 
 1. Copy `addons/rts_engine/` into your Godot 4.7 project.
@@ -92,32 +101,95 @@ Create a new **RTSMatchSettings** resource (or duplicate `samples/sample_match_s
 
 ## 4. Adding a unit
 
-1. **Scene:** duplicate `addons/rts_engine/templates/unit_template.tscn` (or a sample unit). Replace or reshape the meshes. Leave the components (Health, Selectable, TeamColor) as children of the root.
-   - Use `materials/team_cloth.tres` or `team_full.tres` on parts that should show the player color, and the `neutral_*` materials elsewhere.
-2. **Data:** create a new resource of type **RTSUnitData**:
-   - `id`: unique, for example `archer`
-   - `tags`: for example `infantry` or `ranged` (used by upgrades and the AI)
-   - `scene`: your new scene
-   - `cost`: create an **RTSCost** and add entries such as `food: 25`, `wood: 45`
-   - `build_time`, `max_health`, `armor_type`, `armor`, `radius`, `move_speed`, `weapons`
-   - siege: give its weapon `damage_type = siege` and `targets = Buildings`. It then ignores units, and bots train it in small numbers once their army is big enough
-   - `required_techs`: techs needed before it can be trained (optional)
-3. **Hook it up:**
-   - add it to your faction's **Units**
-   - add it to a building's **Trains** list
-4. Run the tests. The faction validation reports anything missing.
+This example adds a **Guard**, a soldier trained at the barracks. The same steps make any unit.
+
+**Step 1: make a folder.** In the FileSystem dock, right-click `res://` > **New > Folder** and create, for example, `game/units/guard/`. Keep each unit's files together.
+
+**Step 2: copy the template scene.**
+
+1. In the FileSystem dock, open `addons/rts_engine/templates/`.
+2. Right-click `unit_template.tscn` > **Duplicate...**, name it `guard.tscn`, and drag the copy into `game/units/guard/`.
+   - Starting from a sample unit instead (for example `samples/kingdom/units/spearman.tscn`) works the same and gives you a finished model to change.
+3. Never edit the template itself, so it stays a clean starting point.
+
+**Step 3: shape the model.** Double-click `guard.tscn` to open it.
+
+- The root node (an `RTSUnit`) stays as it is. Its **Data** field stays empty, because the data resource points at the scene, not the other way round.
+- Change or add `MeshInstance3D` nodes for the look. Simple primitives (capsule, box, sphere, cylinder) are fine. The unit stands on the origin, faces **+Z** (along the blue axis), and is about 1.8 m tall.
+- For parts that show the player's color, set **Material Override** to `addons/rts_engine/materials/team_cloth.tres` (partly tinted) or `team_full.tres` (fully tinted). Use the `neutral_*` materials for everything else.
+- Keep the component nodes: **Health, Selectable, TeamColor, Mover, Attack**. They are plain child nodes and need no settings.
+- For a **worker**, add two more components: select the root, click **+** (Add Child Node), search for `RTSGathererComponent` and add it, then do the same for `RTSBuilderComponent`.
+- For a unit that never fights, you can delete **Attack**.
+- Save the scene (Ctrl+S).
+
+**Step 4: create the data resource.**
+
+1. Right-click `game/units/guard/` > **New > Resource...**, search for **RTSUnitData**, and click **Create**.
+2. Save it as `guard_data.tres`. It opens in the Inspector.
+
+**Step 5: fill in the Inspector.** Fields are grouped, and every field has a tooltip.
+
+| Group | Field | What to put |
+| --- | --- | --- |
+| Identity | **Id** | A unique lowercase id, for example `guard`. Code, saves and techs use it |
+| | **Display Name**, **Description** | Shown in the interface |
+| | **Tags** | Words that upgrades and the AI look for: `military`, `infantry`, `ranged`, `human` (can garrison), `villager` (can build) |
+| | **Scene** | Drag `guard.tscn` here |
+| Cost | **Cost** | Click `<empty>` > **New RTSCost**, open it, and add entries to **Amounts**: key `food`, value `40` (keys are resource ids: `food`, `wood`, `gold`, `stone`) |
+| | **Build Time** | Seconds to train |
+| | **Required Techs** | Techs that must be researched first (optional) |
+| Stats | **Max Health**, **Armor Type**, **Armor**, **Vision Range**, **Radius** | Armor types are matched against weapon damage types in the damage table (`light`, `heavy`, `siege`, `building`) |
+| | **Weapons** | Add an element and drag a weapon in, for example `samples/kingdom/weapons/spear.tres`, or make a new **RTSWeaponData** (damage, damage type, range, cooldown, projectile, what it may target) |
+| Population | **Population Cost** | Usually 1 |
+| Movement | **Move Speed**, **Turn Speed** | Meters and degrees per second |
+| Economy (workers only) | **Gatherable**, **Gather Rate**, **Carry Capacity**, **Build Rate** | Add resource types from `defaults/resource_types/` to **Gatherable** |
+
+Save (Ctrl+S).
+
+**Step 6: hook it up.**
+
+1. Open your faction resource (for example `samples/kingdom/kingdom_faction.tres`) and add `guard_data.tres` to **Units**.
+2. Open the data of the building that should train it (for example `samples/kingdom/buildings/barracks_data.tres`) and add `guard_data.tres` to **Trains**.
+
+**Step 7: give it an icon (optional).** Run `tools/render_icons.gd` (see [Icons](#icons) below), or drag any image into the data's **Icon** field. Without an icon, buttons show the name.
+
+**Step 8: try it.** Open `samples/sandbox/sandbox.tscn` and press **F6**. Build or select the barracks: the Guard button is on its command card. Then run the content check (section 12) to catch anything missing.
+
+Making a siege unit: give its weapon `damage_type = siege` and `targets = Buildings`. It then ignores units, and bots train a few once their army is big enough.
 
 ## 5. Adding a building
 
-1. **Scene:** duplicate `templates/building_template.tscn`. It already has a **Production** component, which you can delete if the building never trains or researches.
-2. **Data:** create an **RTSBuildingData**:
-   - `footprint`: grid cells (x, z)
-   - `builder_tags`: which units can build it (default `villager`)
-   - `trains`: units it produces
-   - `researches`: techs it offers (this is what makes it a research building)
-   - `drop_off_for`: resources villagers can drop here
-   - `population_provided`: houses use 5, for example
-3. Add it to your faction's **Buildings**.
+This example adds a **Guard House** that trains the Guard.
+
+**Step 1: copy the template scene.** Duplicate `addons/rts_engine/templates/building_template.tscn` as `game/buildings/guard_house/guard_house.tscn`, the same way as for a unit. A sample building (for example `samples/kingdom/buildings/barracks.tscn`) is also a good start.
+
+**Step 2: shape the model.** Open the scene.
+
+- The root (an `RTSBuilding`) stays as it is. The building is centered on the origin. Make it about as wide as its footprint (step 4): 3 x 3 cells is 3 x 3 m with the default **Placement Grid** of 1 m on `RTSMatch`.
+- Use `team_trim.tres` or `team_full.tres` on parts that show the player color.
+- Keep **Health, Selectable, TeamColor**. Keep **Production** if the building trains units or researches techs, otherwise delete it.
+- For a tower that shoots, add an `RTSAttackComponent` (and give the data a weapon in step 4).
+- For a farm, add an `RTSResourceSourceComponent`, set its **Resource** to `food` and turn on **Owner Only**.
+- Save.
+
+**Step 3: create the data resource.** Right-click the folder > **New > Resource... > RTSBuildingData**, and save it as `guard_house_data.tres`.
+
+**Step 4: fill in the Inspector.** The Identity, Cost and Stats groups work as for units (section 4, step 5). Set **Armor Type** to `building` and **Blocks Navigation** on. Then:
+
+| Group | Field | What to put |
+| --- | --- | --- |
+| Placement | **Footprint** | Grid cells (x, z), for example 3 x 3 |
+| Construction | **Builder Tags** | Units with one of these tags can build it (default `villager`) |
+| Function | **Trains** | Units it produces: add `guard_data.tres` |
+| | **Researches** | Techs it offers. This is what makes it a research building |
+| | **Drop Off For** | Resources workers can drop here (resource types) |
+| | **Population Provided** | Houses give 5, for example |
+| | **Garrison Capacity**, **Garrison Tags**, **Garrison Arrows** | See [Garrison](#garrison) |
+| | **Queue Size** | How many items fit in its production queue |
+
+**Step 5: hook it up.** Add `guard_house_data.tres` to your faction's **Buildings**. Workers whose tags match **Builder Tags** now show it on their build card. If a unit it trains is new, add that unit to the faction's **Units** too.
+
+**Step 6: try it.** Press **F6** in the sandbox, select a villager and build it. Then run the content check (section 12).
 
 ### Garrison
 
@@ -234,26 +306,29 @@ For anything else, extend `RTSVictoryCondition` and override `is_defeated(player
 
 Signals: `RTSMatch.player_defeated(player)`, `RTSMatch.match_ended(winners)`, `RTSPlayer.defeated`.
 
-## 12. Editor dock
+## 12. Checking content and icons
 
-When the project opens, the editor shows the scene in the project setting `rts_engine/editor/startup_scene` in the 3D view (this repository uses the sandbox; F5 still runs the skirmish menu). Clear the setting to turn this off.
+**Startup scene.** When the project opens, the editor shows the scene in the project setting `rts_engine/editor/startup_scene` in the 3D view (this repository uses the sandbox; F5 still runs the skirmish menu). Clear the setting to turn this off.
 
-The plugin adds an **RTS** tab next to the Inspector.
+**Content check.** Every unit, building, tech, faction, AI profile and match settings resource can check itself. To check them all at once:
 
-- **Create:** pick Unit or Building, type an id (lowercase snake_case, for example `spearman`) and a name, choose a folder, and optionally a faction and the building that trains it. Click **Create**. You get a scene copied from the template and a data resource that points at it, already listed in the faction. Open the scene and swap the mesh.
-- **Validate:** click **Check all content** to check every RTS resource: missing scenes, bad or duplicate ids, references to things that do not exist, costs in unknown resources. Double-click a line to open the resource. Run it before you ship.
+```
+godot --headless --path . --script res://tools/validate_content.gd
+```
+
+It lists missing scenes, bad or duplicate ids, references to things that are not in the faction, and costs in unknown resources, and ends with a count. Pass a folder after `--` to check only part of the project. Run it after adding content and before you ship. The same check runs in the tests for the samples.
 
 ### Icons
 
-Every unit, building and tech can have an **Icon**. You do not need to draw them: open the **Icons** tab of the RTS dock and press **Render all icons**. It photographs each unit and building scene (and each tech's **Icon Scene**, a small scene you build from primitives like any other), saves `icons/<id>.png` next to the data, and sets the Icon. Pick the size and the team color used in the pictures. Re-render whenever you change a model.
-
-From the command line (needs a GPU, so no `--headless`):
+Every unit, building and tech can have an **Icon**. You do not need to draw them: `tools/render_icons.gd` photographs each unit and building scene (and each tech's **Icon Scene**, a small scene you build from primitives like any other), saves `icons/<id>.png` next to the data, and sets the Icon. Re-render whenever you change a model. Rendering needs a GPU, so the first command runs without `--headless`:
 
 ```
 godot --path . --script res://tools/render_icons.gd
 godot --headless --path . --import
 godot --headless --path . --script res://tools/render_icons.gd -- --assign
 ```
+
+To change the size or the team color in the pictures, set `size` and `team_color` on `RTSIconRenderer` in your own script.
 
 ## 13. Fog of war and performance
 

@@ -3,20 +3,16 @@ extends EditorPlugin
 ## Editor entry point for the RTS Engine addon.
 ##
 ## The runtime needs no autoloads: every class is registered with class_name.
-## Adds the "RTS" dock: create a unit or building from the templates, and check all
-## content for mistakes (see editor/rts_dock.gd and [RTSContentFactory]).
+## Adds no docks or menus: units and buildings are made by hand from the
+## templates (see docs/user-guide.md).
 ##
 ## Project setting [code]rts_engine/editor/startup_scene[/code]: a scene the editor
 ## opens (in the 3D view) when the project is opened. Empty means off.
 
 const STARTUP_SETTING := "rts_engine/editor/startup_scene"
 
-var _dock: Control
-
 
 func _enter_tree() -> void:
-	_dock = preload("res://addons/rts_engine/editor/rts_dock.gd").new()
-	add_control_to_dock(DOCK_SLOT_RIGHT_UL, _dock)
 	if not ProjectSettings.has_setting(STARTUP_SETTING):
 		ProjectSettings.set_setting(STARTUP_SETTING, "")
 	ProjectSettings.set_initial_value(STARTUP_SETTING, "")
@@ -44,10 +40,3 @@ func _open_startup_scene() -> void:
 		return
 	EditorInterface.open_scene_from_path(path)
 	EditorInterface.set_main_screen_editor("3D")
-
-
-func _exit_tree() -> void:
-	if _dock != null:
-		remove_control_from_docks(_dock)
-		_dock.queue_free()
-		_dock = null

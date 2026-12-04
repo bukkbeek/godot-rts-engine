@@ -187,16 +187,11 @@ Measured with `tools/stress_test.gd` (headless, 150 units plus 150 buildings per
 
 ### 3.4.8 Editor tools (`editor/`)
 
-The plugin adds an **RTS** dock (right side, next to the Inspector):
+The plugin adds no docks or menus (removed in 0.5.0 at the project owner's request): content is made by hand, by duplicating `templates/unit_template.tscn` or `templates/building_template.tscn` and creating the data resource in the Inspector. The user guide (sections 4 and 5) is the step-by-step reference, and the test "templates: a new unit and building made by hand" follows the same steps in code.
 
-- **Create** tab: makes a new unit or building from an id, name and folder. `RTSContentFactory` copies the template scene, writes a matching data `.tres` pointing at it, and optionally adds the item to a faction's roster and to a building's `trains` list. Ids are checked (snake_case, unique).
-- **Validate** tab (also checks plain `RTSEntityData` such as trees and mines): scans the project for RTS resources (`find_content`, reading each `.tres` header) and lists every problem their `get_validation_errors()` reports: missing scenes, bad ids, broken references, costs with unknown resources. Double-click a problem to open that resource.
-
-- **Icons** tab: renders every icon (see 3.4.12) with one button, imports the files and sets each resource's `icon`.
-
-`plugin.gd` also opens `rts_engine/editor/startup_scene` (if set) in the 3D view once per editor run, after the file system scan and the restore of last-open scenes.
-
-`RTSContentFactory` is a plain `@tool` class, so the same functions work from scripts and tests.
+- `RTSContentCheck` (plain `@tool` class): `find_content(root)` lists RTS resources by reading each `.tres` header (`VALIDATED_CLASSES`, including plain `RTSEntityData` such as trees and mines); `validate_project(root)` returns every problem their `get_validation_errors()` reports. `tools/validate_content.gd` prints them and exits with 1 when any exist.
+- Icons: `RTSIconRenderer` (see 3.4.12), run through `tools/render_icons.gd`.
+- `plugin.gd` opens `rts_engine/editor/startup_scene` (if set) in the 3D view once per editor run, after the file system scan and the restore of last-open scenes.
 
 ### 3.4.13 Command card hotkeys
 
@@ -209,7 +204,7 @@ In-house icons, rendered from the same primitive scenes the game uses, so the HU
 - `RTSIconRenderer` (`editor/`, `@tool`, works at runtime too) loads a scene into an off-screen `SubViewport` with its own world, a transparent background, a key and fill light and filmic tonemapping. It strips the scene's scripts (nothing registers with a match), tints team-colored materials with `team_color` (the material-copy path, so it works on every renderer), frames the meshes' combined AABB from a three-quarter view (`yaw` 35°, `pitch` 28°, `fov` 30°), renders at 2x and downsamples, then adds a thin dark outline so icons read on any panel. Default size 128 px.
 - Files: `<data folder>/icons/<id>.png` (`icon_path_for`). Units and buildings use `data.scene`; techs use the new `RTSTechData.icon_scene`. Command icons (`stop`, `attack_move`, `ungarrison`) are rendered from `defaults/icons/props/*.tscn` into `defaults/icons/` (`render_folder`).
 - `assign_icons(root)` points each resource at its imported PNG and saves it. PNGs must be imported first (the editor does this on scan; from the command line run `--import`).
-- Rendering needs a real renderer: the editor dock, or `tools/render_icons.gd` without `--headless`. Pipeline for the samples: `build_samples.gd` (builds scenes and props, assigns existing icons) → `render_icons.gd` → `--import` → `build_samples.gd` again.
+- Rendering needs a real renderer: run `tools/render_icons.gd` without `--headless`. Pipeline for the samples: `build_samples.gd` (builds scenes and props, assigns existing icons) → `render_icons.gd` → `--import` → `build_samples.gd` again.
 - HUD: command card buttons, the production queue, the group selection grid and the single selection portrait show icons when a resource has one (`RTSHud.decorate_icon_button`), and fall back to text when it does not.
 
 ### 3.4.9 Match flow: skirmish menu, pause and speed
@@ -289,7 +284,7 @@ Shared materials are in `materials/`:
 | 1. Architecture and data model | Addon layout, data Resources, runtime core, health, selection, team color and production components, templates, sample faction, sandbox, tests, docs | **Done** |
 | 2. Playable core slice | RTS camera (WASD, edge pan, zoom, rotate), box and click selection, control groups, command queue, NavigationServer3D movement and formations, gathering and drop-off, building placement (ghost, grid, validity) and construction, combat, resource nodes (trees, mines, berries), HUD (flat, sharp-edged, 1080p) generated from Resources | **Done** |
 | 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions, end screen, 4-player sample map | **Done** |
-| 4. Scale and end-user tooling | Fog of war (the AI already only acts on what it has seen), minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, caches, LOD), editor creation wizard and validation dock, docs | **Done** |
+| 4. Scale and end-user tooling | Fog of war (the AI already only acts on what it has seen), minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, caches, LOD), editor creation wizard and validation dock (the dock was removed in step 5 in favor of the manual template workflow), docs | **Done** |
 | 5. Polish | Skirmish setup menu and match flow, pause menu and game speed, a siege unit and workshop, watch towers, bots that use siege and stone (towers, extra town centers), garrison, icon renderer, command hotkeys, save and load, docs | **Done** |
 
 ## 6. Open questions
