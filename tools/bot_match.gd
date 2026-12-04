@@ -61,9 +61,12 @@ func _report() -> void:
 	for ai: RTSAIController in rts.ai_controllers.values():
 		var player := ai.player
 		ai.refresh()
-		print("%s  P%d %-9s %-7s workers %2d  army %2d  buildings %2d  pop %3d/%3d  %s  %s" % [
+		var inside := 0
+		for building in ai.buildings:
+			inside += building.garrison.size()
+		print("%s  P%d %-9s %-7s workers %2d  army %2d  inside %2d  buildings %2d  pop %3d/%3d  %s  %s" % [
 			_time(), ai.player_id, ai.profile.display_name, ai.difficulty.display_name,
-			ai.workers.size(), ai.army.size(), ai.buildings.size(),
+			ai.workers.size(), ai.army.size(), inside, ai.buildings.size(),
 			player.population_used, player.get_population_capacity(),
 			player.get_resources(), RTSAIMilitary.State.keys()[ai.military.state]])
 

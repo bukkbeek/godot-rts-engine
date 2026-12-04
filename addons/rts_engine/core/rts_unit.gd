@@ -68,12 +68,20 @@ func _enter_building(building: RTSBuilding) -> void:
 	_stop_handler()
 	current_order = null
 	garrisoned_in = building
+	if not removed.is_connected(_on_removed_inside):
+		removed.connect(_on_removed_inside)
 	global_position = Vector3(building.global_position.x, global_position.y, building.global_position.z)
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED
 	if RTSMatch.current != null:
 		RTSMatch.current.grid.remove(self)
 	order_changed.emit(null)
+
+
+func _on_removed_inside() -> void:
+	if garrisoned_in != null and is_instance_valid(garrisoned_in):
+		garrisoned_in.garrison.erase(self)
+		garrisoned_in.garrison_changed.emit()
 
 
 ## Called by [method RTSBuilding.ungarrison].

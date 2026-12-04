@@ -218,6 +218,9 @@ func _shelter_workers() -> void:
 				break
 			if worker.current_order != null and worker.current_order.type == RTSOrder.Type.GARRISON:
 				continue
+			# Only workers in danger: close to the raid and close to shelter.
+			if RTSMath.flat_distance(worker.global_position, threat.global_position) > 14.0:
+				continue
 			if RTSMath.flat_distance(worker.global_position, building.global_position) < 18.0 and building.can_garrison(worker):
 				worker.issue(RTSOrder.garrison(building))
 				if not _sheltering:

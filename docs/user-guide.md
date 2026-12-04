@@ -48,6 +48,7 @@ Trees, mines and berry bushes are ordinary entity scenes with an `RTSResourceSou
 | Esc | Cancel placement or targeting |
 | Minimap: left click or drag | Move the camera there |
 | Minimap: right click | Send the selected units there |
+| R T Y U I / F G H J K / Z X C V B | Command card buttons, by position (top row, middle row, bottom row). The letter shows in each button's corner. Rebind `rts_card_0` to `rts_card_14` in the Input Map |
 | Right click an own town center or tower | Garrison the selected units (each adds an arrow); any order or the Ungarrison button lets them out |
 | F10 or the Menu button | Pause menu: game speed, restart, back to the main menu |
 | P or Pause | Pause or resume |

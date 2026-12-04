@@ -58,28 +58,29 @@ func garrison_unit(unit: RTSUnit) -> bool:
 
 
 ## Lets [param unit] out next to the building.
-func ungarrison(unit: RTSUnit) -> void:
+func ungarrison(unit: Variant) -> void:
 	var index := garrison.find(unit)
 	if index < 0:
 		return
 	garrison.remove_at(index)
-	if is_instance_valid(unit):
+	if is_instance_valid(unit) and not (unit as RTSUnit).is_queued_for_deletion():
+		var leaving := unit as RTSUnit
 		var angle := TAU * float(index % 12) / 12.0 + rotation.y
-		var distance := (data.radius if data != null else 1.0) + unit.data.radius + 0.6
-		unit._leave_building(global_position + Vector3(sin(angle), 0.0, cos(angle)) * distance)
+		var distance: float = (data.radius if data != null else 1.0) + leaving.data.radius + 0.6
+		leaving._leave_building(global_position + Vector3(sin(angle), 0.0, cos(angle)) * distance)
 	garrison_changed.emit()
 
 
 ## Lets every unit out. With a production component, they walk to its rally point.
 func ungarrison_all() -> void:
 	var production := get_component(RTSProductionComponent) as RTSProductionComponent
-	var units := garrison.duplicate()
-	for unit in units:
+	var units: Array = garrison.duplicate()
+	for unit: Variant in units:
 		ungarrison(unit)
 	if production != null and production.rally_point != null and not is_removed():
-		for unit in units:
-			if is_instance_valid(unit) and not unit.is_removed():
-				unit.issue(RTSOrder.move(production.rally_point))
+		for unit: Variant in units:
+			if is_instance_valid(unit) and not (unit as RTSUnit).is_removed():
+				(unit as RTSUnit).issue(RTSOrder.move(production.rally_point))
 
 #endregion
 

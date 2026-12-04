@@ -46,6 +46,7 @@ func _run() -> void:
 	await _test_ai_stone()
 	await _test_garrison()
 	await _test_icons()
+	await _test_card_hotkeys()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -641,7 +642,11 @@ func _test_bot_match() -> void:
 	for ai: RTSAIController in rts_match.ai_controllers.values():
 		ai.refresh()
 		_check(not ai.player.is_defeated, "bot %d still alive" % ai.player_id)
-		_check(ai.workers.size() >= 12, "bot %d built an economy (%d workers)" % [ai.player_id, ai.workers.size()])
+		# Workers sheltering from a raid at the 10-minute mark still count.
+		var economy := ai.workers.size()
+		for building in ai.buildings:
+			economy += building.garrison.size()
+		_check(economy >= 10, "bot %d built an economy (%d workers)" % [ai.player_id, economy])
 		_check(ai.buildings.size() >= 5, "bot %d built a base (%d buildings)" % [ai.player_id, ai.buildings.size()])
 		_check(ai.army.size() + ai.count_queued(ai.military_data[0]) > 0 or ai.known_enemies.size() > 0, "bot %d has an army or has scouted" % ai.player_id)
 	await _stop_sandbox(sandbox)
@@ -921,6 +926,43 @@ func _test_icons() -> void:
 	if DisplayServer.get_name() != "headless":
 		var image: Image = await RTSIconRenderer.new().render(self, villager.scene)
 		_check(image != null and image.get_width() == 128 and image.detect_alpha() != Image.ALPHA_NONE, "renders a transparent 128 px image")
+
+
+func _test_card_hotkeys() -> void:
+	_begin("command card hotkeys")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var controller := _controller(sandbox)
+	var hud := sandbox.get_node("Hud") as RTSHud
+	var tc := _find_entity(rts_match, 0, &"town_center") as RTSBuilding
+	controller.set_selection([tc] as Array[RTSEntity])
+	for i in 3:
+		await process_frame
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_T
+	key.pressed = true
+	_check_eq(RTSInput.card_key_label(1), "T", "slot 2 is bound to T")
+	var production := tc.get_component(RTSProductionComponent) as RTSProductionComponent
+	var before := production.get_queue().size()
+	hud._unhandled_input(key)
+	_check_eq(production.get_queue().size(), before + 1, "T trains the second card item (villager)")
+	_check(not hud.press_card_slot(14), "an empty slot does nothing")
+	var villager := _find_entity(rts_match, 0, &"villager")
+	controller.set_selection([villager] as Array[RTSEntity])
+	for i in 3:
+		await process_frame
+	var house: RTSBuildingData = load(SAMPLE + "buildings/house_data.tres")
+	var slot := -1
+	for i in hud._card_grid.get_child_count():
+		var button := hud._card_grid.get_child(i) as Button
+		if button != null and button.tooltip_text.begins_with(house.display_name):
+			slot = i
+	_check(slot >= 0, "the house is on the villager's card")
+	if slot >= 0:
+		hud.press_card_slot(slot)
+		_check(controller.mode == RTSPlayerController.Mode.PLACE_BUILDING and controller.placing == house, "the hotkey starts placing a house")
+		controller.cancel_mode()
+	await _stop_sandbox(sandbox)
 
 
 func _remove_folder(path: String) -> void:

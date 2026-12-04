@@ -548,8 +548,36 @@ func _card_button(text: String, tooltip: String, enabled: bool, action: Callable
 	button.disabled = not enabled
 	button.clip_text = true
 	button.pressed.connect(action)
+	button.focus_mode = Control.FOCUS_NONE
+	var slot := _card_grid.get_child_count()
 	_card_grid.add_child(button)
+	var key_text := RTSInput.card_key_label(slot)
+	if key_text != "":
+		var key_label := Label.new()
+		key_label.name = "Hotkey"
+		key_label.text = key_text
+		key_label.add_theme_font_size_override(&"font_size", 11)
+		key_label.add_theme_color_override(&"font_color", RTSTheme.TEXT_DIM)
+		key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		key_label.position = Vector2(5, 2)
+		button.add_child(key_label)
+		# Hotkey on the first line of the tooltip: "Villager  [T]".
+		var lines := tooltip.split("\n")
+		lines[0] = "%s  [%s]" % [lines[0], key_text]
+		button.tooltip_text = "\n".join(lines)
 	return button
+
+
+## Presses command card slot [param index] as if clicked. Returns false when the
+## slot is empty or disabled.
+func press_card_slot(index: int) -> bool:
+	if _card_grid == null or index < 0 or index >= _card_grid.get_child_count():
+		return false
+	var button := _card_grid.get_child(index) as Button
+	if button == null or button.disabled:
+		return false
+	button.pressed.emit()
+	return true
 
 
 func _add_unit_commands(units: Array[RTSUnit]) -> void:
@@ -727,9 +755,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		change_speed(1)
 	elif event.is_action(RTSInput.SPEED_DOWN):
 		change_speed(-1)
+	elif _pause_panel == null and not get_tree().paused and _press_card_hotkey(event):
+		pass
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _press_card_hotkey(event: InputEvent) -> bool:
+	if not event is InputEventKey or (event as InputEventKey).ctrl_pressed:
+		return false
+	for i in RTSInput.CARD_KEYS.size():
+		if event.is_action(RTSInput.card_action(i)):
+			return press_card_slot(i)
+	return false
 
 
 ## Steps the game speed up ([param step] > 0) or down through [constant SPEEDS].

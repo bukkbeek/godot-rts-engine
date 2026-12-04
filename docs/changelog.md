@@ -12,15 +12,19 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 - Siege: `RTSWeaponData.targets` (any, units or buildings). Sample **Battering Ram** (smashes buildings, ignores units, shrugs off arrows) from the new **Siege Workshop**.
 - Sample **Watch Tower** (wood and stone): shoots arrows, sees far.
 - Bots use stone: towers toward the nearest enemy and at outlying drop-offs, then extra town centers next to free resources (`towers`, `max_town_centers`, `expand_workers` on `RTSAIProfile`). Bots add a workshop and a few rams once their army is big (`siege_ratio`, `siege_min_army`).
-- Tests: the menu's rules, launching with the human in any seat, pause, speed, restart and returning to the menu, siege targeting, the bots' tower and expansion choices, garrison and icons (250 checks).
+- Tests: the menu's rules, launching with the human in any seat, pause, speed, restart and returning to the menu, siege targeting, the bots' tower and expansion choices, garrison, icons and hotkeys (255 checks).
 
 - Garrison: right-click a town center or watch tower to shelter units inside. Each one adds an arrow per shot; any order or the Ungarrison button lets them out, and they all come out if the building falls. Bots hide their workers from raids (`shelter_workers`). New `garrison_tags` and `garrison_arrows` on `RTSBuildingData`, order `GARRISON`.
 
 - Icons: `RTSIconRenderer` renders a picture of every unit, building and tech from its own primitive scene (techs get `icon_scene`), plus command icons. One button in the RTS dock's new **Icons** tab, or `tools/render_icons.gd`. The command card, production queue and selection panel show the icons. All sample content has icons.
 
+- Command card hotkeys: every slot has a key by position (`R T Y U I`, `F G H J K`, `Z X C V B`), shown in the button corner and the tooltip. Rebindable as `rts_card_0` to `rts_card_14`.
+
 ### Changed
 - The human can sit in any seat: the player controller, fog of war and camera follow `RTSMatch.get_local_player_id()` by default (`player_id` and `viewer_player_id` default to -1). The camera starts at the local player's base facing the map center.
 - The end screen's Restart and Quit replay the setup and return to the menu.
+- Bots only shelter workers that are close to the raid, and the 10-minute bot test counts sheltered workers.
+- `tools/bot_match.gd` shows how many units are garrisoned.
 - Arrows (`pierce`) do 20% against the new `siege` armor type.
 
 ### Fixed

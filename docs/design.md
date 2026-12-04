@@ -196,6 +196,10 @@ The plugin adds an **RTS** dock (right side, next to the Inspector):
 
 `RTSContentFactory` is a plain `@tool` class, so the same functions work from scripts and tests.
 
+### 3.4.13 Command card hotkeys
+
+The command card is a 5 x 3 grid. Each slot has an input action, `rts_card_0` to `rts_card_14`, created by `RTSInput.ensure_actions()` with keys that mirror the grid on the keyboard and stay clear of the camera (WASD, Q/E) and pause (P): `R T Y U I` / `F G H J K` / `Z X C V B`. Because hotkeys follow position, every unit, building and tech gets one for free and nothing per-item has to be configured. The key letter is drawn in the slot's corner and appended to the tooltip's first line; `RTSInput.card_key_label(i)` reads the current binding, so rebinding in the Input Map updates the labels. `RTSHud.press_card_slot(i)` presses a slot (disabled and empty slots are ignored). Hotkeys are off while the game is paused or the pause menu is open, and Ctrl+key is left to control groups.
+
 ### 3.4.12 Icons (`RTSIconRenderer`)
 
 In-house icons, rendered from the same primitive scenes the game uses, so the HUD shows pictures instead of text.
