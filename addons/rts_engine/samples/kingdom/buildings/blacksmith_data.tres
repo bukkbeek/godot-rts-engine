@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_ixnod"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_sq0hg"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/buildings/icons/blacksmith.png" id="3_sq0hg"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_uv6df"]
 [ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="4_cb7gr"]
 [ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/iron_spears.tres" id="5_10oje"]
@@ -23,6 +24,7 @@ researches = Array[ExtResource("3_uv6df")]([ExtResource("4_cb7gr"), ExtResource(
 id = &"blacksmith"
 display_name = "Blacksmith"
 description = "Research building for military upgrades."
+icon = ExtResource("3_sq0hg")
 tags = Array[StringName]([&"research"])
 scene = ExtResource("6_oacfn")
 cost = SubResource("Resource_e26f2")

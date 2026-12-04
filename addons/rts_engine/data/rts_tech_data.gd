@@ -10,6 +10,8 @@ extends Resource
 @export var display_name: String = ""
 @export_multiline var description: String = ""
 @export var icon: Texture2D
+## A small scene to picture this tech; [RTSIconRenderer] renders [member icon] from it.
+@export var icon_scene: PackedScene
 @export var cost: RTSCost
 ## Seconds to research at normal speed.
 @export_range(0, 3600, 0.1) var research_time: float = 30.0

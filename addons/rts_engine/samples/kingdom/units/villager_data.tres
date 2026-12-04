@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/gold.tres" id="5_f88eo"]
 [ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/stone.tres" id="6_115mm"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="7_mteyn"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/units/icons/villager.png" id="7_upo78"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/units/villager.tscn" id="8_im4u6"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="9_ohcrv"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="10_24t2i"]
@@ -25,6 +26,7 @@ gatherable = Array[ExtResource("2_upo78")]([ExtResource("3_hqqh2"), ExtResource(
 id = &"villager"
 display_name = "Villager"
 description = "Gathers resources and constructs buildings."
+icon = ExtResource("7_upo78")
 tags = Array[StringName]([&"villager", &"economic", &"human"])
 scene = ExtResource("8_im4u6")
 cost = SubResource("Resource_0q6k8")

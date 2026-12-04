@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_ih47c"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_x6iia"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_kgdck"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/buildings/icons/house.png" id="3_x6iia"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/house.tscn" id="4_wqlvq"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="5_j5v30"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="6_0ebra"]
@@ -20,6 +21,7 @@ population_provided = 5
 id = &"house"
 display_name = "House"
 description = "Adds 5 population."
+icon = ExtResource("3_x6iia")
 tags = Array[StringName]([&"economic"])
 scene = ExtResource("4_wqlvq")
 cost = SubResource("Resource_6wi1s")

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_lbcpq"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_hwdmo"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_4m5mf"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/buildings/icons/watch_tower.png" id="3_hwdmo"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/watch_tower.tscn" id="4_icgwr"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="5_2vjqj"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="6_rukhu"]
@@ -23,6 +24,7 @@ garrison_tags = Array[StringName]([&"human"])
 id = &"watch_tower"
 display_name = "Watch Tower"
 description = "Shoots arrows at nearby enemies and sees far. Costs stone."
+icon = ExtResource("3_hwdmo")
 tags = Array[StringName]([&"defense"])
 scene = ExtResource("4_icgwr")
 cost = SubResource("Resource_t2fqr")

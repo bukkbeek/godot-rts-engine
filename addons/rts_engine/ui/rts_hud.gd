@@ -13,8 +13,10 @@ signal end_screen_action(action: StringName)
 @export var controller: RTSPlayerController
 
 const CARD_COLUMNS := 5
-const CARD_BUTTON_SIZE := Vector2(104, 58)
+const CARD_BUTTON_SIZE := Vector2(104, 64)
 const MINIMAP_SIZE := 220.0
+## Folder with the command icons (rendered by RTSIconRenderer from defaults/icons/props/).
+const COMMAND_ICON_FOLDER := "res://addons/rts_engine/defaults/icons/"
 ## Game speeds the player can pick (Engine.time_scale).
 const SPEEDS: Array[float] = [0.5, 1.0, 1.5, 2.0, 3.0]
 
@@ -366,6 +368,14 @@ func _show_single(entity: RTSEntity) -> void:
 	swatch.color = player.color if player != null else RTSTheme.TEXT_DIM
 	swatch.custom_minimum_size = Vector2(6, 28)
 	header.add_child(swatch)
+	if entity.data.icon != null:
+		var portrait := TextureRect.new()
+		portrait.texture = entity.data.icon
+		portrait.custom_minimum_size = Vector2(56, 56)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		header.add_child(portrait)
+		swatch.custom_minimum_size = Vector2(6, 56)
 	var title := Label.new()
 	title.text = entity.data.display_name
 	title.add_theme_font_size_override(&"font_size", RTSTheme.FONT_SIZE_LARGE)
@@ -483,6 +493,8 @@ func _show_group(selection: Array[RTSEntity]) -> void:
 	for data in order:
 		var button := Button.new()
 		button.text = "%s\n× %d" % [data.display_name, counts[data]]
+		if data.icon != null:
+			decorate_icon_button(button, data.icon, "× %d" % counts[data])
 		button.custom_minimum_size = Vector2(124, 52)
 		button.tooltip_text = "Select only %s" % data.display_name
 		button.pressed.connect(func() -> void:
@@ -524,9 +536,13 @@ func _rebuild_card() -> void:
 		_add_building_commands(buildings[0])
 
 
-func _card_button(text: String, tooltip: String, enabled: bool, action: Callable) -> Button:
+## A command card button. With [param icon] the picture fills the button and
+## [param caption] (usually the cost) sits below it; [param text] is used without one.
+func _card_button(text: String, tooltip: String, enabled: bool, action: Callable, icon: Texture2D = null, caption: String = "") -> Button:
 	var button := Button.new()
 	button.text = text
+	if icon != null:
+		decorate_icon_button(button, icon, caption, not enabled)
 	button.tooltip_text = tooltip
 	button.custom_minimum_size = CARD_BUTTON_SIZE
 	button.disabled = not enabled
@@ -537,11 +553,11 @@ func _card_button(text: String, tooltip: String, enabled: bool, action: Callable
 
 
 func _add_unit_commands(units: Array[RTSUnit]) -> void:
-	_card_button("Stop", "Stop all orders", true, controller.stop_selected)
+	_card_button("Stop", "Stop all orders", true, controller.stop_selected, command_icon(&"stop"), "Stop")
 	var can_fight := units.any(func(u: RTSUnit) -> bool:
 		var attack := u.get_component(RTSAttackComponent) as RTSAttackComponent
 		return attack != null and attack.can_attack())
-	_card_button("Attack\nMove", "Move and fight enemies on the way.\nClick the ground after pressing.", can_fight, controller.begin_attack_move)
+	_card_button("Attack\nMove", "Attack move\nMove and fight enemies on the way.\nClick the ground after pressing.", can_fight, controller.begin_attack_move, command_icon(&"attack_move"), "Attack")
 	var player := controller.get_player()
 	if player == null or player.faction == null:
 		return
@@ -562,7 +578,7 @@ func _add_unit_commands(units: Array[RTSUnit]) -> void:
 		var unlocked := player.is_unlocked(building_data)
 		var label := "%s\n%s" % [building_data.display_name, RTSTheme.cost_text(building_data.cost)]
 		var data := building_data
-		_card_button(label, _tooltip(data), unlocked, func() -> void: controller.begin_placement(data))
+		_card_button(label, _tooltip(data), unlocked, func() -> void: controller.begin_placement(data), data.icon, RTSTheme.cost_text(data.cost))
 
 
 func _add_building_commands(building: RTSBuilding) -> void:
@@ -571,7 +587,8 @@ func _add_building_commands(building: RTSBuilding) -> void:
 	if building.player_id == controller.player_id and building.is_constructed and data_check.garrison_capacity > 0:
 		_card_button("Ungarrison\n%d / %d" % [building.garrison.size(), data_check.garrison_capacity],
 				"Let every unit out.\nRight-click this building with units to garrison them.\nEach garrisoned unit adds arrows.",
-				not building.garrison.is_empty(), controller.ungarrison_selected)
+				not building.garrison.is_empty(), controller.ungarrison_selected, command_icon(&"ungarrison"),
+				"%d / %d" % [building.garrison.size(), data_check.garrison_capacity])
 	var production := building.get_component(RTSProductionComponent) as RTSProductionComponent
 	if production == null or player == null or not building.is_constructed:
 		return
@@ -579,14 +596,14 @@ func _add_building_commands(building: RTSBuilding) -> void:
 	for unit in data.trains:
 		var item := unit
 		var label := "%s\n%s" % [unit.display_name, RTSTheme.cost_text(unit.cost)]
-		_card_button(label, _tooltip(unit), player.is_unlocked(unit), func() -> void: controller.queue_production(item))
+		_card_button(label, _tooltip(unit), player.is_unlocked(unit), func() -> void: controller.queue_production(item), unit.icon, RTSTheme.cost_text(unit.cost))
 	for tech in data.researches:
 		if player.has_tech(tech):
 			continue
 		var item := tech
 		var label := "%s\n%s" % [tech.display_name, RTSTheme.cost_text(tech.cost)]
 		var available := player.can_research(tech) or player.is_tech_in_progress(tech)
-		_card_button(label, _tooltip(tech), available and not player.is_tech_in_progress(tech), func() -> void: controller.queue_production(item))
+		_card_button(label, _tooltip(tech), available and not player.is_tech_in_progress(tech), func() -> void: controller.queue_production(item), tech.icon, RTSTheme.cost_text(tech.cost))
 	_queue_production = production
 	if not production.queue_changed.is_connected(_rebuild_queue):
 		production.queue_changed.connect(_rebuild_queue)
@@ -606,9 +623,12 @@ func _rebuild_queue() -> void:
 		slot.add_theme_constant_override(&"separation", 2)
 		var button := Button.new()
 		button.text = String(item.get("display_name"))
+		var item_icon: Texture2D = item.get("icon")
+		if item_icon != null:
+			decorate_icon_button(button, item_icon, "")
 		button.custom_minimum_size = Vector2(CARD_BUTTON_SIZE.x, 34)
 		button.clip_text = true
-		button.tooltip_text = "Click to cancel (full refund)"
+		button.tooltip_text = "%s\nClick to cancel (full refund)" % String(item.get("display_name"))
 		var index := i
 		var production := _queue_production
 		button.pressed.connect(func() -> void: production.cancel(index))
@@ -623,6 +643,49 @@ func _rebuild_queue() -> void:
 				if is_instance_valid(bar) and is_instance_valid(production):
 					bar.value = production.get_progress_ratio())
 		_queue_box.add_child(slot)
+
+
+## Turns [param button] into a picture button: the icon fills it and
+## [param caption] sits along the bottom edge. [param dim] greys the picture out.
+static func decorate_icon_button(button: Button, icon: Texture2D, caption: String, dim: bool = false) -> void:
+	button.text = ""
+	var picture := TextureRect.new()
+	picture.name = "Icon"
+	picture.texture = icon
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	picture.offset_left = 4
+	picture.offset_top = 3
+	picture.offset_right = -4
+	picture.offset_bottom = -15 if caption != "" else -3
+	if dim:
+		picture.modulate = Color(1, 1, 1, 0.35)
+	button.add_child(picture)
+	if caption != "":
+		var label := Label.new()
+		label.name = "Caption"
+		label.text = caption
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override(&"font_size", 11)
+		label.add_theme_color_override(&"font_color", RTSTheme.TEXT_DISABLED if dim else RTSTheme.TEXT)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		label.offset_top = -16
+		label.offset_bottom = -1
+		button.add_child(label)
+
+
+static var _command_icons: Dictionary = {}
+
+
+## The icon for a built-in command (stop, attack_move, ungarrison), or null.
+static func command_icon(command: StringName) -> Texture2D:
+	if not _command_icons.has(command):
+		var path := COMMAND_ICON_FOLDER + String(command) + ".png"
+		_command_icons[command] = load(path) if ResourceLoader.exists(path) else null
+	return _command_icons[command]
 
 
 func _tooltip(item: Resource) -> String:

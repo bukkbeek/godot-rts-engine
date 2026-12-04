@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="1_7ki1m"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_metal.tres" id="2_3kigg"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_oay5p"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 1.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qgd5a"]
+top_radius = 0.0
+bottom_radius = 0.09
+height = 0.32
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cyb00"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 1.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_npxqs"]
+top_radius = 0.0
+bottom_radius = 0.09
+height = 0.32
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_j1rbi"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 1.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5k5gp"]
+top_radius = 0.0
+bottom_radius = 0.09
+height = 0.32
+
+[node name="IronSpears" type="Node3D" unique_id=1087410472]
+
+[node name="Shaft0" type="MeshInstance3D" parent="." unique_id=334936299]
+transform = Transform3D(0.9702957, -0.2419219, 0, 0.2419219, 0.9702957, 0, 0, 0, 1, -0.35, 0.9, 0)
+material_override = ExtResource("1_7ki1m")
+mesh = SubResource("CylinderMesh_oay5p")
+
+[node name="Tip0" type="MeshInstance3D" parent="." unique_id=2000475663]
+transform = Transform3D(0.9702957, -0.2419219, 0, 0.2419219, 0.9702957, 0, 0, 0, 1, -0.6064372, 1.9285135, 0)
+material_override = ExtResource("2_3kigg")
+mesh = SubResource("CylinderMesh_qgd5a")
+
+[node name="Shaft1" type="MeshInstance3D" parent="." unique_id=1065851618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = ExtResource("1_7ki1m")
+mesh = SubResource("CylinderMesh_cyb00")
+
+[node name="Tip1" type="MeshInstance3D" parent="." unique_id=978868087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.96, 0)
+material_override = ExtResource("2_3kigg")
+mesh = SubResource("CylinderMesh_npxqs")
+
+[node name="Shaft2" type="MeshInstance3D" parent="." unique_id=1713678051]
+transform = Transform3D(0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 0, 0, 0, 1, 0.35, 0.9, 0)
+material_override = ExtResource("1_7ki1m")
+mesh = SubResource("CylinderMesh_j1rbi")
+
+[node name="Tip2" type="MeshInstance3D" parent="." unique_id=1418847790]
+transform = Transform3D(0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 0, 0, 0, 1, 0.6064372, 1.9285135, 0)
+material_override = ExtResource("2_3kigg")
+mesh = SubResource("CylinderMesh_5k5gp")

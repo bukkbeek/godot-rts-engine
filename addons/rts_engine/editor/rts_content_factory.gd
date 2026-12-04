@@ -10,7 +10,7 @@ extends RefCounted
 const UNIT_TEMPLATE := "res://addons/rts_engine/templates/unit_template.tscn"
 const BUILDING_TEMPLATE := "res://addons/rts_engine/templates/building_template.tscn"
 ## Resource types checked by [method validate_project].
-const VALIDATED_CLASSES := ["RTSFactionData", "RTSMatchSettings", "RTSAIProfile", "RTSUnitData", "RTSBuildingData", "RTSTechData"]
+const VALIDATED_CLASSES := ["RTSFactionData", "RTSMatchSettings", "RTSAIProfile", "RTSEntityData", "RTSUnitData", "RTSBuildingData", "RTSTechData"]
 
 
 ## Returns "" when [param id] is a usable id, else the reason.
@@ -110,7 +110,7 @@ static func validate_project(root: String = "res://") -> Array[Dictionary]:
 ## Paths of all .tres files under [param root] whose script is one of [constant VALIDATED_CLASSES].
 static func find_content(root: String = "res://") -> PackedStringArray:
 	var found := PackedStringArray()
-	_scan(root.trim_suffix("/"), found)
+	_scan(root if root.ends_with("://") else root.trim_suffix("/"), found)
 	found.sort()
 	return found
 
@@ -122,10 +122,10 @@ static func _scan(folder: String, found: PackedStringArray) -> void:
 	for sub in dir.get_directories():
 		if sub.begins_with("."):
 			continue
-		_scan(folder + "/" + sub, found)
+		_scan(folder.path_join(sub), found)
 	for file in dir.get_files():
-		if file.ends_with(".tres") and _is_content(folder + "/" + file):
-			found.append(folder + "/" + file)
+		if file.ends_with(".tres") and _is_content(folder.path_join(file)):
+			found.append(folder.path_join(file))
 
 
 static func _is_content(path: String) -> bool:

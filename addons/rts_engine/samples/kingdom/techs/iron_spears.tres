@@ -1,22 +1,26 @@
 [gd_resource type="Resource" script_class="RTSTechData" format=3]
 
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_tx13l"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="2_mpn3w"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_pat6n"]
-[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="4_b8nwb"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_mpn3w"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/techs/icons/iron_spears.png" id="2_b8nwb"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/techs/props/iron_spears.tscn" id="2_pat6n"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="3_b8nwb"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="4_h2c8r"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="5_5imjb"]
 
-[sub_resource type="Resource" id="Resource_h2c8r"]
-script = ExtResource("1_tx13l")
+[sub_resource type="Resource" id="Resource_q6jeh"]
+script = ExtResource("1_mpn3w")
 amounts = Dictionary[StringName, int]({
 &"food": 150,
 &"gold": 100
 })
 
 [resource]
-script = ExtResource("3_pat6n")
+script = ExtResource("4_h2c8r")
 id = &"iron_spears"
 display_name = "Iron Spears"
 description = "Unlocks the Pikeman. Requires Padded Armor."
-cost = SubResource("Resource_h2c8r")
+icon = ExtResource("2_b8nwb")
+icon_scene = ExtResource("2_pat6n")
+cost = SubResource("Resource_q6jeh")
 research_time = 50.0
-required_techs = Array[ExtResource("3_pat6n")]([ExtResource("4_b8nwb")])
+required_techs = Array[ExtResource("4_h2c8r")]([ExtResource("5_5imjb")])

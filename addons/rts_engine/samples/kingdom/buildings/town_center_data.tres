@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/wood.tres" id="4_ruqd1"]
 [ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/gold.tres" id="5_c7yjr"]
 [ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/stone.tres" id="6_4fdtt"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/buildings/icons/town_center.png" id="7_gap4w"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="7_xa133"]
 [ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/wheelbarrow.tres" id="8_6qjai"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/town_center.tscn" id="9_vm2d2"]
@@ -34,6 +35,7 @@ garrison_tags = Array[StringName]([&"human"])
 id = &"town_center"
 display_name = "Town Center"
 description = "Trains villagers, accepts all resources, houses 5."
+icon = ExtResource("7_gap4w")
 tags = Array[StringName]([&"economic", &"landmark"])
 scene = ExtResource("9_vm2d2")
 cost = SubResource("Resource_lpeht")

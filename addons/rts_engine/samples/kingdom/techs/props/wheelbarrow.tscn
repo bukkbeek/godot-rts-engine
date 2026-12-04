@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="1_w2ixk"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_gold.tres" id="2_8uk4d"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_metal.tres" id="3_j76gn"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_xs0j5"]
+size = Vector3(0.8, 0.3, 1.1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_kionh"]
+radius = 0.32
+height = 0.64
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xx62o"]
+top_radius = 0.25
+bottom_radius = 0.25
+height = 0.1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0jd5f"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_uqqxg"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.9
+
+[node name="Wheelbarrow" type="Node3D" unique_id=621269928]
+
+[node name="Tray" type="MeshInstance3D" parent="." unique_id=646127764]
+transform = Transform3D(1, 0, 0, 0, 0.99026805, 0.1391731, 0, -0.1391731, 0.99026805, 0, 0.45, 0)
+material_override = ExtResource("1_w2ixk")
+mesh = SubResource("BoxMesh_xs0j5")
+
+[node name="Load" type="MeshInstance3D" parent="." unique_id=704039565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0.05)
+material_override = ExtResource("2_8uk4d")
+mesh = SubResource("SphereMesh_kionh")
+
+[node name="Wheel" type="MeshInstance3D" parent="." unique_id=1946429781]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.25, -0.65)
+material_override = ExtResource("3_j76gn")
+mesh = SubResource("CylinderMesh_xx62o")
+
+[node name="Handle-1" type="MeshInstance3D" parent="." unique_id=165817885]
+transform = Transform3D(1, 0, 0, 0, 0.17364822, -0.9848077, 0, 0.9848077, 0.17364822, -0.3, 0.55, 0.85)
+material_override = ExtResource("1_w2ixk")
+mesh = SubResource("CylinderMesh_0jd5f")
+
+[node name="Handle1" type="MeshInstance3D" parent="." unique_id=916183088]
+transform = Transform3D(1, 0, 0, 0, 0.17364822, -0.9848077, 0, 0.9848077, 0.17364822, 0.3, 0.55, 0.85)
+material_override = ExtResource("1_w2ixk")
+mesh = SubResource("CylinderMesh_uqqxg")

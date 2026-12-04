@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/gold.tres" id="4_cclmx"]
 [ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/stone.tres" id="5_d5wun"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="6_rx6ol"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/buildings/icons/storehouse.png" id="6_wpkso"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/storehouse.tscn" id="7_xa3vl"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="8_88p63"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="9_glxoy"]
@@ -23,6 +24,7 @@ drop_off_for = Array[ExtResource("2_wpkso")]([ExtResource("3_m4p10"), ExtResourc
 id = &"storehouse"
 display_name = "Storehouse"
 description = "Drop-off for wood, gold and stone."
+icon = ExtResource("6_wpkso")
 tags = Array[StringName]([&"economic"])
 scene = ExtResource("7_xa3vl")
 cost = SubResource("Resource_hytsh")

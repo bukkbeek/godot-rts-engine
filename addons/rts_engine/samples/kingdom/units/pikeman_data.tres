@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_ktrw4"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_4jslo"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/units/icons/pikeman.png" id="3_4jslo"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_k4lvm"]
 [ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/iron_spears.tres" id="4_of3a4"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/units/pikeman.tscn" id="5_l44te"]
@@ -22,6 +23,7 @@ move_speed = 3.8
 id = &"pikeman"
 display_name = "Pikeman"
 description = "Heavier infantry. Requires Iron Spears."
+icon = ExtResource("3_4jslo")
 tags = Array[StringName]([&"infantry", &"military", &"human"])
 scene = ExtResource("5_l44te")
 cost = SubResource("Resource_qwx83")

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_y68ly"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_jxedw"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_erxxh"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/units/icons/archer.png" id="3_jxedw"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/units/archer.tscn" id="4_mh1at"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="5_6iwtu"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="6_ea22s"]
@@ -20,6 +21,7 @@ script = ExtResource("5_6iwtu")
 id = &"archer"
 display_name = "Archer"
 description = "Ranged infantry. Strong against light units, weak against heavy armor."
+icon = ExtResource("3_jxedw")
 tags = Array[StringName]([&"infantry", &"ranged", &"military", &"human"])
 scene = ExtResource("4_mh1at")
 cost = SubResource("Resource_fss26")

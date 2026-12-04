@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_cloth.tres" id="1_12xqo"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="2_tvbmj"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_metal.tres" id="3_6fohb"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_xi404"]
+radius = 0.34
+height = 1.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_hgntn"]
+size = Vector3(0.72, 0.08, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kp2rj"]
+size = Vector3(0.72, 0.08, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4hcqd"]
+size = Vector3(0.72, 0.08, 0.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rtmeb"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.12
+
+[node name="PaddedArmor" type="Node3D" unique_id=468280893]
+
+[node name="Torso" type="MeshInstance3D" parent="." unique_id=357435426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+material_override = ExtResource("1_12xqo")
+mesh = SubResource("CapsuleMesh_xi404")
+
+[node name="Pad0" type="MeshInstance3D" parent="." unique_id=1475850570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.02)
+material_override = ExtResource("2_tvbmj")
+mesh = SubResource("BoxMesh_hgntn")
+
+[node name="Pad1" type="MeshInstance3D" parent="." unique_id=1287614542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0.02)
+material_override = ExtResource("2_tvbmj")
+mesh = SubResource("BoxMesh_kp2rj")
+
+[node name="Pad2" type="MeshInstance3D" parent="." unique_id=887156089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0.02)
+material_override = ExtResource("2_tvbmj")
+mesh = SubResource("BoxMesh_4hcqd")
+
+[node name="Collar" type="MeshInstance3D" parent="." unique_id=1762382449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+material_override = ExtResource("3_6fohb")
+mesh = SubResource("CylinderMesh_rtmeb")

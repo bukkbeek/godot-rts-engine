@@ -45,6 +45,7 @@ func _run() -> void:
 	await _test_siege()
 	await _test_ai_stone()
 	await _test_garrison()
+	await _test_icons()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -897,6 +898,29 @@ func _test_garrison() -> void:
 	ai.refresh()
 	_check(ai.workers.size() >= 3, "they are workers again (%d)" % ai.workers.size())
 	await _stop_sandbox(sandbox)
+
+
+func _test_icons() -> void:
+	_begin("icons: rendered pictures for content and commands")
+	_check(RTSContentFactory.find_content("res://").size() > 20, "content search works from res://")
+	var villager: RTSUnitData = load(SAMPLE + "units/villager_data.tres")
+	_check_eq(RTSIconRenderer.icon_path_for(villager, SAMPLE + "units/villager_data.tres"), SAMPLE + "units/icons/villager.png", "icon path sits next to the data")
+	_check(RTSIconRenderer.scene_for(villager) == villager.scene, "units are pictured from their scene")
+	var wheelbarrow: RTSTechData = load(SAMPLE + "techs/wheelbarrow.tres")
+	_check(RTSIconRenderer.scene_for(wheelbarrow) != null, "techs are pictured from their icon scene")
+	var faction: RTSFactionData = load(SAMPLE + "kingdom_faction.tres")
+	var missing: PackedStringArray = []
+	for item: Resource in faction.units + faction.buildings + faction.techs:
+		if item.get("icon") == null:
+			missing.append(String(item.get("id")))
+	_check(missing.is_empty(), "every sample unit, building and tech has an icon (missing: %s)" % ", ".join(missing))
+	_check(villager.icon != null and villager.icon.get_width() == 128, "icons are 128 px")
+	for command in [&"stop", &"attack_move", &"ungarrison"]:
+		_check(RTSHud.command_icon(command) != null, "command icon '%s' exists" % command)
+	_check_eq(RTSIconRenderer.assign_icons(SAMPLE), 0, "assigning again changes nothing")
+	if DisplayServer.get_name() != "headless":
+		var image: Image = await RTSIconRenderer.new().render(self, villager.scene)
+		_check(image != null and image.get_width() == 128 and image.detect_alpha() != Image.ALPHA_NONE, "renders a transparent 128 px image")
 
 
 func _remove_folder(path: String) -> void:

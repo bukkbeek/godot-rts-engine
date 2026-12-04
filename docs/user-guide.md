@@ -219,6 +219,18 @@ The plugin adds an **RTS** tab next to the Inspector.
 - **Create:** pick Unit or Building, type an id (lowercase snake_case, for example `spearman`) and a name, choose a folder, and optionally a faction and the building that trains it. Click **Create**. You get a scene copied from the template and a data resource that points at it, already listed in the faction. Open the scene and swap the mesh.
 - **Validate:** click **Check all content** to check every RTS resource: missing scenes, bad or duplicate ids, references to things that do not exist, costs in unknown resources. Double-click a line to open the resource. Run it before you ship.
 
+### Icons
+
+Every unit, building and tech can have an **Icon**. You do not need to draw them: open the **Icons** tab of the RTS dock and press **Render all icons**. It photographs each unit and building scene (and each tech's **Icon Scene**, a small scene you build from primitives like any other), saves `icons/<id>.png` next to the data, and sets the Icon. Pick the size and the team color used in the pictures. Re-render whenever you change a model.
+
+From the command line (needs a GPU, so no `--headless`):
+
+```
+godot --path . --script res://tools/render_icons.gd
+godot --headless --path . --import
+godot --headless --path . --script res://tools/render_icons.gd -- --assign
+```
+
 ## 13. Fog of war and performance
 
 Add an `RTSFogOfWar` node to the map (the samples have one) and pick a mode in the match settings. **Cell Size** (1 m) sets the detail; **Update Interval** (0.1 s) sets how often vision refreshes. The colors of unexplored and explored areas are exports too.

@@ -30,49 +30,49 @@ top_radius = 0.08
 bottom_radius = 0.08
 height = 0.8
 
-[node name="Farm" type="Node3D" unique_id=1936690090]
+[node name="Farm" type="Node3D" unique_id=1694251390]
 script = ExtResource("1_seykr")
 
-[node name="Field" type="MeshInstance3D" parent="." unique_id=1705570796]
+[node name="Field" type="MeshInstance3D" parent="." unique_id=1593083143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 material_override = ExtResource("2_i67b2")
 mesh = SubResource("BoxMesh_2w1kx")
 
-[node name="Row0" type="MeshInstance3D" parent="." unique_id=798189783]
+[node name="Row0" type="MeshInstance3D" parent="." unique_id=589730871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -1.05)
 material_override = ExtResource("3_xx57b")
 mesh = SubResource("BoxMesh_nubf0")
 
-[node name="Row1" type="MeshInstance3D" parent="." unique_id=1570596750]
+[node name="Row1" type="MeshInstance3D" parent="." unique_id=1603685122]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -0.35)
 material_override = ExtResource("3_xx57b")
 mesh = SubResource("BoxMesh_gxmnp")
 
-[node name="Row2" type="MeshInstance3D" parent="." unique_id=1519481965]
+[node name="Row2" type="MeshInstance3D" parent="." unique_id=1099765474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.35)
 material_override = ExtResource("3_xx57b")
 mesh = SubResource("BoxMesh_o36y0")
 
-[node name="Row3" type="MeshInstance3D" parent="." unique_id=1136197912]
+[node name="Row3" type="MeshInstance3D" parent="." unique_id=1951168055]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 1.05)
 material_override = ExtResource("3_xx57b")
 mesh = SubResource("BoxMesh_cgwyv")
 
-[node name="Post" type="MeshInstance3D" parent="." unique_id=1495620589]
+[node name="Post" type="MeshInstance3D" parent="." unique_id=1968848751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.4, 1.4)
 material_override = ExtResource("4_08m8u")
 mesh = SubResource("CylinderMesh_qqdvb")
 
-[node name="Health" type="Node" parent="." unique_id=1173870602]
+[node name="Health" type="Node" parent="." unique_id=536425620]
 script = ExtResource("5_2o8wl")
 
-[node name="Selectable" type="Node" parent="." unique_id=2066202651]
+[node name="Selectable" type="Node" parent="." unique_id=1461704552]
 script = ExtResource("6_ej2gp")
 
-[node name="TeamColor" type="Node" parent="." unique_id=719576940]
+[node name="TeamColor" type="Node" parent="." unique_id=453991683]
 script = ExtResource("7_n1d3j")
 
-[node name="ResourceSource" type="Node" parent="." unique_id=1466788512]
+[node name="ResourceSource" type="Node" parent="." unique_id=265603998]
 script = ExtResource("8_6hbtb")
 resource = ExtResource("9_emtwy")
 amount = 300

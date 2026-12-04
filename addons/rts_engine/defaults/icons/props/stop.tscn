@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bbswx"]
+albedo_color = Color(0.72, 0.24, 0.2, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_03hwi"]
+top_radius = 0.9
+bottom_radius = 0.9
+height = 0.12
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oy7kn"]
+albedo_color = Color(0.92, 0.9, 0.86, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_iwy0h"]
+size = Vector3(1, 0.26, 0.05)
+
+[node name="Stop" type="Node3D" unique_id=739103062]
+
+[node name="Plate" type="MeshInstance3D" parent="." unique_id=405258094]
+transform = Transform3D(0.9238795, 0.38268346, -1.6727626e-08, 0, -4.371139e-08, -1, -0.38268346, 0.9238795, -4.0384055e-08, 0, 0.9, 0)
+material_override = SubResource("StandardMaterial3D_bbswx")
+mesh = SubResource("CylinderMesh_03hwi")
+
+[node name="Bar" type="MeshInstance3D" parent="." unique_id=1591781660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.08)
+material_override = SubResource("StandardMaterial3D_oy7kn")
+mesh = SubResource("BoxMesh_iwy0h")

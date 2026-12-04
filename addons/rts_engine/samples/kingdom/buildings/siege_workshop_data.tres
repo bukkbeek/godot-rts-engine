@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_g22y6"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_cprvt"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/buildings/icons/siege_workshop.png" id="3_cprvt"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_omewy"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/siege_workshop.tscn" id="4_0ym8q"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="5_n7tmh"]
@@ -22,6 +23,7 @@ trains = Array[ExtResource("6_wphvy")]([ExtResource("7_45cal")])
 id = &"siege_workshop"
 display_name = "Siege Workshop"
 description = "Builds battering rams."
+icon = ExtResource("3_cprvt")
 tags = Array[StringName]([&"military"])
 scene = ExtResource("4_0ym8q")
 cost = SubResource("Resource_selta")

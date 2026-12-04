@@ -1,33 +1,37 @@
 [gd_resource type="Resource" script_class="RTSTechData" format=3]
 
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_tekn0"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="2_kec3m"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_i7smx"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_kec3m"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/techs/icons/padded_armor.png" id="2_fy1mv"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/techs/props/padded_armor.tscn" id="2_i7smx"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="3_fy1mv"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="4_6jywe"]
 
-[sub_resource type="Resource" id="Resource_fy1mv"]
-script = ExtResource("1_tekn0")
+[sub_resource type="Resource" id="Resource_vqxdp"]
+script = ExtResource("1_kec3m")
 amounts = Dictionary[StringName, int]({
 &"food": 100,
 &"gold": 50
 })
 
-[sub_resource type="Resource" id="Resource_6jywe"]
-script = ExtResource("2_kec3m")
+[sub_resource type="Resource" id="Resource_yhinv"]
+script = ExtResource("3_fy1mv")
 stat = &"armor"
 value = 1.0
 target_tags = Array[StringName]([&"infantry"])
 
-[sub_resource type="Resource" id="Resource_vqxdp"]
-script = ExtResource("2_kec3m")
+[sub_resource type="Resource" id="Resource_pjcmj"]
+script = ExtResource("3_fy1mv")
 stat = &"max_health"
 value = 15.0
 target_tags = Array[StringName]([&"infantry"])
 
 [resource]
-script = ExtResource("3_i7smx")
+script = ExtResource("4_6jywe")
 id = &"padded_armor"
 display_name = "Padded Armor"
 description = "Infantry +1 armor and +15 max health."
-cost = SubResource("Resource_fy1mv")
+icon = ExtResource("2_fy1mv")
+icon_scene = ExtResource("2_i7smx")
+cost = SubResource("Resource_vqxdp")
 research_time = 40.0
-modifiers = Array[ExtResource("2_kec3m")]([SubResource("Resource_6jywe"), SubResource("Resource_vqxdp")])
+modifiers = Array[ExtResource("3_fy1mv")]([SubResource("Resource_yhinv"), SubResource("Resource_pjcmj")])

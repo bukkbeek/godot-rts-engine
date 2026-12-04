@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="1_0fi3e"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pgq67"]
+albedo_color = Color(0.7, 0.72, 0.75, 1)
+metallic = 0.6
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_f7h5x"]
+size = Vector3(0.14, 1.5, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kosh8"]
+size = Vector3(0.6, 0.1, 0.1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_d32gp"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bbswx"]
+albedo_color = Color(0.72, 0.24, 0.2, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4exq5"]
+top_radius = 0.0
+bottom_radius = 0.18
+height = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_2dw33"]
+size = Vector3(0.5, 0.12, 0.12)
+
+[node name="AttackMove" type="Node3D" unique_id=273176616]
+
+[node name="Blade" type="MeshInstance3D" parent="." unique_id=639162486]
+transform = Transform3D(0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = SubResource("StandardMaterial3D_pgq67")
+mesh = SubResource("BoxMesh_f7h5x")
+
+[node name="Guard" type="MeshInstance3D" parent="." unique_id=30654928]
+transform = Transform3D(0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 0, 0, 1, -0.3, 0.55, 0)
+material_override = ExtResource("1_0fi3e")
+mesh = SubResource("BoxMesh_kosh8")
+
+[node name="Grip" type="MeshInstance3D" parent="." unique_id=728659623]
+transform = Transform3D(0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 0, 0, 1, -0.45, 0.35, 0)
+material_override = ExtResource("1_0fi3e")
+mesh = SubResource("CylinderMesh_d32gp")
+
+[node name="Arrow" type="MeshInstance3D" parent="." unique_id=431500064]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.75, 0.25, 0)
+material_override = SubResource("StandardMaterial3D_bbswx")
+mesh = SubResource("CylinderMesh_4exq5")
+
+[node name="ArrowTail" type="MeshInstance3D" parent="." unique_id=196475909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.25, 0)
+material_override = SubResource("StandardMaterial3D_bbswx")
+mesh = SubResource("BoxMesh_2dw33")

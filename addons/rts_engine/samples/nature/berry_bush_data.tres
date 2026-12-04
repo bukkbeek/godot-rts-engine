@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_es0fe"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="2_l1u1b"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/nature/icons/berry_bush.png" id="2_pwpvb"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/nature/berry_bush.tscn" id="3_pwpvb"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_entity_data.gd" id="4_iwejj"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="5_04a67"]
@@ -14,6 +15,7 @@ script = ExtResource("4_iwejj")
 id = &"berry_bush"
 display_name = "Berry Bush"
 description = "Food. Quick to gather, runs out fast."
+icon = ExtResource("2_pwpvb")
 tags = Array[StringName]([&"nature"])
 scene = ExtResource("3_pwpvb")
 cost = SubResource("Resource_tukdf")

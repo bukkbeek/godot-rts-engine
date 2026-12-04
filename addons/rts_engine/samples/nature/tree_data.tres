@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_p0rxc"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="2_2gvdi"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/nature/icons/tree.png" id="2_350ni"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/nature/tree.tscn" id="3_350ni"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_entity_data.gd" id="4_3mr1w"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="5_vj01e"]
@@ -14,6 +15,7 @@ script = ExtResource("4_3mr1w")
 id = &"tree"
 display_name = "Tree"
 description = "Wood. Villagers chop it and carry logs to a town center or storehouse."
+icon = ExtResource("2_350ni")
 tags = Array[StringName]([&"nature"])
 scene = ExtResource("3_350ni")
 cost = SubResource("Resource_twaap")

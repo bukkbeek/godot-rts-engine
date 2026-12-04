@@ -39,40 +39,40 @@ top_radius = 0.18
 bottom_radius = 0.18
 height = 0.14
 
-[node name="ArcheryRange" type="Node3D" unique_id=1475394850]
+[node name="ArcheryRange" type="Node3D" unique_id=2118499858]
 script = ExtResource("1_4xdx7")
 
-[node name="Floor" type="MeshInstance3D" parent="." unique_id=2133886502]
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=1228432172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 material_override = ExtResource("2_7at2o")
 mesh = SubResource("BoxMesh_hf07g")
 
-[node name="BackWall" type="MeshInstance3D" parent="." unique_id=1221018713]
+[node name="BackWall" type="MeshInstance3D" parent="." unique_id=2015846532]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.5)
 material_override = ExtResource("3_xpfri")
 mesh = SubResource("BoxMesh_em0nl")
 
-[node name="Awning" type="MeshInstance3D" parent="." unique_id=1529326008]
+[node name="Awning" type="MeshInstance3D" parent="." unique_id=832403087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.9)
 material_override = ExtResource("4_3rxbt")
 mesh = SubResource("BoxMesh_norqn")
 
-[node name="Post0" type="MeshInstance3D" parent="." unique_id=743153562]
+[node name="Post0" type="MeshInstance3D" parent="." unique_id=375252395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.85, -0.2)
 material_override = ExtResource("2_7at2o")
 mesh = SubResource("CylinderMesh_3kdhp")
 
-[node name="Post1" type="MeshInstance3D" parent="." unique_id=1984817128]
+[node name="Post1" type="MeshInstance3D" parent="." unique_id=2080450489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.85, -0.2)
 material_override = ExtResource("2_7at2o")
 mesh = SubResource("CylinderMesh_bolkq")
 
-[node name="Target" type="MeshInstance3D" parent="." unique_id=1230833144]
+[node name="Target" type="MeshInstance3D" parent="." unique_id=1834316705]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.9, 0.7, 1.2)
 material_override = ExtResource("5_eounj")
 mesh = SubResource("CylinderMesh_sx40y")
 
-[node name="Bullseye" type="MeshInstance3D" parent="." unique_id=1890752967]
+[node name="Bullseye" type="MeshInstance3D" parent="." unique_id=1458887082]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.9, 0.7, 1.2)
 material_override = ExtResource("4_3rxbt")
 cast_shadow = 0
@@ -81,14 +81,14 @@ visibility_range_end_margin = 5.0
 visibility_range_fade_mode = 1
 mesh = SubResource("CylinderMesh_naeat")
 
-[node name="Health" type="Node" parent="." unique_id=1096594771]
+[node name="Health" type="Node" parent="." unique_id=304596567]
 script = ExtResource("6_7nhcu")
 
-[node name="Selectable" type="Node" parent="." unique_id=1194539037]
+[node name="Selectable" type="Node" parent="." unique_id=1329103043]
 script = ExtResource("7_qm1gq")
 
-[node name="TeamColor" type="Node" parent="." unique_id=1669622857]
+[node name="TeamColor" type="Node" parent="." unique_id=1083393938]
 script = ExtResource("8_t8lap")
 
-[node name="Production" type="Node" parent="." unique_id=1172531589]
+[node name="Production" type="Node" parent="." unique_id=1144039744]
 script = ExtResource("9_o1ujo")

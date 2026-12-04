@@ -1,35 +1,39 @@
 [gd_resource type="Resource" script_class="RTSTechData" format=3]
 
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_skotp"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="2_eloyv"]
-[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_ow6y4"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_eloyv"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/techs/icons/wheelbarrow.png" id="2_gfalc"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/techs/props/wheelbarrow.tscn" id="2_ow6y4"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_stat_modifier.gd" id="3_gfalc"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="4_dkkrs"]
 
-[sub_resource type="Resource" id="Resource_gfalc"]
-script = ExtResource("1_skotp")
+[sub_resource type="Resource" id="Resource_u0co0"]
+script = ExtResource("1_eloyv")
 amounts = Dictionary[StringName, int]({
 &"food": 150,
 &"wood": 50
 })
 
-[sub_resource type="Resource" id="Resource_dkkrs"]
-script = ExtResource("2_eloyv")
+[sub_resource type="Resource" id="Resource_npvkq"]
+script = ExtResource("3_gfalc")
 stat = &"gather_rate"
 operation = 1
 value = 1.2
 target_tags = Array[StringName]([&"villager"])
 
-[sub_resource type="Resource" id="Resource_u0co0"]
-script = ExtResource("2_eloyv")
+[sub_resource type="Resource" id="Resource_2moyx"]
+script = ExtResource("3_gfalc")
 stat = &"move_speed"
 operation = 1
 value = 1.1
 target_tags = Array[StringName]([&"villager"])
 
 [resource]
-script = ExtResource("3_ow6y4")
+script = ExtResource("4_dkkrs")
 id = &"wheelbarrow"
 display_name = "Wheelbarrow"
 description = "Villagers gather 20% faster and move 10% faster."
-cost = SubResource("Resource_gfalc")
+icon = ExtResource("2_gfalc")
+icon_scene = ExtResource("2_ow6y4")
+cost = SubResource("Resource_u0co0")
 research_time = 45.0
-modifiers = Array[ExtResource("2_eloyv")]([SubResource("Resource_dkkrs"), SubResource("Resource_u0co0")])
+modifiers = Array[ExtResource("3_gfalc")]([SubResource("Resource_npvkq"), SubResource("Resource_2moyx")])

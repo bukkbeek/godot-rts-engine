@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_hnj66"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_x3hk7"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_fupww"]
+[ext_resource type="Texture2D" path="res://addons/rts_engine/samples/kingdom/buildings/icons/archery_range.png" id="3_x3hk7"]
 [ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/archery_range.tscn" id="4_krrb3"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="5_bjjcy"]
 [ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="6_72vyj"]
@@ -22,6 +23,7 @@ trains = Array[ExtResource("6_72vyj")]([ExtResource("7_dkx0a")])
 id = &"archery_range"
 display_name = "Archery Range"
 description = "Trains archers."
+icon = ExtResource("3_x3hk7")
 tags = Array[StringName]([&"military"])
 scene = ExtResource("4_krrb3")
 cost = SubResource("Resource_wpbvy")

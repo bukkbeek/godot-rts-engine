@@ -1,7 +1,8 @@
 @tool
 extends VBoxContainer
 ## The "RTS" editor dock: create a unit or building in one step, and check all
-## content for mistakes. Added by plugin.gd. The work is done by [RTSContentFactory].
+## content for mistakes, and render icons. Added by plugin.gd. The work is done by
+## [RTSContentFactory] and [RTSIconRenderer].
 
 var _tabs: TabContainer
 var _kind: OptionButton
@@ -14,6 +15,11 @@ var _trained_at_row: Control
 var _create_status: Label
 var _results: Tree
 var _validate_status: Label
+var _icon_status: Label
+var _icon_preview: HFlowContainer
+var _icon_button: Button
+var _icon_size: SpinBox
+var _icon_color: ColorPickerButton
 
 
 func _ready() -> void:
@@ -23,6 +29,7 @@ func _ready() -> void:
 	add_child(_tabs)
 	_build_create_tab()
 	_build_validate_tab()
+	_build_icons_tab()
 
 
 func _row(parent: Control, label_text: String, field: Control) -> Control:
@@ -138,3 +145,69 @@ func _on_result_activated() -> void:
 	var item := _results.get_selected()
 	if item != null and item.get_metadata(0) is String:
 		EditorInterface.edit_resource(load(item.get_metadata(0)))
+
+
+func _build_icons_tab() -> void:
+	var page := VBoxContainer.new()
+	page.name = "Icons"
+	page.add_theme_constant_override(&"separation", 8)
+	_tabs.add_child(page)
+	var info := Label.new()
+	info.text = "Renders a picture of every unit, building and tech (from its scene or icon scene) into an icons/ folder next to its data, and sets its Icon. Also renders the command icons."
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(info)
+	_icon_size = SpinBox.new()
+	_icon_size.min_value = 32
+	_icon_size.max_value = 512
+	_icon_size.step = 32
+	_icon_size.value = 128
+	_row(page, "Size (pixels)", _icon_size)
+	_icon_color = ColorPickerButton.new()
+	_icon_color.color = Color("4a78c2")
+	_icon_color.custom_minimum_size = Vector2(0, 28)
+	_row(page, "Team color in icons", _icon_color)
+	_icon_button = Button.new()
+	_icon_button.text = "Render all icons"
+	_icon_button.pressed.connect(_on_render_icons)
+	page.add_child(_icon_button)
+	_icon_status = Label.new()
+	_icon_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(_icon_status)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(scroll)
+	_icon_preview = HFlowContainer.new()
+	_icon_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_icon_preview)
+
+
+func _on_render_icons() -> void:
+	_icon_button.disabled = true
+	_icon_status.text = "Rendering..."
+	var renderer := RTSIconRenderer.new()
+	renderer.size = int(_icon_size.value)
+	renderer.team_color = _icon_color.color
+	var written: PackedStringArray = await renderer.render_project(get_tree())
+	written.append_array(await renderer.render_folder(get_tree(), "res://addons/rts_engine/defaults/icons/props/", "res://addons/rts_engine/defaults/icons/"))
+	_icon_status.text = "Importing %d icons..." % written.size()
+	var filesystem := EditorInterface.get_resource_filesystem()
+	filesystem.scan()
+	while filesystem.is_scanning():
+		await get_tree().process_frame
+	await get_tree().create_timer(0.5).timeout
+	var assigned := RTSIconRenderer.assign_icons()
+	_icon_status.text = "Rendered %d icons, updated %d resources." % [written.size(), assigned]
+	for child in _icon_preview.get_children():
+		child.queue_free()
+	for path in written:
+		var texture := load(path) as Texture2D
+		if texture == null:
+			continue
+		var rect := TextureRect.new()
+		rect.texture = texture
+		rect.custom_minimum_size = Vector2(56, 56)
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.tooltip_text = path
+		_icon_preview.add_child(rect)
+	_icon_button.disabled = false

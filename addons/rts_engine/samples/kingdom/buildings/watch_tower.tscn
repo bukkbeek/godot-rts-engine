@@ -37,57 +37,57 @@ top_radius = 0.0
 bottom_radius = 1.05
 height = 1.0
 
-[node name="WatchTower" type="Node3D" unique_id=146360990]
+[node name="WatchTower" type="Node3D" unique_id=1616957648]
 script = ExtResource("1_v6nks")
 
-[node name="Base" type="MeshInstance3D" parent="." unique_id=11855383]
+[node name="Base" type="MeshInstance3D" parent="." unique_id=895371260]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 material_override = ExtResource("2_3c247")
 mesh = SubResource("BoxMesh_h1xtn")
 
-[node name="Shaft" type="MeshInstance3D" parent="." unique_id=1793733999]
+[node name="Shaft" type="MeshInstance3D" parent="." unique_id=678322727]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 material_override = ExtResource("2_3c247")
 mesh = SubResource("CylinderMesh_ixsgr")
 
-[node name="Platform" type="MeshInstance3D" parent="." unique_id=1185571223]
+[node name="Platform" type="MeshInstance3D" parent="." unique_id=1184640519]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 material_override = ExtResource("3_nf77v")
 mesh = SubResource("BoxMesh_78ejm")
 
-[node name="Merlon0" type="MeshInstance3D" parent="." unique_id=371730381]
+[node name="Merlon0" type="MeshInstance3D" parent="." unique_id=649793036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 5.05, -0.7)
 material_override = ExtResource("2_3c247")
 mesh = SubResource("BoxMesh_ivyaj")
 
-[node name="Merlon1" type="MeshInstance3D" parent="." unique_id=2005357133]
+[node name="Merlon1" type="MeshInstance3D" parent="." unique_id=1058951844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 5.05, -0.7)
 material_override = ExtResource("2_3c247")
 mesh = SubResource("BoxMesh_krb24")
 
-[node name="Merlon2" type="MeshInstance3D" parent="." unique_id=537284804]
+[node name="Merlon2" type="MeshInstance3D" parent="." unique_id=1198557834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 5.05, 0.7)
 material_override = ExtResource("2_3c247")
 mesh = SubResource("BoxMesh_ox1jw")
 
-[node name="Merlon3" type="MeshInstance3D" parent="." unique_id=380250552]
+[node name="Merlon3" type="MeshInstance3D" parent="." unique_id=355641647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 5.05, 0.7)
 material_override = ExtResource("2_3c247")
 mesh = SubResource("BoxMesh_4aewd")
 
-[node name="Roof" type="MeshInstance3D" parent="." unique_id=1487176040]
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=1200655388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.85, 0)
 material_override = ExtResource("4_8xer7")
 mesh = SubResource("CylinderMesh_2fd22")
 
-[node name="Health" type="Node" parent="." unique_id=802171870]
+[node name="Health" type="Node" parent="." unique_id=1634707451]
 script = ExtResource("5_qv1pg")
 
-[node name="Selectable" type="Node" parent="." unique_id=98072363]
+[node name="Selectable" type="Node" parent="." unique_id=1141229351]
 script = ExtResource("6_nm6l1")
 
-[node name="TeamColor" type="Node" parent="." unique_id=617013795]
+[node name="TeamColor" type="Node" parent="." unique_id=1484868712]
 script = ExtResource("7_306s0")
 
-[node name="Attack" type="Node" parent="." unique_id=2057356091]
+[node name="Attack" type="Node" parent="." unique_id=583776410]
 script = ExtResource("8_owjqg")

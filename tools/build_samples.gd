@@ -25,6 +25,9 @@ func _init() -> void:
 	_build_map("skirmish_4p", "Skirmish4P", ADDON + "samples/sample_match_settings_4p.tres",
 			[Vector3(-42, 0, -42), Vector3(42, 0, -42), Vector3(-42, 0, 42), Vector3(42, 0, 42)], 78.0)
 	_build_menu()
+	_build_command_props()
+	# Point data at icons rendered earlier by tools/render_icons.gd (if imported).
+	print("build_samples: assigned %d icons" % RTSIconRenderer.assign_icons(ADDON))
 	print("build_samples: done")
 	quit()
 
@@ -309,6 +312,7 @@ func _build_kingdom() -> void:
 		_modifier(&"gather_rate", RTSStatModifier.Operation.MULTIPLY, 1.2, [&"villager"]),
 		_modifier(&"move_speed", RTSStatModifier.Operation.MULTIPLY, 1.1, [&"villager"]),
 	]
+	wheelbarrow.icon_scene = _tech_prop("wheelbarrow")
 	_save(wheelbarrow, SAMPLE + "techs/wheelbarrow.tres")
 
 	var padded := RTSTechData.new()
@@ -321,6 +325,7 @@ func _build_kingdom() -> void:
 		_modifier(&"armor", RTSStatModifier.Operation.ADD, 1.0, [&"infantry"]),
 		_modifier(&"max_health", RTSStatModifier.Operation.ADD, 15.0, [&"infantry"]),
 	]
+	padded.icon_scene = _tech_prop("padded_armor")
 	_save(padded, SAMPLE + "techs/padded_armor.tres")
 
 	var forging := RTSTechData.new()
@@ -330,6 +335,7 @@ func _build_kingdom() -> void:
 	forging.cost = _cost({&"food": 150, &"gold": 100})
 	forging.research_time = 50.0
 	forging.required_techs = [padded]
+	forging.icon_scene = _tech_prop("iron_spears")
 	_save(forging, SAMPLE + "techs/iron_spears.tres")
 
 	# --- Units (data first, scenes reference nothing but scripts)
@@ -1007,5 +1013,89 @@ func _build_menu() -> void:
 	menu.factions = factions
 	menu.base_settings = load(ADDON + "samples/sample_match_settings.tres")
 	_pack(menu, ADDON + "samples/menu/skirmish_menu.tscn")
+
+#endregion
+
+
+#region Icon props (pictures for techs and commands, rendered by RTSIconRenderer)
+
+func _colored(color: Color, metallic := 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.7
+	material.metallic = metallic
+	return material
+
+
+func _prop_mesh(parent: Node, node_name: String, mesh: Mesh, material: Material, position: Vector3, rotation_deg := Vector3.ZERO) -> void:
+	var node := MeshInstance3D.new()
+	node.name = node_name
+	node.mesh = mesh
+	node.material_override = material
+	node.position = position
+	node.rotation_degrees = rotation_deg
+	parent.add_child(node)
+
+
+## A small scene that pictures a sample tech.
+func _tech_prop(id: String) -> PackedScene:
+	var root := Node3D.new()
+	root.name = id.to_pascal_case()
+	match id:
+		"wheelbarrow":
+			_prop_mesh(root, "Tray", _box(Vector3(0.8, 0.3, 1.1)), _mats["neutral_wood"], Vector3(0, 0.45, 0), Vector3(-8, 0, 0))
+			_prop_mesh(root, "Load", _sphere(0.32), _mats["neutral_gold"], Vector3(0, 0.62, 0.05))
+			_prop_mesh(root, "Wheel", _cylinder(0.25, 0.1), _mats["neutral_metal"], Vector3(0, 0.25, -0.65), Vector3(0, 0, 90))
+			for side in [-1.0, 1.0]:
+				_prop_mesh(root, "Handle%d" % int(side), _cylinder(0.035, 0.9), _mats["neutral_wood"], Vector3(side * 0.3, 0.55, 0.85), Vector3(80, 0, 0))
+		"padded_armor":
+			_prop_mesh(root, "Torso", _capsule(0.34, 1.0), _mats["team_cloth"], Vector3(0, 0.5, 0))
+			for i in 3:
+				_prop_mesh(root, "Pad%d" % i, _box(Vector3(0.72, 0.08, 0.5)), _mats["neutral_wood"], Vector3(0, 0.3 + i * 0.22, 0.02))
+			_prop_mesh(root, "Collar", _cylinder(0.22, 0.12), _mats["neutral_metal"], Vector3(0, 1.0, 0))
+		"iron_spears":
+			for i in 3:
+				var x := -0.35 + i * 0.35
+				_prop_mesh(root, "Shaft%d" % i, _cylinder(0.035, 1.8), _mats["neutral_wood"], Vector3(x, 0.9, 0), Vector3(0, 0, (i - 1) * -14.0))
+				var tilt := deg_to_rad((i - 1) * -14.0)
+				_prop_mesh(root, "Tip%d" % i, _cylinder(0.09, 0.32, 0.0), _mats["neutral_metal"], Vector3(x - sin(tilt) * 1.06, 0.9 + cos(tilt) * 1.06, 0), Vector3(0, 0, (i - 1) * -14.0))
+	return _pack(root, SAMPLE + "techs/props/%s.tscn" % id)
+
+
+## Small scenes for the command card icons (defaults/icons/props/).
+func _build_command_props() -> void:
+	var folder := ADDON + "defaults/icons/props/"
+	var red := _colored(Color(0.72, 0.24, 0.2))
+	var light := _colored(Color(0.92, 0.9, 0.86))
+	var metal := _colored(Color(0.7, 0.72, 0.75), 0.6)
+	var wood: Material = _mats["neutral_wood"]
+
+	var stop := Node3D.new()
+	stop.name = "Stop"
+	var plate := CylinderMesh.new()
+	plate.radial_segments = 8
+	plate.top_radius = 0.9
+	plate.bottom_radius = 0.9
+	plate.height = 0.12
+	_prop_mesh(stop, "Plate", plate, red, Vector3(0, 0.9, 0), Vector3(90, 22.5, 0))
+	_prop_mesh(stop, "Bar", _box(Vector3(1.0, 0.26, 0.05)), light, Vector3(0, 0.9, 0.08))
+	_pack(stop, folder + "stop.tscn")
+
+	var sword := Node3D.new()
+	sword.name = "AttackMove"
+	_prop_mesh(sword, "Blade", _box(Vector3(0.14, 1.5, 0.04)), metal, Vector3(0, 1.15, 0), Vector3(0, 0, -35))
+	_prop_mesh(sword, "Guard", _box(Vector3(0.6, 0.1, 0.1)), wood, Vector3(-0.3, 0.55, 0), Vector3(0, 0, -35))
+	_prop_mesh(sword, "Grip", _cylinder(0.05, 0.4), wood, Vector3(-0.45, 0.35, 0), Vector3(0, 0, -35))
+	_prop_mesh(sword, "Arrow", _cylinder(0.18, 0.4, 0.0), red, Vector3(0.75, 0.25, 0.0), Vector3(0, 0, -90))
+	_prop_mesh(sword, "ArrowTail", _box(Vector3(0.5, 0.12, 0.12)), red, Vector3(0.4, 0.25, 0.0))
+	_pack(sword, folder + "attack_move.tscn")
+
+	var exit := Node3D.new()
+	exit.name = "Ungarrison"
+	_prop_mesh(exit, "Walls", _box(Vector3(1.0, 0.8, 1.0)), _mats["neutral_stone"], Vector3(-0.3, 0.4, 0))
+	_prop_mesh(exit, "Roof", _prism(Vector3(1.1, 0.6, 1.1)), _mats["team_full"], Vector3(-0.3, 1.1, 0))
+	_prop_mesh(exit, "ArrowTail", _box(Vector3(0.7, 0.16, 0.16)), light, Vector3(0.45, 0.35, 0.55))
+	_prop_mesh(exit, "ArrowHead", _cylinder(0.22, 0.4, 0.0), light, Vector3(0.95, 0.35, 0.55), Vector3(0, 0, -90))
+	_pack(exit, folder + "ungarrison.tscn")
 
 #endregion

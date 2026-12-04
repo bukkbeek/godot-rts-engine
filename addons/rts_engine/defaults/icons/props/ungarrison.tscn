@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_stone.tres" id="1_g7oqg"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="2_0b46s"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ur8vn"]
+size = Vector3(1, 0.8, 1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_dbqxk"]
+size = Vector3(1.1, 0.6, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oy7kn"]
+albedo_color = Color(0.92, 0.9, 0.86, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_y5sey"]
+size = Vector3(0.7, 0.16, 0.16)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1xgtv"]
+top_radius = 0.0
+bottom_radius = 0.22
+height = 0.4
+
+[node name="Ungarrison" type="Node3D" unique_id=1173163026]
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=1148570136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.4, 0)
+material_override = ExtResource("1_g7oqg")
+mesh = SubResource("BoxMesh_ur8vn")
+
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=651101254]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.1, 0)
+material_override = ExtResource("2_0b46s")
+mesh = SubResource("PrismMesh_dbqxk")
+
+[node name="ArrowTail" type="MeshInstance3D" parent="." unique_id=1866958471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.35, 0.55)
+material_override = SubResource("StandardMaterial3D_oy7kn")
+mesh = SubResource("BoxMesh_y5sey")
+
+[node name="ArrowHead" type="MeshInstance3D" parent="." unique_id=35731374]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.95, 0.35, 0.55)
+material_override = SubResource("StandardMaterial3D_oy7kn")
+mesh = SubResource("CylinderMesh_1xgtv")

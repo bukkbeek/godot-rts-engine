@@ -190,9 +190,21 @@ Measured with `tools/stress_test.gd` (headless, 150 units plus 150 buildings per
 The plugin adds an **RTS** dock (right side, next to the Inspector):
 
 - **Create** tab: makes a new unit or building from an id, name and folder. `RTSContentFactory` copies the template scene, writes a matching data `.tres` pointing at it, and optionally adds the item to a faction's roster and to a building's `trains` list. Ids are checked (snake_case, unique).
-- **Validate** tab: scans the project for RTS resources (`find_content`, reading each `.tres` header) and lists every problem their `get_validation_errors()` reports: missing scenes, bad ids, broken references, costs with unknown resources. Double-click a problem to open that resource.
+- **Validate** tab (also checks plain `RTSEntityData` such as trees and mines): scans the project for RTS resources (`find_content`, reading each `.tres` header) and lists every problem their `get_validation_errors()` reports: missing scenes, bad ids, broken references, costs with unknown resources. Double-click a problem to open that resource.
+
+- **Icons** tab: renders every icon (see 3.4.12) with one button, imports the files and sets each resource's `icon`.
 
 `RTSContentFactory` is a plain `@tool` class, so the same functions work from scripts and tests.
+
+### 3.4.12 Icons (`RTSIconRenderer`)
+
+In-house icons, rendered from the same primitive scenes the game uses, so the HUD shows pictures instead of text.
+
+- `RTSIconRenderer` (`editor/`, `@tool`, works at runtime too) loads a scene into an off-screen `SubViewport` with its own world, a transparent background, a key and fill light and filmic tonemapping. It strips the scene's scripts (nothing registers with a match), tints team-colored materials with `team_color` (the material-copy path, so it works on every renderer), frames the meshes' combined AABB from a three-quarter view (`yaw` 35°, `pitch` 28°, `fov` 30°), renders at 2x and downsamples, then adds a thin dark outline so icons read on any panel. Default size 128 px.
+- Files: `<data folder>/icons/<id>.png` (`icon_path_for`). Units and buildings use `data.scene`; techs use the new `RTSTechData.icon_scene`. Command icons (`stop`, `attack_move`, `ungarrison`) are rendered from `defaults/icons/props/*.tscn` into `defaults/icons/` (`render_folder`).
+- `assign_icons(root)` points each resource at its imported PNG and saves it. PNGs must be imported first (the editor does this on scan; from the command line run `--import`).
+- Rendering needs a real renderer: the editor dock, or `tools/render_icons.gd` without `--headless`. Pipeline for the samples: `build_samples.gd` (builds scenes and props, assigns existing icons) → `render_icons.gd` → `--import` → `build_samples.gd` again.
+- HUD: command card buttons, the production queue, the group selection grid and the single selection portrait show icons when a resource has one (`RTSHud.decorate_icon_button`), and fall back to text when it does not.
 
 ### 3.4.9 Match flow: skirmish menu, pause and speed
 
