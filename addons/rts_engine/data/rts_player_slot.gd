@@ -18,3 +18,6 @@ enum Difficulty { EASY, NORMAL, HARD, EXPERT }
 @export_range(0, 8, 1) var team: int = 0
 @export var controller: Controller = Controller.COMPUTER
 @export var difficulty: Difficulty = Difficulty.NORMAL
+## Personality for a computer player. Null = random pick from the faction's
+## [member RTSFactionData.ai_profiles], or a default profile.
+@export var ai_profile: RTSAIProfile

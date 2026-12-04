@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="RTSAIProfile" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="1_s6c12"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/spearman_data.tres" id="2_nvxyd"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/archer_data.tres" id="3_trlyv"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_build_step.gd" id="4_rgpf7"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/house_data.tres" id="5_mi81k"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/barracks_data.tres" id="6_mwrpj"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/archery_range_data.tres" id="7_t2kji"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/farm_data.tres" id="8_jrw4o"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_profile.gd" id="9_w7q0y"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="10_vw2bc"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="11_eb1fu"]
+
+[sub_resource type="Resource" id="Resource_540fo"]
+script = ExtResource("4_rgpf7")
+item = ExtResource("5_mi81k")
+
+[sub_resource type="Resource" id="Resource_6d248"]
+script = ExtResource("4_rgpf7")
+item = ExtResource("6_mwrpj")
+min_workers = 6
+
+[sub_resource type="Resource" id="Resource_1p5sf"]
+script = ExtResource("4_rgpf7")
+item = ExtResource("2_nvxyd")
+count = 3
+
+[sub_resource type="Resource" id="Resource_k2vjv"]
+script = ExtResource("4_rgpf7")
+item = ExtResource("5_mi81k")
+count = 2
+
+[sub_resource type="Resource" id="Resource_7myp3"]
+script = ExtResource("4_rgpf7")
+item = ExtResource("7_t2kji")
+
+[resource]
+script = ExtResource("9_w7q0y")
+display_name = "Rusher"
+description = "Few workers, early barracks and constant pressure."
+worker_target = 16
+gather_weights = Dictionary[StringName, float]({
+&"food": 0.5,
+&"gold": 0.15,
+&"wood": 0.35
+})
+farm_building = ExtResource("8_jrw4o")
+build_order = Array[ExtResource("4_rgpf7")]([SubResource("Resource_540fo"), SubResource("Resource_6d248"), SubResource("Resource_1p5sf"), SubResource("Resource_k2vjv"), SubResource("Resource_7myp3")])
+tech_priority = Array[ExtResource("10_vw2bc")]([ExtResource("11_eb1fu")])
+research_all = false
+army_units = Array[ExtResource("1_s6c12")]([ExtResource("2_nvxyd"), ExtResource("3_trlyv")])
+first_attack_size = 5
+attack_growth = 1.1
+retreat_ratio = 0.2
+scout_delay = 15.0

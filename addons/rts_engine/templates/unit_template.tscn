@@ -17,30 +17,30 @@ height = 1.4
 radius = 0.18
 height = 0.36
 
-[node name="UnitTemplate" type="Node3D" unique_id=1805981471]
+[node name="UnitTemplate" type="Node3D" unique_id=1785741718]
 script = ExtResource("1_kijvm")
 
-[node name="Body" type="MeshInstance3D" parent="." unique_id=811455784]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1868609426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 material_override = ExtResource("2_fsxd7")
 mesh = SubResource("CapsuleMesh_n33nn")
 
-[node name="Head" type="MeshInstance3D" parent="." unique_id=393732270]
+[node name="Head" type="MeshInstance3D" parent="." unique_id=768351167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 material_override = ExtResource("3_nm81q")
 mesh = SubResource("SphereMesh_y7xmy")
 
-[node name="Health" type="Node" parent="." unique_id=1412122886]
+[node name="Health" type="Node" parent="." unique_id=1982321532]
 script = ExtResource("4_jb5lf")
 
-[node name="Selectable" type="Node" parent="." unique_id=1881200611]
+[node name="Selectable" type="Node" parent="." unique_id=2041068393]
 script = ExtResource("5_geri6")
 
-[node name="TeamColor" type="Node" parent="." unique_id=831313214]
+[node name="TeamColor" type="Node" parent="." unique_id=1050806028]
 script = ExtResource("6_1rsyq")
 
-[node name="Mover" type="Node" parent="." unique_id=1167533059]
+[node name="Mover" type="Node" parent="." unique_id=697093221]
 script = ExtResource("7_ts1ad")
 
-[node name="Attack" type="Node" parent="." unique_id=1147392706]
+[node name="Attack" type="Node" parent="." unique_id=839324239]
 script = ExtResource("8_ln7yw")

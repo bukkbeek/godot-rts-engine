@@ -54,7 +54,14 @@ func _physics_process(delta: float) -> void:
 	var offset := _last_target_position - global_position
 	var step := speed * delta
 	if offset.length() <= step:
-		apply_hit(source, target, damage, weapon, _last_target_position)
+		# Either side may have died while the projectile was in flight.
+		var hit_source: RTSEntity = null
+		if is_instance_valid(source):
+			hit_source = source
+		var hit_target: RTSEntity = null
+		if is_instance_valid(target):
+			hit_target = target
+		apply_hit(hit_source, hit_target, damage, weapon, _last_target_position)
 		queue_free()
 		return
 	global_position += offset.normalized() * step

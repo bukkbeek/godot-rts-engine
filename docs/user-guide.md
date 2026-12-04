@@ -46,15 +46,24 @@ Trees, mines and berry bushes are ordinary entity scenes with an `RTSResourceSou
 | Delete | Destroy the selection |
 | Esc | Cancel placement or targeting |
 
+### Sample maps
+
+| Map | Players |
+| --- | --- |
+| `samples/sandbox/sandbox.tscn` | You against one computer player |
+| `samples/skirmish_4p/skirmish_4p.tscn` | 2 vs 2: you and a computer ally against two computer players |
+
 ## 3. Match settings
 
 Create a new **RTSMatchSettings** resource (or duplicate `samples/sample_match_settings.tres`):
 
-- **Players:** 2 to 4 `RTSPlayerSlot` entries. Each slot has a name, faction, color (an index into the palette, 0 to 7), team (0 = free-for-all; players with the same number are allies) and controller (human or computer).
+- **Players:** 2 to 4 `RTSPlayerSlot` entries. Each slot has a name, faction, color (an index into the palette, 0 to 7), team (0 = free-for-all; players with the same number are allies), controller (human or computer), difficulty and an optional AI profile.
 - **Resource Types:** usually the four in `defaults/resource_types/`.
 - **Palette:** `defaults/default_palette.tres` (8 colors).
 - **Cap Rule:** `defaults/default_cap_rule.tres`. A pool of 300 is split per player: 150, 100 or 75 each. Change the pools or add overrides per player count.
 - **Damage Table:** `defaults/default_damage_table.tres`.
+- **Victory Conditions:** `defaults/victory_conquest.tres` (lose every unit and building). See section 11.
+- **AI Difficulties:** the four files in `defaults/ai/` (Easy, Normal, Hard, Expert), in that order.
 
 ## 4. Adding a unit
 
@@ -103,6 +112,7 @@ Create an **RTSFactionData**:
 - list its units, buildings and techs
 - **Bonuses**: permanent modifiers, for example `max_health ×1.1` for the `landmark` tag
 - **Starting Entities**: repeat an entry to spawn more than one
+- **AI Profiles**: personalities computer players of this faction pick from (optional, see section 10)
 
 Assign the faction to a player slot.
 
@@ -131,7 +141,48 @@ Useful signals:
 
 You can also drop a unit or building scene straight into a map. Set its **Data** and **Player Id** in the Inspector, because template scenes do not carry data. It registers with the match automatically.
 
-## 10. Running the tests
+## 10. Computer players
+
+Set a slot's **Controller** to Computer. The match adds an AI for it automatically.
+
+**Difficulty** (`RTSAIDifficulty`, one file per level in `defaults/ai/`) decides how well the bot plays:
+
+| Level | Thinks every | Gathers | First attack after | Extras |
+| --- | --- | --- | --- | --- |
+| Easy | 2.5 s | 70% | 10 min | Does not defend, research or counter |
+| Normal | 1.5 s | 100% | 5.5 min | Defends and researches |
+| Hard | 1.0 s | 100% | 3.3 min | Also picks counter units |
+| Expert | 0.6 s | 120% | 2.5 min | Also knows where everything is |
+
+**Personality** (`RTSAIProfile`) decides how it plays. The sample faction has three in `samples/kingdom/ai/`: **Balanced**, **Rusher** (few workers, early pressure) and **Boomer** (big economy first). A bot picks one of its faction's `ai_profiles` at random, unless its slot sets **AI Profile**.
+
+To make your own personality, duplicate a profile and change:
+
+- **Economy:** `worker_target`, `gather_weights` (share of workers per resource id), `farm_building`.
+- **Build order:** a list of `RTSAIBuildStep` (item, how many to own, wait for this many workers). The bot saves up for each step in turn. If an item needs a building or tech first, the bot gets that first.
+- **Army:** `army_units` (leave empty to use every military unit), `first_attack_size`, `attack_growth`, `retreat_ratio`, `defend_radius`, `target_weakest`.
+- **Research:** `tech_priority`, `research_all`.
+
+An empty profile still plays a full game with any faction: the AI reads everything from your data. Its worker is the first unit with **Gatherable** that some building trains; its army is every unit with weapons and no **Gatherable**.
+
+**Custom behaviour:** write a script that extends `RTSAIModule`, implement `think(delta)`, and add it to the profile's **Custom Modules**. Use the helpers on `ai` (`ai.train(item)`, `ai.build(data, near)`, `ai.command_group(units, point)`, `ai.workers`, `ai.army`, `ai.known_enemies`).
+
+**Watching bots:** `godot --headless --path . --script res://tools/bot_match.gd` plays a computer-vs-computer match and prints a timeline. Set `MAP=skirmish_4p`, `MINUTES=20` or `DIFF=1,3` to change it.
+
+## 11. Victory and teams
+
+A player is defeated when any of the match's **Victory Conditions** says so. The match ends when only allies are left, and they all win. The HUD then shows **Victory** or **Defeat** with Keep watching, Restart and Quit (connect `RTSHud.end_screen_action` to handle Restart and Quit yourself).
+
+`RTSEliminationCondition` covers the usual rules:
+
+- **Conquest** (default): counts units and buildings.
+- **Landmarks:** turn off **Count Units** and set **Required Tags** to `landmark`. Losing every town center loses the game.
+
+For anything else, extend `RTSVictoryCondition` and override `is_defeated(player, rts_match)`. Scripts can also call `RTSMatch.current.defeat_player(player)` or `player.resign()`.
+
+Signals: `RTSMatch.player_defeated(player)`, `RTSMatch.match_ended(winners)`, `RTSPlayer.defeated`.
+
+## 12. Running the tests
 
 ```
 godot --headless --path . --script res://tests/run_tests.gd

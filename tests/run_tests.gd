@@ -31,6 +31,14 @@ func _run() -> void:
 	await _test_placement_and_construction()
 	await _test_combat()
 	await _test_rally_point()
+	_test_ai_data_is_valid()
+	await _test_victory_and_defeat()
+	await _test_teams()
+	await _test_ai_economy()
+	await _test_ai_unit_choice()
+	await _test_ai_attacks_and_wins()
+	await _test_bot_match()
+	_test_team_color_fallback()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -114,8 +122,16 @@ func _test_formation() -> void:
 
 #region Match tests
 
-func _start_sandbox() -> Node:
-	var sandbox: Node = load(ADDON + "samples/sandbox/sandbox.tscn").instantiate()
+## Starts the sample map. Computer players get no AI unless [param with_ai] is true,
+## so tests stay deterministic. [param all_computer] makes every slot a bot.
+func _start_sandbox(with_ai := false, all_computer := false, map := "sandbox") -> Node:
+	var sandbox: Node = load(ADDON + "samples/%s/%s.tscn" % [map, map]).instantiate()
+	var rts_match := sandbox.get_node("Match") as RTSMatch
+	rts_match.create_ai = with_ai
+	if all_computer:
+		rts_match.settings = rts_match.settings.duplicate(true)
+		for slot in rts_match.settings.players:
+			slot.controller = RTSPlayerSlot.Controller.COMPUTER
 	root.add_child(sandbox)
 	await process_frame
 	await process_frame
@@ -123,8 +139,8 @@ func _start_sandbox() -> Node:
 
 
 ## Runs the simulation for [param seconds] of game time (sped up).
-func _simulate(seconds: float) -> void:
-	Engine.time_scale = 10.0
+func _simulate(seconds: float, speed := 10.0) -> void:
+	Engine.time_scale = speed
 	var elapsed := 0.0
 	while elapsed < seconds:
 		await physics_frame
@@ -306,7 +322,7 @@ func _test_health_and_destroy() -> void:
 	var health := building.get_component(RTSHealthComponent) as RTSHealthComponent
 	_check_eq(p1.get_population_capacity(), 10, "house counted")
 	var dealt := health.take_damage(100.0, &"melee")
-	_check_eq(dealt, 25.0, "melee vs building is 25%")
+	_check_eq(dealt, 60.0, "melee vs building is 60%")
 	health.take_damage(100000.0, &"siege")
 	_check(health.is_dead(), "house dead")
 	await process_frame
@@ -444,3 +460,194 @@ func _test_rally_point() -> void:
 	await _stop_sandbox(sandbox)
 
 #endregion
+
+
+#region Step 3: victory, teams and computer players
+
+func _test_ai_data_is_valid() -> void:
+	_begin("AI profiles, difficulties and 4-player settings validate")
+	var faction: RTSFactionData = load(SAMPLE + "kingdom_faction.tres")
+	_check_eq(faction.ai_profiles.size(), 3, "three sample personalities")
+	for profile in faction.ai_profiles:
+		_check(profile.get_validation_errors().is_empty(), "profile '%s' is valid" % profile.display_name)
+	var settings: RTSMatchSettings = load(ADDON + "samples/sample_match_settings_4p.tres")
+	_check(settings.get_validation_errors().is_empty(), "4-player settings errors: %s" % [settings.get_validation_errors()])
+	_check_eq(settings.ai_difficulties.size(), 4, "four difficulty levels")
+	_check(settings.get_ai_difficulty(RTSPlayerSlot.Difficulty.EASY).think_interval
+			> settings.get_ai_difficulty(RTSPlayerSlot.Difficulty.EXPERT).think_interval, "easy thinks slower than expert")
+	var same_team := RTSMatchSettings.new()
+	same_team.players = [settings.players[0], settings.players[1]]
+	_check(not same_team.get_validation_errors().is_empty(), "a match with only allies is rejected")
+	var step := RTSAIBuildStep.new()
+	_check(not step.get_validation_errors().is_empty(), "empty build step is rejected")
+
+
+func _test_victory_and_defeat() -> void:
+	_begin("conquest: losing everything defeats a player and ends the match")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var p0 := rts_match.get_player(0)
+	var p1 := rts_match.get_player(1)
+	var defeated: Array = []
+	var ended: Array = []
+	rts_match.player_defeated.connect(func(player: RTSPlayer) -> void: defeated.append(player))
+	rts_match.match_ended.connect(func(winners: Array[RTSPlayer]) -> void: ended.append(winners))
+	rts_match.check_victory()
+	_check(not p0.is_defeated and not p1.is_defeated, "nobody is defeated at the start")
+	# Only units left still counts under conquest.
+	_find_entity(rts_match, 1, &"town_center").destroy()
+	await process_frame
+	rts_match.check_victory()
+	_check(not p1.is_defeated, "units alone keep a player in the game")
+	# A landmark rule: lose the town center, lose the game.
+	var landmark := RTSEliminationCondition.new()
+	landmark.count_units = false
+	landmark.required_tags = [&"landmark"]
+	_check(landmark.is_defeated(p1, rts_match), "landmark rule defeats a player without town centers")
+	_check(not landmark.is_defeated(p0, rts_match), "landmark rule keeps a player with a town center")
+	for entity in p1.get_entities():
+		entity.destroy()
+	await process_frame
+	rts_match.check_victory()
+	_check(p1.is_defeated, "player 2 is defeated")
+	_check_eq(defeated.size(), 1, "player_defeated emitted once")
+	_check(rts_match.ended, "match ended")
+	_check(ended.size() == 1 and ended[0].size() == 1 and ended[0][0] == p0, "player 1 wins")
+	await _stop_sandbox(sandbox)
+
+
+func _test_teams() -> void:
+	_begin("teams: allies share victory, the match ends when one team remains")
+	var sandbox := await _start_sandbox(false, false, "skirmish_4p")
+	var rts_match := RTSMatch.current
+	_check_eq(rts_match.players.size(), 4, "four players")
+	var you := rts_match.get_player(0)
+	var ally := rts_match.get_player(1)
+	var enemy_a := rts_match.get_player(2)
+	var enemy_b := rts_match.get_player(3)
+	_check_eq(you.unit_cap, 75, "4-player unit cap")
+	_check(you.is_ally(ally) and not you.is_enemy(ally), "same team are allies")
+	_check(you.is_enemy(enemy_a) and enemy_a.is_ally(enemy_b), "other team are enemies")
+	var ally_villager := _find_entity(rts_match, 1, &"villager")
+	var my_villager := _find_entity(rts_match, 0, &"villager")
+	_check(not my_villager.is_enemy_of(ally_villager), "allied units do not fight")
+	rts_match.defeat_player(enemy_a)
+	await process_frame
+	_check(not rts_match.ended, "one enemy left: the match goes on")
+	_check(_find_entity(rts_match, 2, &"town_center") == null, "defeated player's entities are removed")
+	rts_match.defeat_player(ally)
+	await process_frame
+	_check(not rts_match.ended, "a defeated ally does not end the match")
+	rts_match.defeat_player(enemy_b)
+	await process_frame
+	_check(rts_match.ended, "match ended")
+	_check(rts_match.winners.has(you) and rts_match.winners.size() == 1, "the surviving team member wins")
+	await _stop_sandbox(sandbox)
+
+
+func _test_ai_economy() -> void:
+	_begin("AI: trains workers, gathers, builds houses and follows its build order")
+	var sandbox := await _start_sandbox(true)
+	var rts_match := RTSMatch.current
+	_check(rts_match.ai_controllers.has(1) and not rts_match.ai_controllers.has(0), "only the computer player gets an AI")
+	var ai := rts_match.ai_controllers[1]
+	_check(ai.profile != null and ai.difficulty != null, "AI picked a profile and difficulty")
+	_check(ai.worker_data != null and ai.worker_data.id == &"villager", "AI found its worker unit")
+	_check(ai.military_data.size() >= 2, "AI found its military units")
+	var p1 := rts_match.get_player(1)
+	var spot: Variant = ai.find_build_spot(load(SAMPLE + "buildings/barracks_data.tres"), ai.home, 6.0, 30.0)
+	_check(spot != null and rts_match.get_space_error(load(SAMPLE + "buildings/barracks_data.tres"), spot) == "", "AI finds free building spots")
+	await _simulate(150.0, 12.0)
+	ai.refresh()
+	_check(ai.workers.size() >= 8, "AI trained workers (has %d)" % ai.workers.size())
+	var gathering := 0
+	for unit in ai.workers:
+		var gatherer := unit.get_component(RTSGathererComponent) as RTSGathererComponent
+		var builder := unit.get_component(RTSBuilderComponent) as RTSBuilderComponent
+		if gatherer.get_work_resource() != &"" or builder.get_target() != null:
+			gathering += 1
+	_check(gathering >= ai.workers.size() - 1, "workers are busy (%d of %d)" % [gathering, ai.workers.size()])
+	_check(ai.count_owned(load(SAMPLE + "buildings/house_data.tres")) >= 1, "AI built a house")
+	_check(p1.building_count >= 3, "AI has grown its base (%d buildings)" % p1.building_count)
+	_check(ai.builder.step_index > 0, "AI is working through its build order")
+	await _stop_sandbox(sandbox)
+
+
+func _test_ai_unit_choice() -> void:
+	_begin("AI: picks counters from the damage table")
+	var sandbox := await _start_sandbox(true)
+	var ai := RTSMatch.current.ai_controllers[1]
+	ai.difficulty = ai.difficulty.duplicate()
+	ai.difficulty.uses_counters = true
+	var spearman: RTSUnitData = load(SAMPLE + "units/spearman_data.tres")
+	var pikeman: RTSUnitData = load(SAMPLE + "units/pikeman_data.tres")
+	var archer: RTSUnitData = load(SAMPLE + "units/archer_data.tres")
+	ai.seen_enemy_units = {pikeman: 10}
+	_check(ai.military.score_unit(spearman) > ai.military.score_unit(archer), "melee over archers against heavy pikemen")
+	ai.seen_enemy_units = {archer: 10}
+	_check(ai.military.score_unit(pikeman) > ai.military.score_unit(spearman), "heavy pikemen against archers")
+	ai.seen_enemy_units.clear()
+	_check(ai.military.choose_unit(load(SAMPLE + "buildings/barracks_data.tres")) == spearman, "locked pikemen are never chosen")
+	await _stop_sandbox(sandbox)
+
+
+func _test_ai_attacks_and_wins() -> void:
+	_begin("AI: attacks with its army and wins against an undefended player")
+	var sandbox := await _start_sandbox(true)
+	var rts_match := RTSMatch.current
+	var p0 := rts_match.get_player(0)
+	var ai := rts_match.ai_controllers[1]
+	ai.difficulty = ai.difficulty.duplicate()
+	ai.difficulty.first_attack_time = 0.0
+	ai.difficulty.omniscient = true
+	ai.profile = ai.profile.duplicate()
+	ai.profile.first_attack_size = 6
+	# Player 1 keeps only a house and one villager far from the town center.
+	for entity in p0.get_entities():
+		entity.destroy()
+	var house: RTSBuildingData = load(SAMPLE + "buildings/house_data.tres")
+	rts_match.spawn_entity(house, 0, Vector3(-30, 0, 30))
+	rts_match.spawn_entity(load(SAMPLE + "units/villager_data.tres"), 0, Vector3(-27, 0, 30))
+	var spearman: RTSUnitData = load(SAMPLE + "units/spearman_data.tres")
+	for i in 8:
+		rts_match.spawn_entity(spearman, 1, Vector3(25 + i, 0, -10))
+	await process_frame
+	ai.think(1.0)
+	_check_eq(ai.military.state, RTSAIMilitary.State.ATTACKING, "AI attacks once its army is big enough")
+	var won := false
+	for i in 18:
+		await _simulate(10.0, 12.0)
+		if rts_match.ended:
+			won = true
+			break
+	_check(won and p0.is_defeated, "AI destroyed the last house and villager")
+	_check(rts_match.winners.has(rts_match.get_player(1)), "computer player wins")
+	await _stop_sandbox(sandbox)
+
+
+func _test_bot_match() -> void:
+	_begin("bot vs bot: 10 minutes of two computer players")
+	var sandbox := await _start_sandbox(true, true)
+	var rts_match := RTSMatch.current
+	_check_eq(rts_match.ai_controllers.size(), 2, "two bots")
+	await _simulate(600.0, 15.0)
+	for ai: RTSAIController in rts_match.ai_controllers.values():
+		ai.refresh()
+		_check(not ai.player.is_defeated, "bot %d still alive" % ai.player_id)
+		_check(ai.workers.size() >= 12, "bot %d built an economy (%d workers)" % [ai.player_id, ai.workers.size()])
+		_check(ai.buildings.size() >= 5, "bot %d built a base (%d buildings)" % [ai.player_id, ai.buildings.size()])
+		_check(ai.army.size() + ai.count_queued(ai.military_data[0]) > 0 or ai.known_enemies.size() > 0, "bot %d has an army or has scouted" % ai.player_id)
+	await _stop_sandbox(sandbox)
+
+#endregion
+
+
+func _test_team_color_fallback() -> void:
+	_begin("team color: per-color material copies for the Compatibility renderer")
+	var original: ShaderMaterial = load(ADDON + "materials/team_full.tres")
+	var blue := RTSTeamColorComponent._material_for(original, Color(0.29, 0.47, 0.76))
+	var blue_again := RTSTeamColorComponent._material_for(original, Color(0.29, 0.47, 0.76))
+	var red := RTSTeamColorComponent._material_for(original, Color(0.75, 0.31, 0.3))
+	_check(blue == blue_again, "one shared copy per color")
+	_check(blue != red and blue != original, "different colors get different copies")
+	_check(blue.get_shader_parameter(&"use_material_color") == true, "copy uses the material color")

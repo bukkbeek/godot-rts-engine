@@ -1,8 +1,13 @@
 class_name RTSHud
 extends CanvasLayer
 ## The in-game HUD for the local player, built entirely in code from the match data:
-## a resource bar, a selection panel, a command card and the production queue.
+## a resource bar with every player's color and status, a selection panel, a command
+## card, the production queue, and a victory or defeat screen at the end.
 ## Flat panels with sharp corners, laid out for 1920x1080.
+
+## Emitted when the player picks Restart or Quit on the end screen. If nothing is
+## connected the HUD reloads the scene or quits the game itself.
+signal end_screen_action(action: StringName)
 
 @export var controller: RTSPlayerController
 
@@ -23,7 +28,8 @@ var _overlay: RTSWorldOverlay
 var _dynamic_labels: Array = []
 var _queue_production: RTSProductionComponent
 var _card_signature: String = ""
-var _elapsed: float = 0.0
+var _player_labels: Dictionary[int, Label] = {}
+var _end_panel: Control
 
 
 func _ready() -> void:
@@ -70,6 +76,9 @@ func _build() -> void:
 		player.resources_changed.connect(func(_id: StringName, _amount: int) -> void: _refresh_resources())
 		player.population_changed.connect(func(_used: int, _cap: int) -> void: _refresh_resources())
 		player.tech_researched.connect(func(_tech: RTSTechData) -> void: _card_signature = "")
+	if RTSMatch.current != null:
+		RTSMatch.current.player_defeated.connect(_on_player_defeated)
+		RTSMatch.current.match_ended.connect(show_end_screen)
 	_refresh_resources()
 	_refresh_selection()
 
@@ -85,12 +94,11 @@ func show_notice(message: String) -> void:
 func _process(delta: float) -> void:
 	if _root == null:
 		return
-	_elapsed += delta
 	if _notice_time > 0.0:
 		_notice_time -= delta
 		_notice.modulate.a = clampf(_notice_time / 0.5, 0.0, 1.0)
-	var minutes := int(_elapsed) / 60
-	_time_label.text = "%02d:%02d" % [minutes, int(_elapsed) % 60]
+	var elapsed := RTSMatch.current.elapsed if RTSMatch.current != null else 0.0
+	_time_label.text = _format_time(elapsed)
 	for updater: Callable in _dynamic_labels:
 		updater.call()
 	var signature := _compute_card_signature()
@@ -122,15 +130,26 @@ func _build_top_bar(player: RTSPlayer) -> void:
 	_time_label = Label.new()
 	_time_label.add_theme_color_override(&"font_color", RTSTheme.TEXT_DIM)
 	row.add_child(_time_label)
-	if player != null:
+	if RTSMatch.current == null:
+		return
+	# Every player: color, name, and whether they are you, an ally or an enemy.
+	for other in RTSMatch.current.players:
+		var item := HBoxContainer.new()
+		item.add_theme_constant_override(&"separation", 6)
 		var swatch := ColorRect.new()
-		swatch.color = player.color
-		swatch.custom_minimum_size = Vector2(14, 14)
+		swatch.color = other.color
+		swatch.custom_minimum_size = Vector2(12, 12)
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(swatch)
+		item.add_child(swatch)
 		var name_label := Label.new()
-		name_label.text = player.slot.display_name
-		row.add_child(name_label)
+		name_label.text = other.get_display_name()
+		if player != null and other != player:
+			name_label.add_theme_color_override(&"font_color", RTSTheme.TEXT if player.is_ally(other) else RTSTheme.TEXT_DIM)
+			name_label.tooltip_text = "Ally" if player.is_ally(other) else "Enemy"
+			name_label.mouse_filter = Control.MOUSE_FILTER_PASS
+		item.add_child(name_label)
+		row.add_child(item)
+		_player_labels[other.player_id] = name_label
 
 
 func _resource_item(res: RTSResourceType) -> Control:
@@ -157,6 +176,82 @@ func _refresh_resources() -> void:
 	var used := player.population_used + player.population_reserved
 	_population_label.text = "Population  %d / %d" % [used, player.get_population_capacity()]
 	_population_label.add_theme_color_override(&"font_color", RTSTheme.BAD if used >= player.get_population_capacity() else RTSTheme.TEXT)
+
+#endregion
+
+
+#region Match end
+
+func _format_time(seconds: float) -> String:
+	return "%02d:%02d" % [int(seconds) / 60, int(seconds) % 60]
+
+
+func _on_player_defeated(defeated: RTSPlayer) -> void:
+	if _player_labels.has(defeated.player_id):
+		var label := _player_labels[defeated.player_id]
+		label.text = defeated.get_display_name() + "  (defeated)"
+		label.add_theme_color_override(&"font_color", RTSTheme.TEXT_DISABLED)
+	if defeated == controller.get_player():
+		show_notice("You have been defeated")
+	else:
+		show_notice("%s has been defeated" % defeated.get_display_name())
+
+
+## Shows the victory or defeat panel. Called when the match ends.
+func show_end_screen(winners: Array[RTSPlayer]) -> void:
+	if _root == null or _end_panel != null:
+		return
+	var player := controller.get_player()
+	var won := player != null and winners.has(player)
+	_end_panel = PanelContainer.new()
+	_end_panel.name = "EndScreen"
+	_end_panel.add_theme_stylebox_override(&"panel", RTSTheme.flat_box(RTSTheme.BACKGROUND, RTSTheme.PANEL_BORDER, 1, 28))
+	_end_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_end_panel.custom_minimum_size = Vector2(520, 0)
+	_end_panel.position = Vector2(-260, -150)
+	_root.add_child(_end_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 14)
+	_end_panel.add_child(column)
+	var title := Label.new()
+	title.text = "Victory" if won else "Defeat"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override(&"font_size", 44)
+	title.add_theme_color_override(&"font_color", RTSTheme.GOOD if won else RTSTheme.BAD)
+	column.add_child(title)
+	var names := PackedStringArray()
+	for winner in winners:
+		names.append(winner.get_display_name())
+	var detail := Label.new()
+	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	detail.add_theme_color_override(&"font_color", RTSTheme.TEXT_DIM)
+	var elapsed := RTSMatch.current.elapsed if RTSMatch.current != null else 0.0
+	detail.text = "%s  ·  %s" % ["Winners: " + ", ".join(names) if not names.is_empty() else "Draw", _format_time(elapsed)]
+	column.add_child(detail)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override(&"separation", 10)
+	column.add_child(buttons)
+	for entry: Array in [["Keep watching", &"close"], ["Restart", &"restart"], ["Quit", &"quit"]]:
+		var button := Button.new()
+		button.text = entry[0]
+		button.custom_minimum_size = Vector2(140, 44)
+		var action: StringName = entry[1]
+		button.pressed.connect(func() -> void: _on_end_action(action))
+		buttons.add_child(button)
+
+
+func _on_end_action(action: StringName) -> void:
+	if action == &"close":
+		_end_panel.queue_free()
+		return
+	if end_screen_action.get_connections().is_empty():
+		if action == &"restart":
+			get_tree().reload_current_scene()
+		elif action == &"quit":
+			get_tree().quit()
+	else:
+		end_screen_action.emit(action)
 
 #endregion
 

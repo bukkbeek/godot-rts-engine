@@ -2,7 +2,7 @@
 
 This is the single source of truth for the framework's design. **Keep it current.** Anyone picking up the work, human or AI agent, should be able to continue from this file alone. When a decision changes, update it here in the same commit.
 
-Last updated: 2026-12-03 (step 1 complete).
+Last updated: 2026-12-03 (step 3 complete).
 
 ---
 
@@ -27,6 +27,8 @@ A **simple but powerful** framework for building Age of Empires-style 3D RTS gam
 | UI | Crisp and clear, with **sharp, flat edges** (no rounded corners). Native **1920x1080** |
 | Camera | **WASD** movement plus mouse (edge pan, wheel zoom, rotate) |
 | Docs | `README.md` is the entry point. All docs live in `docs/`: `design.md` (this file), `user-guide.md`, `changelog.md` |
+| Computer players | Data-driven bots: personality in `RTSAIProfile`, skill in `RTSAIDifficulty` (Easy, Normal, Hard, Expert). Nothing faction-specific is hardcoded |
+| Winning | `RTSVictoryCondition` resources; default is conquest (lose every unit and building). Allies win together |
 | Workflow | Commit locally as each piece is finished, and add a changelog entry each time. The owner pushes |
 
 ## 3. Architecture
@@ -57,11 +59,16 @@ Runtime (Nodes)                what things DO      addons/rts_engine/core/, comp
 | `RTSDamageTable` | Damage-type vs armor-type multipliers | `multipliers` |
 | `RTSTechData` | A research item | `cost`, `research_time`, `required_techs`, `modifiers` |
 | `RTSStatModifier` | A change to one numeric stat | `stat`, `operation` (ADD, MULTIPLY or SET), `value`, `target_ids`, `target_tags` |
-| `RTSFactionData` | A roster | `units`, `buildings`, `techs`, `bonuses`, `starting_entities` |
+| `RTSFactionData` | A roster | `units`, `buildings`, `techs`, `bonuses`, `starting_entities`, `ai_profiles` |
 | `RTSColorPalette` | Player colors (8 by default) | `colors`, `names` |
 | `RTSCapRule` | Caps by player count | `unit_pool`, `building_pool`, overrides |
-| `RTSPlayerSlot` | One seat in a match | `faction`, `color_index`, `team`, `controller`, `difficulty` |
-| `RTSMatchSettings` | Everything needed to start a match | `players`, `resource_types`, `palette`, `cap_rule`, `damage_table`, `game_speed` |
+| `RTSPlayerSlot` | One seat in a match | `faction`, `color_index`, `team`, `controller`, `difficulty`, `ai_profile` |
+| `RTSMatchSettings` | Everything needed to start a match | `players`, `resource_types`, `palette`, `cap_rule`, `damage_table`, `game_speed`, `victory_conditions`, `remove_defeated_entities`, `ai_difficulties` |
+| `RTSVictoryCondition` | Base for "when has a player lost?" rules | `is_defeated(player, match)` |
+| `RTSEliminationCondition` | Lose when nothing that counts is left (conquest, or landmark-only with tags) | `count_units`, `count_buildings`, `count_foundations`, `required_tags` |
+| `RTSAIProfile` | A bot personality | `worker_target`, `gather_weights`, `build_order`, `farm_building`, `housing_margin`, `max_production_buildings`, `expand_bank`, `tech_priority`, `army_units`, `first_attack_size`, `attack_growth`, `retreat_ratio`, `defend_radius`, `scout`, `custom_modules` |
+| `RTSAIBuildStep` | One step of an opening | `item` (unit, building or tech), `count`, `min_workers` |
+| `RTSAIDifficulty` | Bot skill | `think_interval`, `gather_multiplier`, `worker_multiplier`, `army_multiplier`, `first_attack_time`, `defends`, `uses_counters`, `researches`, `omniscient` |
 
 Every data class that can be misconfigured has `get_validation_errors() -> PackedStringArray`. Tests use it now, and the editor tools will use it in step 4.
 
@@ -73,11 +80,15 @@ Every data class that can be misconfigured has `get_validation_errors() -> Packe
   - keeps the entity registry: `register_entity`, `unregister_entity`, `get_entities`
   - `spawn_entity(data, player_id, position, yaw)`
   - `transfer_entity(entity, new_player_id)`
+  - building placement shared by the human and the bots: `snap_position`, `get_placement_error(player_id, data, position)`, `get_space_error`, `place_building`
+  - victory: `check_victory()` every `victory_check_interval` seconds, `defeat_player`, `end_match`; signals `player_defeated`, `match_ended(winners)`; `elapsed` match time
+  - creates an `RTSAIController` for each computer slot (`create_ai`, on by default)
 - **`RTSPlayer`** (Node, child of the match):
   - resources: `can_afford`, `spend`, `refund`, `add_resource`
   - population: used + reserved ≤ `min(provided, unit_cap)`
   - building cap
   - techs: `add_tech`, `can_research`, `is_unlocked`
+  - `is_defeated`, `has_owned_entities` (players who never owned anything are never checked), `resign()`, `is_human()`, `is_computer()`, `add_modifier()`
   - **stats:** `get_stat(data, stat)` applies faction bonuses and tech modifiers (ADD, then MULTIPLY, then SET). Results are cached per data id and stat, and the cache is cleared when a tech is researched
 - **`RTSEntity`** (Node3D):
   - holds `data` and `player_id` (-1 = neutral)
@@ -129,9 +140,33 @@ A component is a direct child `Node` of an entity that extends `RTSComponent`. I
 - `RTSWorldOverlay` draws health bars, construction progress and the drag rectangle.
 - `RTSTheme`: flat `StyleBoxFlat`, corner radius 0, dark neutral panels, crisp text at 1920x1080.
 
+### 3.4.4 Victory, defeat and teams
+
+- A player is defeated as soon as **any** condition in `settings.victory_conditions` says so. An empty list means the match never ends by itself.
+- When a player is defeated their AI stops and (with `remove_defeated_entities`) their remaining entities are destroyed.
+- The match ends when every surviving player is an ally of every other (same non-zero `team`). The survivors are the winners. If nobody survives it is a draw.
+- Teams: `RTSPlayer.is_ally` (same non-zero team). Allied units never fight, and allies can use each other's drop-offs. Validation rejects a match where everyone is on one team.
+
+### 3.4.5 Computer players (`ai/`)
+
+`RTSAIController` (a Node under the match, one per computer player) owns shared state and helper actions, and every `difficulty.think_interval` seconds runs its modules in order. Bots are staggered so they never think on the same frame. Each module is an `RTSAIModule` (`RefCounted` with `think(delta)`):
+
+| Module | What it does |
+| --- | --- |
+| `RTSAIScout` | Remembers enemies its own entities can see (a slice of 40 lookers per tick, using `vision_range`), or everything with `omniscient`. Sends the fastest military unit (or a worker) past the enemy start points once |
+| `RTSAIEconomy` | Trains workers up to `worker_target × worker_multiplier` (max 60% of the cap). Splits workers by `gather_weights`, shifted toward what the current build goal is missing and away from resources piling up in the bank (above 300 less, above 600 none, below 80 more). Sends idle workers to the nearest free source near a drop-off (2 per source, 1 per farm), and moves one worker per tick from an over-staffed to an under-staffed resource |
+| `RTSAIBuilder` | Staffs unfinished and damaged buildings, keeps population room with the cheapest housing building, follows `build_order` (saving resources for the current step in `ai.reserved`, building the producer or researching the prerequisite first when needed), adds drop-offs where workers walk too far, builds farms when natural food runs out, adds production buildings when rich, and researches techs |
+| `RTSAIMilitary` | Trains the army at every military building (keeps 2 queued), choosing units by strength for price, range, and counters against seen enemies from the damage table. States: GATHERING at a rally point, DEFENDING when enemies come within `defend_radius` of a building, ATTACKING the nearest (or weakest) enemy's known buildings once the army reaches the attack size and `first_attack_time` has passed. Retreats below `retreat_ratio`, then the next wave needs `attack_growth` times more units |
+
+Priorities: workers spend first; the build order reserves what it needs; the army and research only spend what is not reserved. Custom behaviour: list extra `RTSAIModule` scripts in `profile.custom_modules`. The AI knows the faction only through data: its worker is the first trainable unit with `gatherable`, its army is every unit with weapons and no `gatherable`.
+
+`tools/bot_match.gd` plays a headless bot-vs-bot match and prints a timeline for tuning. A 33-minute Normal vs Normal match on the sandbox ends with one bot winning by conquest.
+
 ### 3.5 Team color
 
 `shaders/team_color.gdshader` takes `base_color`, `team_tint` (0 to 1) and an optional `team_mask` texture, plus `instance uniform team_color`. The component sets `team_color` per instance, so **one material is shared by all players** and still batches. Instance uniforms are not color-converted automatically, so the shader linearizes the sRGB value itself.
+
+The **Compatibility** renderer does not handle instance uniforms reliably in crowded scenes, so there the component swaps in one cached material copy per player color (`use_material_color`). Forward+ and Mobile keep the single shared material.
 
 Shared materials are in `materials/`:
 - team-tinted: `team_full`, `team_cloth`, `team_trim`
@@ -171,10 +206,12 @@ Shared materials are in `materials/`:
 | --- | --- | --- |
 | 1. Architecture and data model | Addon layout, data Resources, runtime core, health, selection, team color and production components, templates, sample faction, sandbox, tests, docs | **Done** |
 | 2. Playable core slice | RTS camera (WASD, edge pan, zoom, rotate), box and click selection, control groups, command queue, NavigationServer3D movement and formations, gathering and drop-off, building placement (ghost, grid, validity) and construction, combat, resource nodes (trees, mines, berries), HUD (flat, sharp-edged, 1080p) generated from Resources | **Done** |
-| 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions | Next |
-| 4. Scale and end-user tooling | Fog of war, minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, MultiMesh and LOD), editor creation wizard and validation dock, docs | Planned |
+| 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions, end screen, 4-player sample map | **Done** |
+| 4. Scale and end-user tooling | Fog of war (the AI already only acts on what it has seen), minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, MultiMesh and LOD), editor creation wizard and validation dock, docs | Next |
 
 ## 6. Open questions
 
 - Should training be gated by the building cap? (Currently only placement will check `can_add_building()`.)
 - Should a destroyed building refund its queue? (Currently yes, 100%.)
+- Bots do not use stone for anything except town centers yet. A future profile option could build extra town centers when stone piles up.
+- Buildings take a while to destroy with infantry alone. A siege unit (damage type `siege`, already in the damage table) would speed up late games.

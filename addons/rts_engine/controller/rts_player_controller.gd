@@ -20,8 +20,6 @@ enum Mode { NORMAL, ATTACK_MOVE, PLACE_BUILDING }
 @export var camera: Camera3D
 ## Pixels the mouse must move before a click becomes a box selection.
 @export var drag_threshold: float = 6.0
-## Placement grid size in meters.
-@export var grid_size: float = 1.0
 
 var selection: Array[RTSEntity] = []
 var mode: Mode = Mode.NORMAL
@@ -430,35 +428,12 @@ func cancel_mode() -> void:
 
 ## Snaps a world point to the placement grid for [param data]'s footprint.
 func snap_position(point: Vector3, data: RTSBuildingData) -> Vector3:
-	var x := _snap_axis(point.x, data.footprint.x)
-	var z := _snap_axis(point.z, data.footprint.y)
-	return Vector3(x, 0.0, z)
-
-
-func _snap_axis(value: float, cells: int) -> float:
-	if cells % 2 == 1:
-		return (floorf(value / grid_size) + 0.5) * grid_size
-	return roundf(value / grid_size) * grid_size
+	return RTSMatch.current.snap_position(point, data)
 
 
 ## Returns "" if [param data] can be placed at [param position], else an error code.
 func get_placement_error(data: RTSBuildingData, position: Vector3) -> String:
-	var player := get_player()
-	if player == null:
-		return "not_owned"
-	if not player.can_add_building():
-		return "building_cap"
-	if not player.can_afford(data.cost):
-		return "cannot_afford"
-	var rts := RTSMatch.current
-	if absf(position.x) > rts.map_half_size.x - data.radius or absf(position.z) > rts.map_half_size.y - data.radius:
-		return "blocked"
-	for other in rts.grid.query(position, data.radius + 6.0):
-		if other is RTSUnit:
-			continue
-		if RTSMath.flat_distance(other.global_position, position) < other.data.radius + data.radius * 0.9:
-			return "blocked"
-	return ""
+	return RTSMatch.current.get_placement_error(player_id, data, position)
 
 
 ## Places a foundation of [param data] at [param position] for this player and sends
@@ -468,9 +443,7 @@ func place_building(data: RTSBuildingData, position: Vector3, yaw: float = 0.0, 
 	if error != "":
 		notified.emit(describe_error(error, data))
 		return null
-	var player := get_player()
-	player.spend(data.cost)
-	var building := RTSMatch.current.spawn_entity(data, player_id, position, yaw, null, false) as RTSBuilding
+	var building := RTSMatch.current.place_building(player_id, data, position, yaw)
 	for unit in get_selected_units():
 		var builder := unit.get_component(RTSBuilderComponent) as RTSBuilderComponent
 		if builder != null and builder.can_build(building):
@@ -511,7 +484,7 @@ func _build_ghost(data: RTSBuildingData) -> Node3D:
 	preview.free()
 	var outline := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(data.footprint.x, data.footprint.y) * grid_size
+	plane.size = Vector2(data.footprint.x, data.footprint.y) * RTSMatch.current.placement_grid
 	outline.mesh = plane
 	outline.position.y = 0.03
 	ghost.add_child(outline)

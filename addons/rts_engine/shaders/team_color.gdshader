@@ -16,6 +16,10 @@ uniform float metallic : hint_range(0.0, 1.0) = 0.0;
 // Set per instance by RTSTeamColorComponent, in sRGB (like the palette).
 // Instance uniforms are not converted automatically, so fragment() linearizes it.
 instance uniform vec4 team_color = vec4(1.0, 1.0, 1.0, 1.0);
+// Fallback for the Compatibility renderer, where per-instance uniforms are not
+// reliable: RTSTeamColorComponent then uses one material copy per player color.
+uniform bool use_material_color = false;
+uniform vec4 material_team_color = vec4(1.0, 1.0, 1.0, 1.0);
 
 vec3 srgb_to_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
@@ -23,7 +27,8 @@ vec3 srgb_to_linear(vec3 c) {
 
 void fragment() {
 	float mask = texture(team_mask, UV).r * team_tint;
-	ALBEDO = mix(base_color.rgb, srgb_to_linear(team_color.rgb), mask);
+	vec3 player_color = use_material_color ? material_team_color.rgb : team_color.rgb;
+	ALBEDO = mix(base_color.rgb, srgb_to_linear(player_color), mask);
 	ROUGHNESS = roughness;
 	METALLIC = metallic;
 }

@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="RTSAIProfile" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="1_noqk6"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_build_step.gd" id="2_5ms25"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/villager_data.tres" id="3_ifwcj"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/house_data.tres" id="4_hdjjg"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/storehouse_data.tres" id="5_t0nrh"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/barracks_data.tres" id="6_ikg3j"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/archery_range_data.tres" id="7_1lfhj"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/wheelbarrow.tres" id="8_vxtid"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/blacksmith_data.tres" id="9_17vkm"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/farm_data.tres" id="10_yq82j"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_profile.gd" id="11_0qmhs"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="12_wimg0"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="13_eceq2"]
+
+[sub_resource type="Resource" id="Resource_sik7y"]
+script = ExtResource("2_5ms25")
+item = ExtResource("3_ifwcj")
+count = 7
+
+[sub_resource type="Resource" id="Resource_i0t41"]
+script = ExtResource("2_5ms25")
+item = ExtResource("4_hdjjg")
+
+[sub_resource type="Resource" id="Resource_ls4ti"]
+script = ExtResource("2_5ms25")
+item = ExtResource("5_t0nrh")
+min_workers = 7
+
+[sub_resource type="Resource" id="Resource_4o6mw"]
+script = ExtResource("2_5ms25")
+item = ExtResource("3_ifwcj")
+count = 10
+
+[sub_resource type="Resource" id="Resource_e5164"]
+script = ExtResource("2_5ms25")
+item = ExtResource("6_ikg3j")
+
+[sub_resource type="Resource" id="Resource_jbob8"]
+script = ExtResource("2_5ms25")
+item = ExtResource("4_hdjjg")
+count = 2
+
+[sub_resource type="Resource" id="Resource_bhvp5"]
+script = ExtResource("2_5ms25")
+item = ExtResource("3_ifwcj")
+count = 14
+
+[sub_resource type="Resource" id="Resource_kweg3"]
+script = ExtResource("2_5ms25")
+item = ExtResource("7_1lfhj")
+
+[sub_resource type="Resource" id="Resource_c5ufb"]
+script = ExtResource("2_5ms25")
+item = ExtResource("8_vxtid")
+
+[sub_resource type="Resource" id="Resource_rlf0u"]
+script = ExtResource("2_5ms25")
+item = ExtResource("9_17vkm")
+
+[resource]
+script = ExtResource("11_0qmhs")
+description = "Steady economy, a mixed army and attacks once it has a solid force."
+worker_target = 26
+farm_building = ExtResource("10_yq82j")
+build_order = Array[ExtResource("2_5ms25")]([SubResource("Resource_sik7y"), SubResource("Resource_i0t41"), SubResource("Resource_ls4ti"), SubResource("Resource_4o6mw"), SubResource("Resource_e5164"), SubResource("Resource_jbob8"), SubResource("Resource_bhvp5"), SubResource("Resource_kweg3"), SubResource("Resource_c5ufb"), SubResource("Resource_rlf0u")])
+tech_priority = Array[ExtResource("12_wimg0")]([ExtResource("8_vxtid"), ExtResource("13_eceq2")])

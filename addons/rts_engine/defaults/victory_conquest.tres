@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="RTSEliminationCondition" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_elimination_condition.gd" id="1_1wlqy"]
+
+[resource]
+script = ExtResource("1_1wlqy")
+display_name = "Conquest"

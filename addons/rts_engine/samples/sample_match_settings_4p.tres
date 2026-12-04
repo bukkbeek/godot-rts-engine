@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="RTSMatchSettings" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_difficulty.gd" id="1_qks0l"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/ai/difficulty_easy.tres" id="2_4wcce"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/ai/difficulty_normal.tres" id="3_mbqg2"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/ai/difficulty_hard.tres" id="4_r5m0t"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/ai/difficulty_expert.tres" id="5_2jkgw"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/default_cap_rule.tres" id="6_tn0e1"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/default_damage_table.tres" id="7_ppslc"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/default_palette.tres" id="8_pxt15"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_player_slot.gd" id="9_yftap"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/kingdom_faction.tres" id="10_cwykf"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="11_gc3vv"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/food.tres" id="12_t5ekh"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/wood.tres" id="13_iq0mv"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/gold.tres" id="14_7ytd6"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/resource_types/stone.tres" id="15_2pkdj"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_match_settings.gd" id="16_kdprb"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_victory_condition.gd" id="17_q82o6"]
+[ext_resource type="Resource" path="res://addons/rts_engine/defaults/victory_conquest.tres" id="18_rn3hj"]
+
+[sub_resource type="Resource" id="Resource_ih0o6"]
+script = ExtResource("9_yftap")
+display_name = "You"
+faction = ExtResource("10_cwykf")
+team = 1
+controller = 0
+
+[sub_resource type="Resource" id="Resource_lskhl"]
+script = ExtResource("9_yftap")
+display_name = "Ally"
+faction = ExtResource("10_cwykf")
+color_index = 2
+team = 1
+
+[sub_resource type="Resource" id="Resource_s05r3"]
+script = ExtResource("9_yftap")
+display_name = "Enemy West"
+faction = ExtResource("10_cwykf")
+color_index = 1
+team = 2
+
+[sub_resource type="Resource" id="Resource_eagkg"]
+script = ExtResource("9_yftap")
+display_name = "Enemy East"
+faction = ExtResource("10_cwykf")
+color_index = 5
+team = 2
+
+[resource]
+script = ExtResource("16_kdprb")
+players = Array[ExtResource("9_yftap")]([SubResource("Resource_ih0o6"), SubResource("Resource_lskhl"), SubResource("Resource_s05r3"), SubResource("Resource_eagkg")])
+resource_types = Array[ExtResource("11_gc3vv")]([ExtResource("12_t5ekh"), ExtResource("13_iq0mv"), ExtResource("14_7ytd6"), ExtResource("15_2pkdj")])
+palette = ExtResource("8_pxt15")
+cap_rule = ExtResource("6_tn0e1")
+damage_table = ExtResource("7_ppslc")
+victory_conditions = Array[ExtResource("17_q82o6")]([ExtResource("18_rn3hj")])
+ai_difficulties = Array[ExtResource("1_qks0l")]([ExtResource("2_4wcce"), ExtResource("3_mbqg2"), ExtResource("4_r5m0t"), ExtResource("5_2jkgw")])

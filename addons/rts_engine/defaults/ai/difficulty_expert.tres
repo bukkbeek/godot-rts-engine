@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RTSAIDifficulty" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_difficulty.gd" id="1_fnuk4"]
+
+[resource]
+script = ExtResource("1_fnuk4")
+display_name = "Expert"
+think_interval = 0.6
+gather_multiplier = 1.2
+worker_multiplier = 1.1
+army_multiplier = 1.2
+first_attack_time = 150.0
+omniscient = true

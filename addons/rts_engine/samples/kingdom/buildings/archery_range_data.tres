@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RTSBuildingData" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_cost.gd" id="1_hnj66"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_resource_type.gd" id="2_x3hk7"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="3_fupww"]
+[ext_resource type="PackedScene" path="res://addons/rts_engine/samples/kingdom/buildings/archery_range.tscn" id="4_krrb3"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_building_data.gd" id="5_bjjcy"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="6_72vyj"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/archer_data.tres" id="7_dkx0a"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_weapon_data.gd" id="8_m541l"]
+
+[sub_resource type="Resource" id="Resource_wpbvy"]
+script = ExtResource("1_hnj66")
+amounts = Dictionary[StringName, int]({
+&"wood": 150
+})
+
+[resource]
+script = ExtResource("5_bjjcy")
+footprint = Vector2i(3, 3)
+trains = Array[ExtResource("6_72vyj")]([ExtResource("7_dkx0a")])
+id = &"archery_range"
+display_name = "Archery Range"
+description = "Trains archers."
+tags = Array[StringName]([&"military"])
+scene = ExtResource("4_krrb3")
+cost = SubResource("Resource_wpbvy")
+build_time = 50.0
+max_health = 1200.0
+armor_type = &"building"
+vision_range = 6.0
+radius = 1.8
+blocks_navigation = true

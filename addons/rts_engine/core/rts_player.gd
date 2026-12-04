@@ -9,6 +9,8 @@ signal resources_changed(resource_id: StringName, amount: int)
 signal population_changed(used: int, capacity: int)
 signal entity_counts_changed(unit_count: int, building_count: int)
 signal tech_researched(tech: RTSTechData)
+## Emitted once when this player loses (see [RTSVictoryCondition]).
+signal defeated
 
 ## Index of this player in the match (0-3).
 var player_id: int = 0
@@ -30,6 +32,11 @@ var population_used: int = 0
 var population_reserved: int = 0
 ## Population capacity granted by completed buildings (before the cap).
 var population_provided: int = 0
+## True once this player has lost.
+var is_defeated: bool = false
+## True once this player has owned at least one entity. Players who never owned
+## anything are not checked for defeat (handy for tests and scripted scenes).
+var has_owned_entities: bool = false
 
 var _resources: Dictionary[StringName, int] = {}
 var _researched: Dictionary[StringName, RTSTechData] = {}
@@ -162,6 +169,7 @@ func track_entity(entity: RTSEntity) -> void:
 	if _entities.has(entity):
 		return
 	_entities.append(entity)
+	has_owned_entities = true
 	if entity.data is RTSUnitData:
 		unit_count += 1
 		population_used += (entity.data as RTSUnitData).population_cost
@@ -218,6 +226,14 @@ func set_tech_in_progress(tech: RTSTechData, in_progress: bool) -> void:
 		_techs_in_progress[tech.id] = true
 	else:
 		_techs_in_progress.erase(tech.id)
+
+
+## Adds a permanent stat modifier (bonus, handicap, scripted event).
+func add_modifier(modifier: RTSStatModifier) -> void:
+	if modifier == null:
+		return
+	_modifiers.append(modifier)
+	_stat_cache.clear()
 
 
 ## Marks [param tech] researched and applies its modifiers.
@@ -285,6 +301,24 @@ func get_stat(data: RTSEntityData, stat: StringName) -> float:
 	return value
 
 #endregion
+
+
+func is_human() -> bool:
+	return slot != null and slot.controller == RTSPlayerSlot.Controller.HUMAN
+
+
+func is_computer() -> bool:
+	return slot != null and slot.controller == RTSPlayerSlot.Controller.COMPUTER
+
+
+func get_display_name() -> String:
+	return slot.display_name if slot != null else name
+
+
+## Gives up the match.
+func resign() -> void:
+	if RTSMatch.current != null:
+		RTSMatch.current.defeat_player(self)
 
 
 ## True when [param other] is this player or on the same non-zero team.

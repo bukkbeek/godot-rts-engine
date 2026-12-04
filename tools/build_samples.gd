@@ -18,8 +18,12 @@ func _init() -> void:
 		_mats[name] = load(MAT + name + ".tres")
 	_build_templates()
 	_build_nature()
+	_build_ai_defaults()
 	_build_kingdom()
-	_build_sandbox()
+	_build_map("sandbox", "Sandbox", ADDON + "samples/sample_match_settings.tres",
+			[Vector3(-30, 0, 18), Vector3(30, 0, -18)], 62.0)
+	_build_map("skirmish_4p", "Skirmish4P", ADDON + "samples/sample_match_settings_4p.tres",
+			[Vector3(-42, 0, -42), Vector3(42, 0, -42), Vector3(-42, 0, 42), Vector3(42, 0, 42)], 78.0)
 	print("build_samples: done")
 	quit()
 
@@ -268,6 +272,15 @@ func _build_kingdom() -> void:
 	arrows.projectile_speed = 25.0
 	_save(arrows, SAMPLE + "weapons/tower_arrows.tres")
 
+	var bow := RTSWeaponData.new()
+	bow.display_name = "Bow"
+	bow.damage = 4.0
+	bow.damage_type = &"pierce"
+	bow.attack_range = 7.0
+	bow.cooldown = 2.0
+	bow.projectile_speed = 22.0
+	_save(bow, SAMPLE + "weapons/bow.tres")
+
 	# --- Techs (researched at buildings)
 	var wheelbarrow := RTSTechData.new()
 	wheelbarrow.id = &"wheelbarrow"
@@ -351,6 +364,20 @@ func _build_kingdom() -> void:
 	pikeman.move_speed = 3.8
 	pikeman.required_techs = [forging]
 
+	var archer := RTSUnitData.new()
+	archer.id = &"archer"
+	archer.display_name = "Archer"
+	archer.description = "Ranged infantry. Strong against light units, weak against heavy armor."
+	archer.tags = [&"infantry", &"ranged", &"military", &"human"]
+	archer.cost = _cost({&"wood": 30, &"gold": 30})
+	archer.build_time = 25.0
+	archer.max_health = 35.0
+	archer.armor_type = &"light"
+	archer.vision_range = 9.0
+	archer.radius = 0.4
+	archer.weapons = [bow]
+	archer.move_speed = 4.0
+
 	# --- Buildings
 	var town_center := RTSBuildingData.new()
 	town_center.id = &"town_center"
@@ -361,7 +388,7 @@ func _build_kingdom() -> void:
 	town_center.build_time = 150.0
 	town_center.max_health = 2400.0
 	town_center.armor_type = &"building"
-	town_center.armor = 3.0
+	town_center.armor = 1.0
 	town_center.vision_range = 12.0
 	town_center.radius = 2.4
 	town_center.weapons = [arrows]
@@ -399,6 +426,20 @@ func _build_kingdom() -> void:
 	barracks.radius = 1.8
 	barracks.footprint = Vector2i(3, 3)
 	barracks.trains = [spearman, pikeman]
+
+	var range_building := RTSBuildingData.new()
+	range_building.id = &"archery_range"
+	range_building.display_name = "Archery Range"
+	range_building.description = "Trains archers."
+	range_building.tags = [&"military"]
+	range_building.cost = _cost({&"wood": 150})
+	range_building.build_time = 50.0
+	range_building.max_health = 1200.0
+	range_building.armor_type = &"building"
+	range_building.vision_range = 6.0
+	range_building.radius = 1.8
+	range_building.footprint = Vector2i(3, 3)
+	range_building.trains = [archer]
 
 	var blacksmith := RTSBuildingData.new()
 	blacksmith.id = &"blacksmith"
@@ -468,6 +509,14 @@ func _build_kingdom() -> void:
 	_add_components(s, false)
 	pikeman.scene = _pack(s, SAMPLE + "units/pikeman.tscn")
 
+	s = _entity_root(ADDON + "core/rts_unit.gd", "Archer")
+	_human(s)
+	_mesh(s, "Hood", _sphere(0.2), "team_full", Vector3(0, 1.6, -0.03))
+	_mesh(s, "Bow", _cylinder(0.025, 1.3), "neutral_wood", Vector3(-0.34, 0.95, 0.1), Vector3(0, 0, 12))
+	_mesh(s, "Quiver", _cylinder(0.08, 0.55), "neutral_wood", Vector3(0.1, 1.05, -0.28), Vector3(-15, 0, 0))
+	_add_components(s, false)
+	archer.scene = _pack(s, SAMPLE + "units/archer.tscn")
+
 	s = _entity_root(ADDON + "core/rts_building.gd", "TownCenter")
 	_mesh(s, "Base", _box(Vector3(4.4, 0.4, 4.4)), "neutral_stone", Vector3(0, 0.2, 0))
 	_mesh(s, "Walls", _box(Vector3(4, 2.4, 4)), "neutral_stone", Vector3(0, 1.6, 0))
@@ -490,6 +539,17 @@ func _build_kingdom() -> void:
 	_mesh(s, "Flag", _box(Vector3(0.05, 0.5, 0.8)), "team_full", Vector3(1.3, 3.7, 1.75))
 	_add_components(s, true)
 	barracks.scene = _pack(s, SAMPLE + "buildings/barracks.tscn")
+
+	s = _entity_root(ADDON + "core/rts_building.gd", "ArcheryRange")
+	_mesh(s, "Floor", _box(Vector3(3.4, 0.2, 3.4)), "neutral_wood", Vector3(0, 0.1, 0))
+	_mesh(s, "BackWall", _box(Vector3(3.4, 1.6, 0.4)), "team_trim", Vector3(0, 0.9, -1.5))
+	_mesh(s, "Awning", _box(Vector3(3.4, 0.15, 1.6)), "team_full", Vector3(0, 1.75, -0.9))
+	for i in 2:
+		_mesh(s, "Post%d" % i, _cylinder(0.08, 1.7), "neutral_wood", Vector3(-1.5 + i * 3.0, 0.85, -0.2))
+	_mesh(s, "Target", _cylinder(0.45, 0.12), "neutral_field", Vector3(0.9, 0.7, 1.2), Vector3(90, 0, 0))
+	_mesh(s, "Bullseye", _cylinder(0.18, 0.14), "team_full", Vector3(0.9, 0.7, 1.2), Vector3(90, 0, 0))
+	_add_components(s, true)
+	range_building.scene = _pack(s, SAMPLE + "buildings/archery_range.tscn")
 
 	s = _entity_root(ADDON + "core/rts_building.gd", "Blacksmith")
 	_mesh(s, "Walls", _box(Vector3(3, 1.6, 3)), "neutral_stone", Vector3(0, 0.8, 0))
@@ -520,7 +580,7 @@ func _build_kingdom() -> void:
 
 	# Save data after scenes are assigned. Give every resource its path first so
 	# files reference each other externally instead of embedding copies.
-	var data_files := [[villager, "units/villager"], [spearman, "units/spearman"], [pikeman, "units/pikeman"],
+	var data_files := [[villager, "units/villager"], [spearman, "units/spearman"], [pikeman, "units/pikeman"], [archer, "units/archer"], [range_building, "buildings/archery_range"],
 			[town_center, "buildings/town_center"], [house, "buildings/house"], [barracks, "buildings/barracks"],
 			[blacksmith, "buildings/blacksmith"], [lumber, "buildings/storehouse"], [farm, "buildings/farm"]]
 	for pair in data_files:
@@ -533,31 +593,131 @@ func _build_kingdom() -> void:
 	faction.id = &"kingdom"
 	faction.display_name = "Kingdom"
 	faction.description = "Sample faction built from primitive meshes."
-	faction.units = [villager, spearman, pikeman]
-	faction.buildings = [town_center, house, farm, lumber, barracks, blacksmith]
+	faction.units = [villager, spearman, archer, pikeman]
+	faction.buildings = [town_center, house, farm, lumber, barracks, range_building, blacksmith]
 	faction.techs = [wheelbarrow, padded, forging]
 	faction.bonuses = [_modifier(&"max_health", RTSStatModifier.Operation.MULTIPLY, 1.1, [&"landmark"])]
 	faction.starting_entities = [town_center, villager, villager, villager, villager, villager]
+	faction.ai_profiles = _build_kingdom_ai(villager, spearman, archer, house, lumber, barracks, range_building, blacksmith, farm, wheelbarrow, padded)
 	_save(faction, SAMPLE + "kingdom_faction.tres")
 
-	# --- Sample match settings (2 players)
+	# --- Sample match settings
+	var common := func(settings: RTSMatchSettings) -> void:
+		settings.resource_types = [food, wood, gold, stone]
+		settings.palette = load(ADDON + "defaults/default_palette.tres")
+		settings.cap_rule = load(ADDON + "defaults/default_cap_rule.tres")
+		settings.damage_table = load(ADDON + "defaults/default_damage_table.tres")
+		settings.victory_conditions = [load(ADDON + "defaults/victory_conquest.tres")]
+		for level in ["easy", "normal", "hard", "expert"]:
+			settings.ai_difficulties.append(load(ADDON + "defaults/ai/difficulty_%s.tres" % level))
+
 	var settings := RTSMatchSettings.new()
-	settings.resource_types = [food, wood, gold, stone]
-	settings.palette = load(ADDON + "defaults/default_palette.tres")
-	settings.cap_rule = load(ADDON + "defaults/default_cap_rule.tres")
-	settings.damage_table = load(ADDON + "defaults/default_damage_table.tres")
-	var p1 := RTSPlayerSlot.new()
-	p1.display_name = "You"
-	p1.faction = faction
-	p1.color_index = 0
-	p1.controller = RTSPlayerSlot.Controller.HUMAN
-	var p2 := RTSPlayerSlot.new()
-	p2.display_name = "Computer"
-	p2.faction = faction
-	p2.color_index = 1
-	p2.controller = RTSPlayerSlot.Controller.COMPUTER
-	settings.players = [p1, p2]
+	common.call(settings)
+	settings.players = [
+		_slot("You", faction, 0, 0, RTSPlayerSlot.Controller.HUMAN),
+		_slot("Computer", faction, 1, 0, RTSPlayerSlot.Controller.COMPUTER),
+	]
 	_save(settings, ADDON + "samples/sample_match_settings.tres")
+
+	var four := RTSMatchSettings.new()
+	common.call(four)
+	four.players = [
+		_slot("You", faction, 0, 1, RTSPlayerSlot.Controller.HUMAN),
+		_slot("Ally", faction, 2, 1, RTSPlayerSlot.Controller.COMPUTER),
+		_slot("Enemy West", faction, 1, 2, RTSPlayerSlot.Controller.COMPUTER),
+		_slot("Enemy East", faction, 5, 2, RTSPlayerSlot.Controller.COMPUTER),
+	]
+	_save(four, ADDON + "samples/sample_match_settings_4p.tres")
+
+
+func _slot(display_name: String, faction: RTSFactionData, color: int, team: int, controller: RTSPlayerSlot.Controller) -> RTSPlayerSlot:
+	var slot := RTSPlayerSlot.new()
+	slot.display_name = display_name
+	slot.faction = faction
+	slot.color_index = color
+	slot.team = team
+	slot.controller = controller
+	return slot
+
+
+func _step(item: Resource, count := 1, min_workers := 0) -> RTSAIBuildStep:
+	var step := RTSAIBuildStep.new()
+	step.item = item
+	step.count = count
+	step.min_workers = min_workers
+	return step
+
+
+func _build_kingdom_ai(villager: RTSUnitData, spearman: RTSUnitData, archer: RTSUnitData, house: RTSBuildingData,
+		storehouse: RTSBuildingData, barracks: RTSBuildingData, range_building: RTSBuildingData,
+		blacksmith: RTSBuildingData, farm: RTSBuildingData, wheelbarrow: RTSTechData, padded: RTSTechData) -> Array[RTSAIProfile]:
+	var balanced := RTSAIProfile.new()
+	balanced.display_name = "Balanced"
+	balanced.description = "Steady economy, a mixed army and attacks once it has a solid force."
+	balanced.farm_building = farm
+	balanced.worker_target = 26
+	balanced.first_attack_size = 10
+	balanced.build_order = [_step(villager, 7), _step(house), _step(storehouse, 1, 7), _step(villager, 10),
+			_step(barracks), _step(house, 2), _step(villager, 14), _step(range_building), _step(wheelbarrow), _step(blacksmith)]
+	balanced.tech_priority = [wheelbarrow, padded]
+	_save(balanced, SAMPLE + "ai/balanced.tres")
+
+	var rush := RTSAIProfile.new()
+	rush.display_name = "Rusher"
+	rush.description = "Few workers, early barracks and constant pressure."
+	rush.farm_building = farm
+	rush.worker_target = 16
+	rush.gather_weights = {&"food": 0.5, &"wood": 0.35, &"gold": 0.15}
+	rush.first_attack_size = 5
+	rush.attack_growth = 1.1
+	rush.retreat_ratio = 0.2
+	rush.army_units = [spearman, archer]
+	rush.build_order = [_step(house), _step(barracks, 1, 6), _step(spearman, 3), _step(house, 2), _step(range_building)]
+	rush.scout_delay = 15.0
+	rush.research_all = false
+	rush.tech_priority = [padded]
+	_save(rush, SAMPLE + "ai/rusher.tres")
+
+	var boom := RTSAIProfile.new()
+	boom.display_name = "Boomer"
+	boom.description = "Builds a big economy first, then out-produces the enemy."
+	boom.farm_building = farm
+	boom.worker_target = 40
+	boom.first_attack_size = 18
+	boom.expand_bank = 450
+	boom.max_production_buildings = 4
+	boom.housing_margin = 6
+	boom.build_order = [_step(villager, 8), _step(house), _step(storehouse, 1, 8), _step(house, 2), _step(villager, 14),
+			_step(wheelbarrow), _step(villager, 20), _step(barracks), _step(range_building), _step(blacksmith)]
+	boom.tech_priority = [wheelbarrow, padded]
+	_save(boom, SAMPLE + "ai/boomer.tres")
+	return [balanced, rush, boom]
+
+
+func _build_ai_defaults() -> void:
+	var levels := {
+		"easy": {"name": "Easy", "think": 2.5, "gather": 0.7, "workers": 0.6, "army": 0.7, "attack": 600.0, "defends": false, "counters": false, "research": false, "omniscient": false},
+		"normal": {"name": "Normal", "think": 1.5, "gather": 1.0, "workers": 0.9, "army": 1.0, "attack": 330.0, "defends": true, "counters": false, "research": true, "omniscient": false},
+		"hard": {"name": "Hard", "think": 1.0, "gather": 1.0, "workers": 1.0, "army": 1.1, "attack": 200.0, "defends": true, "counters": true, "research": true, "omniscient": false},
+		"expert": {"name": "Expert", "think": 0.6, "gather": 1.2, "workers": 1.1, "army": 1.2, "attack": 150.0, "defends": true, "counters": true, "research": true, "omniscient": true},
+	}
+	for key: String in levels:
+		var values: Dictionary = levels[key]
+		var difficulty := RTSAIDifficulty.new()
+		difficulty.display_name = values["name"]
+		difficulty.think_interval = values["think"]
+		difficulty.gather_multiplier = values["gather"]
+		difficulty.worker_multiplier = values["workers"]
+		difficulty.army_multiplier = values["army"]
+		difficulty.first_attack_time = values["attack"]
+		difficulty.defends = values["defends"]
+		difficulty.uses_counters = values["counters"]
+		difficulty.researches = values["research"]
+		difficulty.omniscient = values["omniscient"]
+		_save(difficulty, ADDON + "defaults/ai/difficulty_%s.tres" % key)
+	var conquest := RTSEliminationCondition.new()
+	conquest.display_name = "Conquest"
+	_save(conquest, ADDON + "defaults/victory_conquest.tres")
 
 #endregion
 
@@ -575,9 +735,11 @@ func _place_nature(parent: Node3D, id: StringName, position: Vector3, yaw := 0.0
 	parent.add_child(node)
 
 
-func _build_sandbox() -> void:
+## Builds a playable map scene at samples/<file_name>/<file_name>.tscn with one base per entry in
+## [param bases]. Each base gets the same resources, rotated to face the map center.
+func _build_map(file_name: String, node_name: String, settings_path: String, bases: Array[Vector3], half: float) -> void:
 	var root := Node3D.new()
-	root.name = "Sandbox"
+	root.name = node_name
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -618,12 +780,12 @@ func _build_sandbox() -> void:
 	ground.add_to_group(&"rts_navigation_source", true)
 	root.add_child(ground)
 	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(130, 130)
+	ground_mesh.size = Vector2(half * 2.0 + 6.0, half * 2.0 + 6.0)
 	_mesh(ground, "Mesh", ground_mesh, "neutral_ground", Vector3.ZERO)
 	var shape := CollisionShape3D.new()
 	shape.name = "Shape"
 	var box := BoxShape3D.new()
-	box.size = Vector3(130, 1, 130)
+	box.size = Vector3(half * 2.0 + 6.0, 1, half * 2.0 + 6.0)
 	shape.shape = box
 	shape.position = Vector3(0, -0.5, 0)
 	ground.add_child(shape)
@@ -637,7 +799,6 @@ func _build_sandbox() -> void:
 	starts.name = "StartPoints"
 	root.add_child(starts)
 	var points: Array[Node3D] = []
-	var bases := [Vector3(-30, 0, 18), Vector3(30, 0, -18)]
 	for i in bases.size():
 		var marker := Marker3D.new()
 		marker.name = "Player%d" % (i + 1)
@@ -645,22 +806,25 @@ func _build_sandbox() -> void:
 		starts.add_child(marker)
 		points.append(marker)
 
-	# Nature: mirrored for fairness. Each base gets berries, gold, stone and a wood line.
+	# Nature: the same layout at every base, rotated so each base faces the center.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
+	var reference := atan2(bases[0].x, bases[0].z)
 	for i in bases.size():
 		var base: Vector3 = bases[i]
-		var mirror := 1.0 if i == 0 else -1.0
+		var turn := Basis(Vector3.UP, atan2(base.x, base.z) - reference)
+		var place := func(id: StringName, offset: Vector3, yaw := 0.0) -> void:
+			_place_nature(entities, id, base + turn * offset, yaw)
 		for b in 5:
-			_place_nature(entities, &"berry_bush", base + Vector3(-9 + b * 1.6, 0, -7 + (b % 2) * 1.4) * mirror)
+			place.call(&"berry_bush", Vector3(-9 + b * 1.6, 0, -7 + (b % 2) * 1.4))
 		for g in 3:
-			_place_nature(entities, &"gold_mine", base + Vector3(10 + g * 2.1, 0, 8 + (g % 2)) * mirror, rng.randf() * TAU)
+			place.call(&"gold_mine", Vector3(10 + g * 2.1, 0, 8 + (g % 2)), rng.randf() * TAU)
 		for t in 2:
-			_place_nature(entities, &"stone_mine", base + Vector3(-12 + t * 2.1, 0, 9) * mirror, rng.randf() * TAU)
+			place.call(&"stone_mine", Vector3(-12 + t * 2.1, 0, 9), rng.randf() * TAU)
 		for row in 3:
 			for t in 12:
 				var offset := Vector3(-16 + t * 1.5 + rng.randf_range(-0.3, 0.3), 0, -15 - row * 1.5 + rng.randf_range(-0.3, 0.3))
-				_place_nature(entities, &"tree", base + Vector3(offset.x, 0, offset.z) * mirror, rng.randf() * TAU)
+				place.call(&"tree", offset, rng.randf() * TAU)
 	# Center forest.
 	for t in 40:
 		var position := Vector3(rng.randf_range(-10, 10), 0, rng.randf_range(-6, 6))
@@ -671,10 +835,10 @@ func _build_sandbox() -> void:
 	rts_match.name = "Match"
 	rts_match.set_script(load(ADDON + "core/rts_match.gd"))
 	root.add_child(rts_match)
-	rts_match.settings = load(ADDON + "samples/sample_match_settings.tres")
+	rts_match.settings = load(settings_path)
 	rts_match.entities_root = entities
 	rts_match.start_points = points
-	rts_match.map_half_size = Vector2(62, 62)
+	rts_match.map_half_size = Vector2(half, half)
 
 	var rig := Node3D.new()
 	rig.name = "CameraRig"
@@ -687,7 +851,7 @@ func _build_sandbox() -> void:
 	camera.current = true
 	rig.add_child(camera)
 	rig.camera = camera
-	rig.bounds = Vector2(62, 62)
+	rig.bounds = Vector2(half, half)
 
 	var controller := Node.new()
 	controller.name = "PlayerController"
@@ -702,6 +866,6 @@ func _build_sandbox() -> void:
 	root.add_child(hud)
 	hud.controller = controller
 
-	_pack(root, ADDON + "samples/sandbox/sandbox.tscn")
+	_pack(root, ADDON + "samples/%s/%s.tscn" % [file_name, file_name])
 
 #endregion

@@ -18,6 +18,8 @@ extends Resource
 ## Entities spawned at the player's start position. Repeat an entry to spawn several.
 ## Buildings are placed first, at the start point; units are placed in front of them.
 @export var starting_entities: Array[RTSEntityData] = []
+## Personalities computer players of this faction can use (one is picked at random).
+@export var ai_profiles: Array[RTSAIProfile] = []
 
 
 ## True when [param data] is part of this faction's roster.
@@ -58,4 +60,9 @@ func get_validation_errors() -> PackedStringArray:
 		for tech in building.researches:
 			if tech != null and not techs.has(tech):
 				errors.append("Building '%s' researches '%s', which is not in faction '%s'." % [building.id, tech.id, id])
+	for profile in ai_profiles:
+		if profile == null:
+			errors.append("Faction '%s' has an empty AI profile slot." % id)
+		else:
+			errors.append_array(profile.get_validation_errors())
 	return errors

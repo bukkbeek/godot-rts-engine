@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/core/rts_unit.gd" id="1_bdmv7"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_cloth.tres" id="2_mytqn"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_skin.tres" id="3_ppk7i"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/team_full.tres" id="4_ugl5o"]
+[ext_resource type="Material" path="res://addons/rts_engine/materials/neutral_wood.tres" id="5_ab56x"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_health_component.gd" id="6_2l85h"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_selectable_component.gd" id="7_qur1a"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_team_color_component.gd" id="8_k7jb5"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_mover_component.gd" id="9_asn22"]
+[ext_resource type="Script" path="res://addons/rts_engine/components/rts_attack_component.gd" id="10_8ds1u"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_3i5vu"]
+radius = 0.28
+height = 1.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_2rrfr"]
+radius = 0.18
+height = 0.36
+
+[sub_resource type="SphereMesh" id="SphereMesh_iqo8v"]
+radius = 0.2
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_habcf"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 1.3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wl77e"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.55
+
+[node name="Archer" type="Node3D" unique_id=1373741180]
+script = ExtResource("1_bdmv7")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=263177593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+material_override = ExtResource("2_mytqn")
+mesh = SubResource("CapsuleMesh_3i5vu")
+
+[node name="Head" type="MeshInstance3D" parent="." unique_id=550348003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+material_override = ExtResource("3_ppk7i")
+mesh = SubResource("SphereMesh_2rrfr")
+
+[node name="Hood" type="MeshInstance3D" parent="." unique_id=1398932463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.03)
+material_override = ExtResource("4_ugl5o")
+mesh = SubResource("SphereMesh_iqo8v")
+
+[node name="Bow" type="MeshInstance3D" parent="." unique_id=340679182]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, -0.34, 0.95, 0.1)
+material_override = ExtResource("5_ab56x")
+mesh = SubResource("CylinderMesh_habcf")
+
+[node name="Quiver" type="MeshInstance3D" parent="." unique_id=367925185]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0.1, 1.05, -0.28)
+material_override = ExtResource("5_ab56x")
+mesh = SubResource("CylinderMesh_wl77e")
+
+[node name="Health" type="Node" parent="." unique_id=1195094955]
+script = ExtResource("6_2l85h")
+
+[node name="Selectable" type="Node" parent="." unique_id=1735890983]
+script = ExtResource("7_qur1a")
+
+[node name="TeamColor" type="Node" parent="." unique_id=897798304]
+script = ExtResource("8_k7jb5")
+
+[node name="Mover" type="Node" parent="." unique_id=195952573]
+script = ExtResource("9_asn22")
+
+[node name="Attack" type="Node" parent="." unique_id=336472073]
+script = ExtResource("10_8ds1u")

@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="RTSAIProfile" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_unit_data.gd" id="1_gib15"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_build_step.gd" id="2_a0cck"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/units/villager_data.tres" id="3_pyp56"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/house_data.tres" id="4_abx64"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/storehouse_data.tres" id="5_bfvw3"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/wheelbarrow.tres" id="6_1tv83"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/barracks_data.tres" id="7_tuosb"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/archery_range_data.tres" id="8_ccegi"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/blacksmith_data.tres" id="9_s5uo0"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/buildings/farm_data.tres" id="10_bqn32"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_profile.gd" id="11_j8qi8"]
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_tech_data.gd" id="12_ggf6v"]
+[ext_resource type="Resource" path="res://addons/rts_engine/samples/kingdom/techs/padded_armor.tres" id="13_3fqbx"]
+
+[sub_resource type="Resource" id="Resource_opyux"]
+script = ExtResource("2_a0cck")
+item = ExtResource("3_pyp56")
+count = 8
+
+[sub_resource type="Resource" id="Resource_1u1ge"]
+script = ExtResource("2_a0cck")
+item = ExtResource("4_abx64")
+
+[sub_resource type="Resource" id="Resource_7oibl"]
+script = ExtResource("2_a0cck")
+item = ExtResource("5_bfvw3")
+min_workers = 8
+
+[sub_resource type="Resource" id="Resource_mb8a6"]
+script = ExtResource("2_a0cck")
+item = ExtResource("4_abx64")
+count = 2
+
+[sub_resource type="Resource" id="Resource_gtn68"]
+script = ExtResource("2_a0cck")
+item = ExtResource("3_pyp56")
+count = 14
+
+[sub_resource type="Resource" id="Resource_3cxfs"]
+script = ExtResource("2_a0cck")
+item = ExtResource("6_1tv83")
+
+[sub_resource type="Resource" id="Resource_8jggl"]
+script = ExtResource("2_a0cck")
+item = ExtResource("3_pyp56")
+count = 20
+
+[sub_resource type="Resource" id="Resource_v3pyr"]
+script = ExtResource("2_a0cck")
+item = ExtResource("7_tuosb")
+
+[sub_resource type="Resource" id="Resource_e1ksu"]
+script = ExtResource("2_a0cck")
+item = ExtResource("8_ccegi")
+
+[sub_resource type="Resource" id="Resource_7tser"]
+script = ExtResource("2_a0cck")
+item = ExtResource("9_s5uo0")
+
+[resource]
+script = ExtResource("11_j8qi8")
+display_name = "Boomer"
+description = "Builds a big economy first, then out-produces the enemy."
+worker_target = 40
+farm_building = ExtResource("10_bqn32")
+build_order = Array[ExtResource("2_a0cck")]([SubResource("Resource_opyux"), SubResource("Resource_1u1ge"), SubResource("Resource_7oibl"), SubResource("Resource_mb8a6"), SubResource("Resource_gtn68"), SubResource("Resource_3cxfs"), SubResource("Resource_8jggl"), SubResource("Resource_v3pyr"), SubResource("Resource_e1ksu"), SubResource("Resource_7tser")])
+housing_margin = 6
+max_production_buildings = 4
+expand_bank = 450
+tech_priority = Array[ExtResource("12_ggf6v")]([ExtResource("6_1tv83"), ExtResource("13_3fqbx")])
+first_attack_size = 18

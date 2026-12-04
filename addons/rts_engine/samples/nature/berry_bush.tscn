@@ -31,43 +31,43 @@ height = 0.24
 radius = 0.12
 height = 0.24
 
-[node name="BerryBush" type="Node3D" unique_id=120320254]
+[node name="BerryBush" type="Node3D" unique_id=1964339898]
 script = ExtResource("1_kqh2s")
 
-[node name="Bush" type="MeshInstance3D" parent="." unique_id=552241958]
+[node name="Bush" type="MeshInstance3D" parent="." unique_id=959958162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 material_override = ExtResource("2_geryd")
 mesh = SubResource("SphereMesh_t2d4m")
 
-[node name="Berry0" type="MeshInstance3D" parent="." unique_id=773900384]
+[node name="Berry0" type="MeshInstance3D" parent="." unique_id=370962933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.75, 0)
 material_override = ExtResource("3_3sv7h")
 mesh = SubResource("SphereMesh_erpmx")
 
-[node name="Berry1" type="MeshInstance3D" parent="." unique_id=1850206858]
+[node name="Berry1" type="MeshInstance3D" parent="." unique_id=1684208007]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16995935, 0.75, 0.52308106)
 material_override = ExtResource("3_3sv7h")
 mesh = SubResource("SphereMesh_r215p")
 
-[node name="Berry2" type="MeshInstance3D" parent="." unique_id=392884523]
+[node name="Berry2" type="MeshInstance3D" parent="." unique_id=1735508278]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44495934, 0.75, 0.32328188)
 material_override = ExtResource("3_3sv7h")
 mesh = SubResource("SphereMesh_bva0x")
 
-[node name="Berry3" type="MeshInstance3D" parent="." unique_id=359308026]
+[node name="Berry3" type="MeshInstance3D" parent="." unique_id=1927535332]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44495934, 0.75, -0.32328188)
 material_override = ExtResource("3_3sv7h")
 mesh = SubResource("SphereMesh_8mwm5")
 
-[node name="Berry4" type="MeshInstance3D" parent="." unique_id=58773178]
+[node name="Berry4" type="MeshInstance3D" parent="." unique_id=1378863733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16995935, 0.75, -0.52308106)
 material_override = ExtResource("3_3sv7h")
 mesh = SubResource("SphereMesh_2ftv2")
 
-[node name="Selectable" type="Node" parent="." unique_id=288497151]
+[node name="Selectable" type="Node" parent="." unique_id=2060370969]
 script = ExtResource("4_352fo")
 
-[node name="ResourceSource" type="Node" parent="." unique_id=1007714360]
+[node name="ResourceSource" type="Node" parent="." unique_id=940400279]
 script = ExtResource("5_q3iux")
 resource = ExtResource("6_bn2uf")
 amount = 125

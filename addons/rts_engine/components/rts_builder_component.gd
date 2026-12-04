@@ -50,6 +50,11 @@ func stop_order() -> void:
 		_mover.stop()
 
 
+## The building this unit is constructing or repairing, or null.
+func get_target() -> RTSBuilding:
+	return _target if _order != null and is_instance_valid(_target) else null
+
+
 func is_working() -> bool:
 	return _working
 
@@ -65,10 +70,14 @@ func _physics_process(delta: float) -> void:
 		_finish()
 		return
 	if not _working:
-		if RTSMath.flat_distance(entity.global_position, _target.global_position) <= _reach_distance() + 0.2:
+		var distance := RTSMath.flat_distance(entity.global_position, _target.global_position)
+		# Also start when blocked close by (other builders in the way).
+		if distance <= _reach_distance() + 0.2 or (not _mover.moving and distance <= _reach_distance() + 1.5):
 			_working = true
 			_mover.stop()
 			_mover.face(_target.global_position)
+		elif not _mover.moving:
+			_mover.move_to(_target.global_position, _reach_distance())
 		return
 	var player := entity.get_player()
 	var build_time := player.get_stat(_target.data, &"build_time") if player != null else _target.data.build_time

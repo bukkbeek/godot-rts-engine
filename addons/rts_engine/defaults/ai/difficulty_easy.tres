@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RTSAIDifficulty" format=3]
+
+[ext_resource type="Script" path="res://addons/rts_engine/data/rts_ai_difficulty.gd" id="1_v4wxd"]
+
+[resource]
+script = ExtResource("1_v4wxd")
+display_name = "Easy"
+think_interval = 2.5
+gather_multiplier = 0.7
+worker_multiplier = 0.6
+army_multiplier = 0.7
+first_attack_time = 600.0
+defends = false
+uses_counters = false
+researches = false

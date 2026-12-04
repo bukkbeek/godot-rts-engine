@@ -6,10 +6,10 @@
 script = ExtResource("1_script")
 multipliers = Dictionary[StringName, Dictionary]({
 &"melee": {
-&"building": 0.25
+&"building": 0.6
 },
 &"pierce": {
-&"building": 0.1,
+&"building": 0.15,
 &"heavy": 0.6
 },
 &"siege": {

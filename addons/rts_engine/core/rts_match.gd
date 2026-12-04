@@ -9,6 +9,9 @@ extends Node
 signal match_started
 signal entity_added(entity: RTSEntity)
 signal entity_removed(entity: RTSEntity)
+signal player_defeated(player: RTSPlayer)
+## Emitted once when only allied players remain. [param winners] may be empty (draw).
+signal match_ended(winners: Array[RTSPlayer])
 
 ## The running match, or null.
 static var current: RTSMatch
@@ -23,13 +26,26 @@ static var current: RTSMatch
 ## Half the playable size in meters (x, z), centered on the origin. Used for
 ## placement checks, the camera and the minimap.
 @export var map_half_size: Vector2 = Vector2(60, 60)
+## Add an [RTSAIController] for every computer player when the match starts.
+@export var create_ai: bool = true
+## Grid size for building placement (meters).
+@export var placement_grid: float = 1.0
+## Seconds between victory checks.
+@export var victory_check_interval: float = 0.5
 
 var players: Array[RTSPlayer] = []
 var started: bool = false
+var ended: bool = false
+var winners: Array[RTSPlayer] = []
+## Seconds since the match started (scaled by Engine.time_scale).
+var elapsed: float = 0.0
+## Computer players' controllers, by player id.
+var ai_controllers: Dictionary[int, RTSAIController] = {}
 ## Spatial index of all registered entities.
 var grid := RTSSpatialGrid.new(8.0)
 
 var _entities: Array[RTSEntity] = []
+var _victory_timer: float = 0.0
 
 
 func _enter_tree() -> void:
@@ -73,7 +89,153 @@ func _start() -> void:
 	started = true
 	if spawn_starting_entities:
 		_spawn_all_starting_entities()
+	if create_ai:
+		_create_ai_controllers()
 	match_started.emit()
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint() or not started or ended:
+		return
+	elapsed += delta
+	_victory_timer -= delta
+	if _victory_timer <= 0.0:
+		_victory_timer = victory_check_interval
+		check_victory()
+
+
+func _create_ai_controllers() -> void:
+	for player in players:
+		if player.is_computer() and not ai_controllers.has(player.player_id):
+			var ai := RTSAIController.new()
+			ai.player_id = player.player_id
+			add_child(ai)
+
+
+## Start position of [param player_id], or the origin.
+func get_start_position(player_id: int) -> Vector3:
+	if player_id >= 0 and player_id < start_points.size() and start_points[player_id] != null:
+		return start_points[player_id].global_position
+	return Vector3.ZERO
+
+
+#region Victory
+
+## Checks [member RTSMatchSettings.victory_conditions] for every player and ends the
+## match when only allies remain. Called automatically; call it yourself after
+## scripted changes if you need an immediate result.
+func check_victory() -> void:
+	if ended or settings == null:
+		return
+	if not settings.victory_conditions.is_empty():
+		for player in players:
+			if player.is_defeated or not player.has_owned_entities:
+				continue
+			for condition in settings.victory_conditions:
+				if condition != null and condition.is_defeated(player, self):
+					defeat_player(player)
+					break
+	var alive := get_alive_players()
+	if alive.is_empty():
+		end_match([])
+		return
+	for player in alive:
+		for other in alive:
+			if not player.is_ally(other):
+				return
+	if alive.size() < players.size():
+		end_match(alive)
+
+
+## Players who have not been defeated.
+func get_alive_players() -> Array[RTSPlayer]:
+	var result: Array[RTSPlayer] = []
+	for player in players:
+		if not player.is_defeated:
+			result.append(player)
+	return result
+
+
+## Marks [param player] defeated (and removes their entities if the settings say so).
+func defeat_player(player: RTSPlayer) -> void:
+	if player == null or player.is_defeated:
+		return
+	player.is_defeated = true
+	if ai_controllers.has(player.player_id):
+		ai_controllers[player.player_id].set_active(false)
+	if settings != null and settings.remove_defeated_entities:
+		for entity in player.get_entities():
+			if is_instance_valid(entity):
+				entity.destroy()
+	player.defeated.emit()
+	player_defeated.emit(player)
+	if started:
+		check_victory.call_deferred()
+
+
+## Ends the match. Usually called by [method check_victory].
+func end_match(winning_players: Array[RTSPlayer]) -> void:
+	if ended:
+		return
+	ended = true
+	winners = winning_players
+	for ai: RTSAIController in ai_controllers.values():
+		ai.set_active(false)
+	match_ended.emit(winners)
+
+#endregion
+
+
+#region Building placement
+
+## Snaps a world point to the placement grid for [param data]'s footprint.
+func snap_position(point: Vector3, data: RTSBuildingData) -> Vector3:
+	return Vector3(_snap_axis(point.x, data.footprint.x), 0.0, _snap_axis(point.z, data.footprint.y))
+
+
+func _snap_axis(value: float, cells: int) -> float:
+	if cells % 2 == 1:
+		return (floorf(value / placement_grid) + 0.5) * placement_grid
+	return roundf(value / placement_grid) * placement_grid
+
+
+## Returns "" if [param player_id] can place [param data] at [param position], else an
+## error code: "not_owned", "locked", "building_cap", "cannot_afford" or "blocked".
+func get_placement_error(player_id: int, data: RTSBuildingData, position: Vector3) -> String:
+	var player := get_player(player_id)
+	if player == null or data == null:
+		return "not_owned"
+	if not player.is_unlocked(data):
+		return "locked"
+	if not player.can_add_building():
+		return "building_cap"
+	if not player.can_afford(data.cost):
+		return "cannot_afford"
+	return get_space_error(data, position)
+
+
+## Returns "" if the ground at [param position] is free for [param data], else "blocked".
+## [param clearance] adds extra empty space around the building (the AI uses it to leave paths).
+func get_space_error(data: RTSBuildingData, position: Vector3, clearance: float = 0.0) -> String:
+	if absf(position.x) > map_half_size.x - data.radius or absf(position.z) > map_half_size.y - data.radius:
+		return "blocked"
+	for other in grid.query(position, data.radius + clearance + 6.0):
+		if other is RTSUnit:
+			continue
+		if RTSMath.flat_distance(other.global_position, position) < other.data.radius + data.radius * 0.9 + clearance:
+			return "blocked"
+	return ""
+
+
+## Spends the cost and spawns a foundation of [param data] for [param player_id].
+## Returns null (and spends nothing) if [method get_placement_error] fails.
+func place_building(player_id: int, data: RTSBuildingData, position: Vector3, yaw: float = 0.0) -> RTSBuilding:
+	if get_placement_error(player_id, data, position) != "":
+		return null
+	get_player(player_id).spend(data.cost)
+	return spawn_entity(data, player_id, position, yaw, null, false) as RTSBuilding
+
+#endregion
 
 
 ## Returns the player with [param player_id], or null (e.g. -1 = neutral).

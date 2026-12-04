@@ -13,6 +13,9 @@ enum State { IDLE, TO_SOURCE, GATHERING, TO_DROP_OFF }
 ## How far to look for a new source when the current one runs out (meters).
 @export var search_radius: float = 20.0
 
+## Extra distance accepted when the unit is blocked next to its target (meters).
+const BLOCKED_SLACK := 1.5
+
 var state: State = State.IDLE
 var carried_resource: StringName = &""
 var carried_amount: int = 0
@@ -39,6 +42,16 @@ func can_gather(resource_id: StringName) -> bool:
 		if res != null and res.id == resource_id:
 			return true
 	return false
+
+
+## The resource this unit is working on, or &"" when it has no gather order.
+func get_work_resource() -> StringName:
+	return _resource_id if _order != null else &""
+
+
+## The source being gathered, or null.
+func get_source() -> RTSEntity:
+	return _source if _order != null and is_instance_valid(_source) else null
 
 
 func can_handle_order(order: RTSOrder) -> bool:
@@ -78,17 +91,21 @@ func _physics_process(delta: float) -> void:
 		State.TO_SOURCE:
 			if not _source_valid():
 				_find_next_source()
-			elif _in_reach(_source):
+			elif _arrived_at(_source):
 				state = State.GATHERING
 				_mover.stop()
 				_mover.face(_source.global_position)
+			elif not _mover.moving:
+				_go_to_source()
 		State.GATHERING:
 			_gather(delta)
 		State.TO_DROP_OFF:
 			if _drop_off == null or _drop_off.is_removed():
 				_go_to_drop_off()
-			elif _in_reach(_drop_off):
+			elif _arrived_at(_drop_off):
 				_deposit()
+			elif not _mover.moving:
+				_mover.move_to(_drop_off.global_position, _reach_distance(_drop_off))
 		State.IDLE:
 			_retry_timer -= delta
 			if _retry_timer <= 0.0:
@@ -179,6 +196,14 @@ func _reach_distance(target: RTSEntity) -> float:
 
 func _in_reach(target: RTSEntity) -> bool:
 	return RTSMath.flat_distance(entity.global_position, target.global_position) <= _reach_distance(target) + 0.15
+
+
+## In reach, or stopped close by because other units block the way.
+func _arrived_at(target: RTSEntity) -> bool:
+	if _in_reach(target):
+		return true
+	return not _mover.moving and RTSMath.flat_distance(entity.global_position, target.global_position) \
+			<= _reach_distance(target) + BLOCKED_SLACK
 
 
 func _set_carried(resource_id: StringName, amount: int) -> void:
