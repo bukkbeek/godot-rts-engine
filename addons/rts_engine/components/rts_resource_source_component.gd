@@ -22,6 +22,15 @@ func _entity_ready() -> void:
 	add_to_group(&"rts_resource_sources")
 
 
+func save_state(_saver: RTSSaveGame) -> Dictionary:
+	return {"amount": amount}
+
+
+func load_state(state: Dictionary, _saver: RTSSaveGame) -> void:
+	amount = state.get("amount", amount)
+	amount_changed.emit(amount)
+
+
 func resource_id() -> StringName:
 	return resource.id if resource != null else &""
 

@@ -32,6 +32,16 @@ func _entity_owner_changed() -> void:
 	_on_tech_researched(null)
 
 
+func save_state(_saver: RTSSaveGame) -> Dictionary:
+	return {"health": current_health}
+
+
+func load_state(state: Dictionary, _saver: RTSSaveGame) -> void:
+	max_health = maxf(entity.get_stat(&"max_health"), 1.0)
+	current_health = clampf(state.get("health", current_health), 0.0, max_health)
+	health_changed.emit(current_health, max_health)
+
+
 ## Applies damage after the damage table and armor. Returns the damage dealt.
 func take_damage(amount: float, damage_type: StringName = &"", source: RTSEntity = null) -> float:
 	if is_dead():

@@ -44,6 +44,14 @@ func _entity_ready() -> void:
 		stance = Stance.STAND_GROUND if stance == Stance.AGGRESSIVE else stance
 
 
+func save_state(_saver: RTSSaveGame) -> Dictionary:
+	return {"stance": stance}
+
+
+func load_state(state: Dictionary, _saver: RTSSaveGame) -> void:
+	stance = state.get("stance", stance)
+
+
 func can_attack() -> bool:
 	return weapon != null
 

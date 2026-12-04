@@ -50,7 +50,7 @@ Trees, mines and berry bushes are ordinary entity scenes with an `RTSResourceSou
 | Minimap: right click | Send the selected units there |
 | R T Y U I / F G H J K / Z X C V B | Command card buttons, by position (top row, middle row, bottom row). The letter shows in each button's corner. Rebind `rts_card_0` to `rts_card_14` in the Input Map |
 | Right click an own town center or tower | Garrison the selected units (each adds an arrow); any order or the Ungarrison button lets them out |
-| F10 or the Menu button | Pause menu: game speed, restart, back to the main menu |
+| F10 or the Menu button | Pause menu: game speed, save, load, restart, back to the main menu |
 | P or Pause | Pause or resume |
 | + / - | Faster or slower game speed (0.5x to 3x) |
 
@@ -166,6 +166,27 @@ Useful signals:
 - `RTSMatch`: `match_started`, `entity_added`, `entity_removed`
 - `RTSProductionComponent`: `queue_changed`, `item_started`, `item_completed`, `blocked`
 - `RTSHealthComponent`: `health_changed`, `damaged`, `died`
+
+### Saving and loading
+
+The pause menu's **Save game** writes a quick save to `user://saves/quicksave`; **Load game** (and **Load saved game** in the skirmish menu) brings it back. From code:
+
+```gdscript
+RTSSaveGame.save_match(RTSMatch.current, "slot1")
+RTSSaveGame.load_match(get_tree(), "slot1")
+```
+
+A custom component keeps its state across a save by overriding two functions:
+
+```gdscript
+func save_state(_saver: RTSSaveGame) -> Dictionary:
+    return {"charge": charge}
+
+func load_state(state: Dictionary, _saver: RTSSaveGame) -> void:
+    charge = state.get("charge", 0.0)
+```
+
+To save a reference to another entity, store `saver.entity_index(entity)` and read it back with `saver.entity_at(index)`.
 
 ## 9. Placing entities by hand
 

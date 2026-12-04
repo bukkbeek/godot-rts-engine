@@ -233,6 +233,15 @@ In-house icons, rendered from the same primitive scenes the game uses, so the HU
 - Player: right-click an own building that has room (after the gather and build checks); the Ungarrison button on the building's command card. AI: with `profile.shelter_workers`, workers near a raid of 2 or more enemies that outnumber the defenders shelter in buildings within reach, and come out when the threat is gone or after 40 s (then 30 s before sheltering again). Garrisoned units are left out of `ai.workers` and `ai.army`.
 - Samples: Town Center (15) and Watch Tower (5), units tagged `human` only.
 
+### 3.4.14 Save and load (`RTSSaveGame`)
+
+- A save is two files in `user://saves/`: `<name>.rtssave` (the state, a Dictionary written with `var_to_str`, so it is readable text) and `<name>.settings.tres` (a copy of the match settings). `RTSSaveGame.VERSION` is stored; newer saves are refused.
+- `save_match(rts, name)` captures: map scene path, `elapsed`, per player resources, researched techs (by resource path), defeat, and the bot's build order step, attack waves and profile; per entity its data path, owner, position, yaw, construction state, garrison and orders. Links between entities (order targets, rally targets, garrisons) are saved as indices into the saved entity list (`entity_index`, `entity_at`). The explored fog is a PNG buffer.
+- Components save their own state through the virtual pair `RTSComponent.save_state(saver) -> Dictionary` and `load_state(state, saver)`, keyed by the component's node name. Implemented by health, production (queue, progress, rally; a started unit reserves its population again), resource source (amount left), gatherer (carried load) and attack (stance). A custom component adds its state the same way.
+- `load_match(tree, name)` instantiates the saved map, frees the map's own entities (trees, mines, placed buildings: the save has them all), sets `settings`, `spawn_starting_entities = false` and `RTSMatch.restore_state`, then swaps the scene in. `RTSMatch._start()` calls `apply()` (spawn everything, then components, garrisons, orders, defeat, fog), creates the bots and then calls `apply_ai()`.
+- Not saved: selection, control groups, camera, projectiles in flight and the bots' short-lived plans (they re-plan within a second).
+- UI: the pause menu has **Save game** and **Load game** (one quick-save slot, `RTSHud.QUICK_SAVE`); the skirmish menu has **Load saved game**.
+
 ### 3.5 Team color
 
 `shaders/team_color.gdshader` takes `base_color`, `team_tint` (0 to 1) and an optional `team_mask` texture, plus `instance uniform team_color`. The component sets `team_color` per instance, so **one material is shared by all players** and still batches. Instance uniforms are not color-converted automatically, so the shader linearizes the sRGB value itself.
@@ -279,7 +288,7 @@ Shared materials are in `materials/`:
 | 2. Playable core slice | RTS camera (WASD, edge pan, zoom, rotate), box and click selection, control groups, command queue, NavigationServer3D movement and formations, gathering and drop-off, building placement (ghost, grid, validity) and construction, combat, resource nodes (trees, mines, berries), HUD (flat, sharp-edged, 1080p) generated from Resources | **Done** |
 | 3. Computer bots and full matches | Modular AI (economy, build orders, military, scouting), personalities and difficulty as Resources, 2 to 4 players with teams, win conditions, end screen, 4-player sample map | **Done** |
 | 4. Scale and end-user tooling | Fog of war (the AI already only acts on what it has seen), minimap, performance pass (300 units plus 300 buildings at 60 fps: spatial grid, time-sliced AI, caches, LOD), editor creation wizard and validation dock, docs | **Done** |
-| 5. Polish | Skirmish setup menu and match flow, pause menu and game speed, a siege unit and workshop, watch towers, bots that use siege and stone (towers, extra town centers), garrison, icon renderer, command hotkeys, save and load, docs | In progress |
+| 5. Polish | Skirmish setup menu and match flow, pause menu and game speed, a siege unit and workshop, watch towers, bots that use siege and stone (towers, extra town centers), garrison, icon renderer, command hotkeys, save and load, docs | **Done** |
 
 ## 6. Open questions
 

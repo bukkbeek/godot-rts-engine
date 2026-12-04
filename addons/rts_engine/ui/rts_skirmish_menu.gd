@@ -195,6 +195,14 @@ func _build() -> void:
 	quit.custom_minimum_size = Vector2(140, 48)
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	footer.add_child(quit)
+	var load_button := Button.new()
+	load_button.name = "LoadGame"
+	load_button.text = "Load saved game"
+	load_button.custom_minimum_size = Vector2(200, 48)
+	load_button.disabled = not RTSSaveGame.has_save(RTSHud.QUICK_SAVE)
+	load_button.tooltip_text = "Continue the match saved from the pause menu."
+	load_button.pressed.connect(func() -> void: RTSSaveGame.load_match(get_tree(), RTSHud.QUICK_SAVE))
+	footer.add_child(load_button)
 	_error_label = Label.new()
 	_error_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_error_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

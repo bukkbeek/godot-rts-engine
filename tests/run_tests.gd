@@ -47,6 +47,7 @@ func _run() -> void:
 	await _test_garrison()
 	await _test_icons()
 	await _test_card_hotkeys()
+	await _test_save_load()
 	print("")
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -963,6 +964,87 @@ func _test_card_hotkeys() -> void:
 		_check(controller.mode == RTSPlayerController.Mode.PLACE_BUILDING and controller.placing == house, "the hotkey starts placing a house")
 		controller.cancel_mode()
 	await _stop_sandbox(sandbox)
+
+
+func _test_save_load() -> void:
+	_begin("save and load a match")
+	var sandbox := await _start_sandbox(true)
+	current_scene = sandbox
+	var rts_match := RTSMatch.current
+	var p0 := rts_match.get_player(0)
+	p0.add_resource(&"wood", 321)
+	p0.add_tech(load(SAMPLE + "techs/wheelbarrow.tres"))
+	var tc := _find_entity(rts_match, 0, &"town_center") as RTSBuilding
+	rts_match.spawn_entity(load(SAMPLE + "buildings/house_data.tres"), 0, tc.global_position + Vector3(-10, 0, -8))
+	var production := tc.get_component(RTSProductionComponent) as RTSProductionComponent
+	production.enqueue(load(SAMPLE + "units/villager_data.tres"))
+	production.enqueue(load(SAMPLE + "units/villager_data.tres"))
+	production.rally_point = tc.global_position + Vector3(10, 0, 4)
+	var villagers: Array[RTSUnit] = []
+	for entity in rts_match.get_entities(0):
+		if entity.data.id == &"villager":
+			villagers.append(entity as RTSUnit)
+	tc.garrison_unit(villagers[0])
+	var walker := villagers[1]
+	walker.global_position = tc.global_position + Vector3(-9, 0, 9)
+	(walker.get_component(RTSHealthComponent) as RTSHealthComponent).take_damage(7.0)
+	walker.issue(RTSOrder.move(tc.global_position + Vector3(-20, 0, 20)))
+	await _simulate(3.0)
+	var before := {
+		"elapsed": rts_match.elapsed,
+		"wood": p0.get_resource(&"wood"),
+		"food": p0.get_resource(&"food"),
+		"entities": rts_match.get_entities().size(),
+		"p1_entities": rts_match.get_entities(1).size(),
+		"population": p0.population_used,
+		"queue": production.get_queue().size(),
+		"progress": production.get_progress_ratio(),
+		"walker_pos": walker.global_position,
+		"walker_hp": (walker.get_component(RTSHealthComponent) as RTSHealthComponent).current_health,
+		"garrison": tc.garrison.size(),
+		"ai_step": rts_match.ai_controllers[1].builder.step_index,
+	}
+	_check_eq(RTSSaveGame.save_match(rts_match, "selftest"), OK, "saved")
+	_check(RTSSaveGame.has_save("selftest"), "save files exist")
+	var loaded := RTSSaveGame.load_match(self, "selftest")
+	_check(loaded != null, "load starts")
+	for i in 4:
+		await process_frame
+	var restored := RTSMatch.current
+	_check(restored != null and restored != rts_match and current_scene == loaded, "the saved match replaces the running one")
+	if restored == null or restored == rts_match:
+		return
+	var r0 := restored.get_player(0)
+	var rtc := _find_entity(restored, 0, &"town_center") as RTSBuilding
+	var rproduction := rtc.get_component(RTSProductionComponent) as RTSProductionComponent
+	_check(absf(restored.elapsed - before["elapsed"]) < 0.5, "time restored")
+	_check_eq(r0.get_resource(&"wood"), before["wood"], "wood restored")
+	_check_eq(r0.get_resource(&"food"), before["food"], "food restored")
+	_check(r0.has_tech_id(&"wheelbarrow"), "tech restored")
+	_check_eq(restored.get_entities().size(), before["entities"], "same number of entities")
+	_check_eq(restored.get_entities(1).size(), before["p1_entities"], "same enemy entities")
+	_check_eq(r0.population_used, before["population"], "population restored")
+	_check_eq(rproduction.get_queue().size(), before["queue"], "production queue restored")
+	_check(absf(rproduction.get_progress_ratio() - before["progress"]) < 0.05, "production progress restored")
+	_check(rproduction.rally_point is Vector3, "rally point restored")
+	_check_eq(rtc.garrison.size(), before["garrison"], "garrison restored")
+	var rwalker: RTSUnit = null
+	for entity in restored.get_entities(0):
+		if entity is RTSUnit and entity.global_position.distance_to(before["walker_pos"]) < 0.3:
+			rwalker = entity
+	_check(rwalker != null, "units keep their place")
+	if rwalker != null:
+		_check_eq((rwalker.get_component(RTSHealthComponent) as RTSHealthComponent).current_health, before["walker_hp"], "health restored")
+		_check(rwalker.current_order != null and rwalker.current_order.type == RTSOrder.Type.MOVE, "orders restored")
+	_check_eq(restored.ai_controllers[1].builder.step_index, before["ai_step"], "bot progress restored")
+	_check(before["progress"] > 0.05, "training had started before the save")
+	await _simulate(20.0)
+	_check_eq(rproduction.get_queue().size(), before["queue"] - 1, "the restored queue keeps training")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(RTSSaveGame.save_path("selftest")))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(RTSSaveGame.settings_path("selftest")))
+	current_scene.queue_free()
+	current_scene = null
+	await process_frame
 
 
 func _remove_folder(path: String) -> void:

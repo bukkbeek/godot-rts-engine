@@ -43,6 +43,8 @@ var elapsed: float = 0.0
 var fog: RTSFogOfWar
 ## Computer players' controllers, by player id.
 var ai_controllers: Dictionary[int, RTSAIController] = {}
+## A saved game to rebuild when the match starts (set by [method RTSSaveGame.load_match]).
+var restore_state: Dictionary = {}
 ## Spatial index of all registered entities.
 var grid := RTSSpatialGrid.new(8.0)
 
@@ -89,10 +91,16 @@ func _start() -> void:
 	if started:
 		return
 	started = true
-	if spawn_starting_entities:
+	var saver: RTSSaveGame = null
+	if not restore_state.is_empty():
+		saver = RTSSaveGame.new()
+		saver.apply(self, restore_state)
+	elif spawn_starting_entities:
 		_spawn_all_starting_entities()
 	if create_ai:
 		_create_ai_controllers()
+	if saver != null:
+		saver.apply_ai(self, restore_state)
 	match_started.emit()
 
 

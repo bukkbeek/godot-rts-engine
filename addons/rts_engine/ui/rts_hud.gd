@@ -19,6 +19,8 @@ const MINIMAP_SIZE := 220.0
 const COMMAND_ICON_FOLDER := "res://addons/rts_engine/defaults/icons/"
 ## Game speeds the player can pick (Engine.time_scale).
 const SPEEDS: Array[float] = [0.5, 1.0, 1.5, 2.0, 3.0]
+## Save slot used by the pause menu's Save game and Load game.
+const QUICK_SAVE := "quicksave"
 
 ## The minimap in the bottom-left corner.
 var minimap: RTSMinimap
@@ -272,6 +274,14 @@ func show_end_screen(winners: Array[RTSPlayer]) -> void:
 
 
 func _on_end_action(action: StringName) -> void:
+	if action == &"save":
+		var error := RTSSaveGame.save_match(RTSMatch.current, QUICK_SAVE)
+		show_notice("Game saved" if error == OK else "Could not save (%s)" % error_string(error))
+		_close_pause_menu()
+		return
+	if action == &"load":
+		RTSSaveGame.load_match(get_tree(), QUICK_SAVE)
+		return
 	if action == &"close":
 		if _end_panel != null:
 			_end_panel.queue_free()
@@ -846,9 +856,14 @@ func _open_pause_menu() -> void:
 	hint.add_theme_font_size_override(&"font_size", RTSTheme.FONT_SIZE_SMALL)
 	hint.add_theme_color_override(&"font_color", RTSTheme.TEXT_DIM)
 	column.add_child(hint)
-	for entry: Array in [["Resume", &"close"], ["Restart", &"restart"], [_leave_text(), &"quit"]]:
+	for entry: Array in [["Resume", &"close"], ["Save game", &"save"], ["Load game", &"load"], ["Restart", &"restart"], [_leave_text(), &"quit"]]:
 		var button := Button.new()
 		button.text = entry[0]
+		button.name = String(entry[1]).capitalize()
+		if entry[1] == &"load":
+			button.disabled = not RTSSaveGame.has_save(QUICK_SAVE)
+		if entry[1] == &"save":
+			button.disabled = RTSMatch.current == null or RTSMatch.current.ended
 		button.custom_minimum_size = Vector2(0, 44)
 		button.add_theme_font_size_override(&"font_size", RTSTheme.FONT_SIZE)
 		var action: StringName = entry[1]

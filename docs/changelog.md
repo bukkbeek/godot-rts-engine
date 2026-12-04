@@ -2,7 +2,7 @@
 
 All notable changes are listed here, newest first. Every commit adds an entry.
 
-## 0.5.0 (in progress): Step 5, polish
+## 0.5.0: Step 5, polish
 
 ### Added
 - Skirmish menu (`RTSSkirmishMenu`, the new main scene `samples/menu/skirmish_menu.tscn`): choose a map with a start-point preview, 2 to 4 players with name, human or computer, faction, color, team and difficulty, plus fog of war and game speed. `RTSMapInfo` describes a map; the samples are Riverside and Four Corners.
@@ -19,6 +19,9 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 - Icons: `RTSIconRenderer` renders a picture of every unit, building and tech from its own primitive scene (techs get `icon_scene`), plus command icons. One button in the RTS dock's new **Icons** tab, or `tools/render_icons.gd`. The command card, production queue and selection panel show the icons. All sample content has icons.
 
 - Command card hotkeys: every slot has a key by position (`R T Y U I`, `F G H J K`, `Z X C V B`), shown in the button corner and the tooltip. Rebindable as `rts_card_0` to `rts_card_14`.
+
+- Save and load: `RTSSaveGame` saves the whole match (resources, techs, every entity with health, construction, production queue, carried load, orders and garrison, resource amounts, explored fog, the bots' progress) to `user://saves/`. Save game and Load game in the pause menu, Load saved game in the skirmish menu. Components add their own state with `save_state` and `load_state`.
+- Tests: save and load round trip (276 checks).
 
 ### Changed
 - The human can sit in any seat: the player controller, fog of war and camera follow `RTSMatch.get_local_player_id()` by default (`player_id` and `viewer_player_id` default to -1). The camera starts at the local player's base facing the map center.

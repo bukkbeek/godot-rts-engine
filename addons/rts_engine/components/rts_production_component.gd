@@ -112,6 +112,33 @@ func advance(delta: float) -> void:
 		_complete(item)
 
 
+func save_state(saver: RTSSaveGame) -> Dictionary:
+	var items: Array[String] = []
+	for item in _queue:
+		items.append(item.resource_path)
+	return {"queue": items, "progress": _progress, "started": _started,
+			"rally": rally_point, "rally_target": saver.entity_index(rally_target)}
+
+
+func load_state(state: Dictionary, saver: RTSSaveGame) -> void:
+	_queue.clear()
+	var player := entity.get_player()
+	for path: String in state.get("queue", []):
+		var item := load(path) if ResourceLoader.exists(path) else null
+		if item == null:
+			continue
+		_queue.append(item)
+		if item is RTSTechData and player != null:
+			player.set_tech_in_progress(item, true)
+	_started = state.get("started", false) and not _queue.is_empty()
+	_progress = state.get("progress", 0.0)
+	if _started and _queue[0] is RTSUnitData and player != null:
+		player.reserve_population((_queue[0] as RTSUnitData).population_cost)
+	rally_point = state.get("rally", null)
+	rally_target = saver.entity_at(state.get("rally_target", -1))
+	queue_changed.emit()
+
+
 func get_queue() -> Array[Resource]:
 	return _queue.duplicate()
 

@@ -38,3 +38,16 @@ func start_order(_order: RTSOrder) -> void:
 ## Stops whatever order this component is executing.
 func stop_order() -> void:
 	pass
+
+
+## State to keep in a saved game (see [RTSSaveGame]). Use plain values: numbers,
+## strings, vectors, arrays, dictionaries. Refer to another entity with
+## [code]saver.entity_index(other)[/code] and to a resource with its path.
+func save_state(_saver: RTSSaveGame) -> Dictionary:
+	return {}
+
+
+## Restores what [method save_state] returned. Runs after every entity of the save
+## exists, so [code]saver.entity_at(index)[/code] works.
+func load_state(_state: Dictionary, _saver: RTSSaveGame) -> void:
+	pass
