@@ -13,7 +13,7 @@ A **faction** (`RTSFactionData`) lists the units, buildings and techs a player c
 
 ## 1. Setup
 
-1. Copy `addons/rts_engine/` into your Godot 4.7 project.
+1. Copy `addons/rts_engine/` into your Godot 4.8 project.
 2. Enable **RTS Engine** in **Project Settings > Plugins**.
 3. Open `addons/rts_engine/samples/menu/skirmish_menu.tscn` and press **F6** to set up and play a match, or open a map such as `samples/sandbox/sandbox.tscn` and press **F6** to play it straight away.
 
@@ -62,6 +62,7 @@ Trees, mines and berry bushes are ordinary entity scenes with an `RTSResourceSou
 | F10 or the Menu button | Pause menu: game speed, save, load, restart, back to the main menu |
 | P or Pause | Pause or resume |
 | + / - | Faster or slower game speed (0.5x to 3x) |
+| Alt + Enter | Full screen (built into Godot 4.8) |
 
 ### Sample maps
 
@@ -96,6 +97,7 @@ Create a new **RTSMatchSettings** resource (or duplicate `samples/sample_match_s
 - **Cap Rule:** `defaults/default_cap_rule.tres`. A pool of 300 is split per player: 150, 100 or 75 each. Change the pools or add overrides per player count.
 - **Damage Table:** `defaults/default_damage_table.tres`.
 - **Victory Conditions:** `defaults/victory_conquest.tres` (lose every unit and building). See section 11.
+- **Match Speed:** how fast the whole match runs when it starts (the menu's Game speed). Players can change it during the match. **Game Speed** is different: it multiplies training, construction and research only.
 - **Fog Of War:** Off, Normal (unexplored is black, explored areas stay dim and remember buildings), or Explored (map revealed, enemy units hidden outside vision). Needs an `RTSFogOfWar` node in the map.
 - **AI Difficulties:** the four files in `defaults/ai/` (Easy, Normal, Hard, Expert), in that order.
 
@@ -348,4 +350,9 @@ It prints the game-logic time per physics tick (keep it under about 10 ms). Run 
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-The output must end with `ALL TESTS PASSED`.
+The output must end with `ALL TESTS PASSED`. The whole run takes one to two minutes. Options go after a `--`:
+
+- `-- --shard=1/4` runs a quarter of the tests. Start `1/4` to `4/4` in four terminals to finish sooner.
+- `-- --only=garrison` runs only the tests with that word in their name.
+
+On GitHub, `.github/workflows/tests.yml` runs the content check and all tests on every push to `main` and on every pull request.
