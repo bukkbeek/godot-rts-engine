@@ -38,6 +38,7 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 
 ### Changed
 - `plugin.cfg` carries the same version as this file (it had stayed at 0.4.0).
+- The README describes the project as it is now: features, what is not included, sample content, tools, and what to copy into your own project.
 - The design document's sections are in order and no longer mention the removed editor dock.
 
 ## 0.5.0 (2026-12-04): Step 5, polish
