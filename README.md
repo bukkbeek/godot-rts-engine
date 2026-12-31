@@ -58,6 +58,10 @@ tools/                 Developer tools (sample generator, headless bot match, st
 - **Models, icons, materials, shaders and maps:** made for this project. Models are Godot primitive meshes built by `tools/build_samples.gd`, and every icon in the game is rendered from them by `tools/render_icons.gd`. The repository contains no third-party models, textures, fonts, sounds or code.
 - **Engine:** [Godot Engine](https://godotengine.org), MIT license. A game you export contains Godot, so include [its license notice](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html) with your game.
 
+## License
+
+[MIT](LICENSE). You can use, change and sell what you build with it. Keep the license file with the addon: there is a copy in `addons/rts_engine/`.
+
 ## Principles
 
 - **Simple to use, robust enough for a real game.** Clarity beats cleverness.

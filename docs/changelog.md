@@ -15,6 +15,7 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 - `RTSMatchSettings.match_speed`, `RTSEntity.is_targetable()`, `RTSSpatialGrid.max_entity_radius`, `RTSSaveGame.load_settings()`.
 - Test runner options `--shard=1/4` and `--only=<name>`, and tests for every fix below.
 - GitHub Actions workflow that checks the content and runs the tests.
+- MIT license, at the root and inside the addon folder.
 - Credits in the README. The project icon is now our own instead of the Godot logo.
 
 ### Fixed
