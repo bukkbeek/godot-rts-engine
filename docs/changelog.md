@@ -24,6 +24,7 @@ All notable changes are listed here, newest first. Every commit adds an entry.
 - Tests: save and load round trip, selection, and the hand-made template workflow.
 
 ### Changed
+- The README opens with a short note that the project was made with extensive use of AI.
 - Removed the **RTS** editor dock. Units and buildings are made by hand from the templates; the user guide now walks through both step by step. `RTSContentFactory` is now `RTSContentCheck` (find and validate content only), with the new `tools/validate_content.gd`. Icons are rendered with `tools/render_icons.gd`.
 - The editor opens the sandbox in the 3D view when the project opens (project setting `rts_engine/editor/startup_scene`, empty by default for other projects).
 - The human can sit in any seat: the player controller, fog of war and camera follow `RTSMatch.get_local_player_id()` by default (`player_id` and `viewer_player_id` default to -1). The camera starts at the local player's base facing the map center.

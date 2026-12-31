@@ -1,5 +1,8 @@
 # Godot RTS Engine
 
+> [!NOTE]
+> **Made with extensive use of AI.** This project was built with a lot of help from AI tools. If that is not for you, no hard feelings, and now you know up front. If you are happy with that, welcome, and have fun building!
+
 A simple, data-driven, plug-and-play framework for building Age of Empires-style 3D real-time strategy games in **Godot 4.7** with **GDScript**.
 
 Units, buildings, techs and factions are Godot Resources (`.tres`) plus scenes (`.tscn`). To add a new unit you duplicate a template scene, swap the mesh, fill in a Resource and list it in a faction. There is no engine code to touch.
