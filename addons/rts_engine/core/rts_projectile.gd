@@ -35,10 +35,10 @@ static func launch(from: RTSEntity, to: RTSEntity, hit_damage: float, with_weapo
 static func apply_hit(from: RTSEntity, to: RTSEntity, hit_damage: float, with_weapon: RTSWeaponData, at: Vector3) -> void:
 	var attacker: RTSEntity = from if is_instance_valid(from) else null
 	if with_weapon.splash_radius > 0.0 and RTSMatch.current != null and attacker != null:
-		for other in RTSMatch.current.grid.query(at, with_weapon.splash_radius + 3.0):
+		for other in RTSMatch.current.grid.query(at, with_weapon.splash_radius + RTSMatch.current.grid.max_entity_radius):
 			if attacker.is_enemy_of(other) and RTSMath.flat_distance(other.global_position, at) <= with_weapon.splash_radius + other.data.radius:
 				_damage(other, hit_damage, with_weapon, attacker)
-	elif is_instance_valid(to) and not to.is_removed():
+	elif is_instance_valid(to) and to.is_targetable():
 		_damage(to, hit_damage, with_weapon, attacker)
 
 
@@ -49,7 +49,7 @@ static func _damage(to: RTSEntity, hit_damage: float, with_weapon: RTSWeaponData
 
 
 func _physics_process(delta: float) -> void:
-	if is_instance_valid(target) and not target.is_removed():
+	if is_instance_valid(target) and target.is_targetable():
 		_last_target_position = target.global_position + Vector3.UP * 0.9
 	var offset := _last_target_position - global_position
 	var step := speed * delta

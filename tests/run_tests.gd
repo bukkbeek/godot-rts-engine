@@ -2,8 +2,12 @@ extends SceneTree
 ## Headless test runner for the RTS Engine framework.
 ##
 ## Run from the project root:
-##   godot --headless --script res://tests/run_tests.gd
-## Exits with code 0 when every test passes, 1 otherwise.
+##   godot --headless --path . --script res://tests/run_tests.gd
+## Options, after a "--":
+##   --shard=1/4      run every 4th test, starting with the 1st. Start all four shards
+##                    at the same time to finish sooner.
+##   --only=garrison  run only tests whose function name contains this text
+## Exits with code 0 when every test passes, 1 when a check fails, 2 on bad options.
 
 const ADDON := "res://addons/rts_engine/"
 const SAMPLE := ADDON + "samples/kingdom/"
@@ -17,46 +21,89 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## Every test, in order. Each one is independent, so shards can run at the same time.
+var _tests: Array[Callable] = [
+	_test_cap_rule,
+	_test_cost_and_damage_table,
+	_test_sample_data_is_valid,
+	_test_match_setup,
+	_test_production_and_population,
+	_test_research_and_modifiers,
+	_test_health_and_destroy,
+	_test_formation,
+	_test_movement_and_order_queue,
+	_test_gathering,
+	_test_placement_and_construction,
+	_test_combat,
+	_test_rally_point,
+	_test_ai_data_is_valid,
+	_test_victory_and_defeat,
+	_test_teams,
+	_test_ai_economy,
+	_test_ai_unit_choice,
+	_test_ai_attacks_and_wins,
+	_test_bot_match,
+	_test_team_color_fallback,
+	_test_fog_of_war,
+	_test_content_check,
+	_test_skirmish_menu,
+	_test_siege,
+	_test_ai_stone,
+	_test_garrison,
+	_test_icons,
+	_test_card_hotkeys,
+	_test_save_load,
+	_test_click_select,
+	_test_template_workflow,
+	_test_hud_live_labels,
+	_test_orders_beat_auto_targets,
+	_test_defensive_leash,
+	_test_unreachable_move,
+	_test_garrison_safety,
+	_test_transfer,
+	_test_large_entities,
+	_test_control_groups_and_idle_workers,
+	_test_speed_and_camera,
+	_test_save_overwrite,
+	_test_ai_memory,
+]
+
+
 func _run() -> void:
-	_test_cap_rule()
-	_test_cost_and_damage_table()
-	_test_sample_data_is_valid()
-	await _test_match_setup()
-	await _test_production_and_population()
-	await _test_research_and_modifiers()
-	await _test_health_and_destroy()
-	_test_formation()
-	await _test_movement_and_order_queue()
-	await _test_gathering()
-	await _test_placement_and_construction()
-	await _test_combat()
-	await _test_rally_point()
-	_test_ai_data_is_valid()
-	await _test_victory_and_defeat()
-	await _test_teams()
-	await _test_ai_economy()
-	await _test_ai_unit_choice()
-	await _test_ai_attacks_and_wins()
-	await _test_bot_match()
-	_test_team_color_fallback()
-	await _test_fog_of_war()
-	_test_content_factory()
-	await _test_skirmish_menu()
-	await _test_siege()
-	await _test_ai_stone()
-	await _test_garrison()
-	await _test_icons()
-	await _test_card_hotkeys()
-	await _test_save_load()
-	await _test_click_select()
-	await _test_template_workflow()
-	await _test_hud_live_labels()
+	var shard := 0
+	var shard_count := 1
+	var filter := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shard="):
+			var parts := arg.trim_prefix("--shard=").split("/")
+			shard = int(parts[0]) - 1
+			shard_count = int(parts[1]) if parts.size() == 2 else 0
+		elif arg.begins_with("--only="):
+			filter = arg.trim_prefix("--only=")
+		else:
+			shard_count = 0
+	if shard_count < 1 or shard < 0 or shard >= shard_count:
+		printerr("Usage: -- [--shard=1/4] [--only=<part of a test name>]")
+		quit(2)
+		return
+	var ran := 0
+	for i in _tests.size():
+		if i % shard_count != shard or not (filter.is_empty() or _tests[i].get_method().contains(filter)):
+			continue
+		var started := Time.get_ticks_msec()
+		await _tests[i].call()
+		print("    %.1f s" % ((Time.get_ticks_msec() - started) / 1000.0))
+		ran += 1
 	print("")
-	if _failures == 0:
+	if ran == 0:
+		printerr("No test matches.")
+		quit(2)
+	elif _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
+		quit(0)
 	else:
 		print("%d of %d CHECKS FAILED" % [_failures, _checks])
-	quit(0 if _failures == 0 else 1)
+		quit(1)
 
 
 func _begin(test_name: String) -> void:
@@ -642,15 +689,20 @@ func _test_bot_match() -> void:
 	var sandbox := await _start_sandbox(true, true)
 	var rts_match := RTSMatch.current
 	_check_eq(rts_match.ai_controllers.size(), 2, "two bots")
-	await _simulate(600.0, 15.0)
+	# Judge the economy by its best minute: a raid just before the end may cost workers.
+	var best_economy: Dictionary[int, int] = {}
+	for minute in 10:
+		await _simulate(60.0, 15.0)
+		for ai: RTSAIController in rts_match.ai_controllers.values():
+			ai.refresh()
+			# Workers sheltering from a raid still count.
+			var economy := ai.workers.size()
+			for building in ai.buildings:
+				economy += building.garrison.size()
+			best_economy[ai.player_id] = maxi(best_economy.get(ai.player_id, 0), economy)
 	for ai: RTSAIController in rts_match.ai_controllers.values():
-		ai.refresh()
 		_check(not ai.player.is_defeated, "bot %d still alive" % ai.player_id)
-		# Workers sheltering from a raid at the 10-minute mark still count.
-		var economy := ai.workers.size()
-		for building in ai.buildings:
-			economy += building.garrison.size()
-		_check(economy >= 10, "bot %d built an economy (%d workers)" % [ai.player_id, economy])
+		_check(best_economy[ai.player_id] >= 10, "bot %d built an economy (%d workers)" % [ai.player_id, best_economy[ai.player_id]])
 		_check(ai.buildings.size() >= 5, "bot %d built a base (%d buildings)" % [ai.player_id, ai.buildings.size()])
 		_check(ai.army.size() + ai.count_queued(ai.military_data[0]) > 0 or ai.known_enemies.size() > 0, "bot %d has an army or has scouted" % ai.player_id)
 	await _stop_sandbox(sandbox)
@@ -703,7 +755,7 @@ func _test_fog_of_war() -> void:
 	await _stop_sandbox(sandbox)
 
 
-func _test_content_factory() -> void:
+func _test_content_check() -> void:
 	_begin("content check: find and validate content")
 	var content := RTSContentCheck.find_content("res://addons/rts_engine/samples")
 	_check(content.has(SAMPLE + "kingdom_faction.tres"), "content scan finds the faction")
@@ -1017,9 +1069,11 @@ func _test_save_load() -> void:
 	_check(absf(rproduction.get_progress_ratio() - before["progress"]) < 0.05, "production progress restored")
 	_check(rproduction.rally_point is Vector3, "rally point restored")
 	_check_eq(rtc.garrison.size(), before["garrison"], "garrison restored")
+	# The walker is the damaged unit. It keeps walking while the frames above pass.
 	var rwalker: RTSUnit = null
 	for entity in restored.get_entities(0):
-		if entity is RTSUnit and entity.global_position.distance_to(before["walker_pos"]) < 0.3:
+		var health := entity.get_component(RTSHealthComponent) as RTSHealthComponent
+		if entity is RTSUnit and health.is_damaged() and entity.global_position.distance_to(before["walker_pos"]) < 4.0:
 			rwalker = entity
 	_check(rwalker != null, "units keep their place")
 	if rwalker != null:
@@ -1165,14 +1219,270 @@ func _test_hud_live_labels() -> void:
 	await _stop_sandbox(sandbox)
 
 
-func _remove_folder(path: String) -> void:
-	var dir := DirAccess.open(path)
-	if dir == null:
-		return
-	for sub in dir.get_directories():
-		_remove_folder(path + "/" + sub)
-	for file in dir.get_files():
-		dir.remove(file)
-	DirAccess.remove_absolute(path)
+func _unit(rts_match: RTSMatch, id: String, player_id: int, position: Vector3) -> RTSUnit:
+	return rts_match.spawn_entity(load(SAMPLE + "units/%s_data.tres" % id), player_id, position) as RTSUnit
+
+
+func _toughen(entity: RTSEntity) -> RTSHealthComponent:
+	var health := entity.get_component(RTSHealthComponent) as RTSHealthComponent
+	health.max_health = 100000.0
+	health.current_health = 100000.0
+	return health
+
+
+func _test_orders_beat_auto_targets() -> void:
+	_begin("orders: a new order replaces a target the unit picked by itself")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var mine := _unit(rts_match, "spearman", 0, Vector3(0, 0, 30))
+	var theirs := _unit(rts_match, "villager", 1, Vector3(3, 0, 30))
+	_toughen(theirs)
+	_toughen(mine)
+	var attack := mine.get_component(RTSAttackComponent) as RTSAttackComponent
+	await _simulate(3.0)
+	_check(attack.target == theirs, "the idle spearman attacks on its own")
+	var away := Vector3(-18, 0, 30)
+	mine.issue(RTSOrder.move(away))
+	_check(attack.target == null, "a move order drops the target")
+	await _simulate(10.0)
+	_check(RTSMath.flat_distance(mine.global_position, away) < 1.0, "it walks away from the fight (at %s)" % mine.global_position)
+	mine.global_position = Vector3(1, 0, 30)
+	await _simulate(2.0)
+	_check(attack.target == theirs, "idle again, it finds a new target")
+	mine.stop()
+	_check(attack.target == null and not (mine.get_component(RTSMoverComponent) as RTSMoverComponent).moving, "stop also ends the chase")
+	# Units turn at their turn speed instead of snapping round.
+	var turner := _unit(rts_match, "villager", 0, Vector3(-10, 0, 36))
+	turner.rotation.y = 0.0
+	(turner.get_component(RTSMoverComponent) as RTSMoverComponent).face(turner.global_position + Vector3(0.1, 0, -5))
+	_check_eq(turner.rotation.y, 0.0, "turning takes time")
+	await _simulate(1.0)
+	_check(turner.global_basis.z.dot(Vector3.FORWARD) > 0.99, "it ends up facing the point")
+	await _stop_sandbox(sandbox)
+
+
+func _test_defensive_leash() -> void:
+	_begin("combat: a defensive unit does not follow an enemy across the map")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var post := Vector3(-20, 0, 34)
+	var guard := _unit(rts_match, "spearman", 0, post)
+	_toughen(guard)
+	(guard.get_component(RTSAttackComponent) as RTSAttackComponent).stance = RTSAttackComponent.Stance.DEFENSIVE
+	var bait := _unit(rts_match, "villager", 1, post + Vector3(5, 0, 0))
+	_toughen(bait)
+	bait.issue(RTSOrder.move(post + Vector3(40, 0, 0)))
+	var farthest := 0.0
+	for step in 24:
+		await _simulate(0.5)
+		farthest = maxf(farthest, RTSMath.flat_distance(guard.global_position, post))
+	_check(farthest > 1.0, "the guard chases at first (%.1f m)" % farthest)
+	_check(farthest < 10.0, "it stops at its leash (%.1f m)" % farthest)
+	await _simulate(4.0)
+	_check(RTSMath.flat_distance(guard.global_position, post) < 1.5, "it walks back to its post")
+	await _stop_sandbox(sandbox)
+
+
+func _test_unreachable_move() -> void:
+	_begin("movement: an order to a blocked place ends next to it")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var keep_data := (load(SAMPLE + "buildings/house_data.tres") as RTSBuildingData).duplicate() as RTSBuildingData
+	keep_data.id = &"keep"
+	keep_data.radius = 6.0
+	var keep := rts_match.spawn_entity(keep_data, 0, Vector3(0, 0, 42))
+	await _simulate(4.0)  # let the navigation mesh rebake around it
+	var unit := _unit(rts_match, "spearman", 0, keep.global_position + Vector3(10, 0, 0))
+	unit.issue(RTSOrder.move(keep.global_position))
+	await _simulate(12.0)
+	_check(unit.is_idle(), "the unit gives up and becomes idle")
+	var distance := RTSMath.flat_distance(unit.global_position, keep.global_position)
+	_check(distance > 4.5 and distance < 9.0, "it waits beside the building (%.1f m from its center)" % distance)
+	await _stop_sandbox(sandbox)
+
+
+func _test_garrison_safety() -> void:
+	_begin("garrison: units inside cannot be attacked and come out apart")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var tc := _find_entity(rts_match, 0, &"town_center") as RTSBuilding
+	var victim := _unit(rts_match, "villager", 0, tc.global_position + Vector3(0, 0, 6))
+	var archer := _unit(rts_match, "archer", 1, tc.global_position + Vector3(0, 0, 10))
+	_toughen(archer)
+	var health := _toughen(victim)
+	archer.issue(RTSOrder.attack(victim))
+	await _simulate(3.0)
+	_check(health.current_health < health.max_health, "the archer hits the villager outside")
+	tc.garrison_unit(victim)
+	await _simulate(1.0)
+	var inside_health := health.current_health
+	await _simulate(4.0)
+	_check_eq(health.current_health, inside_health, "no more damage once inside")
+	_check((archer.get_component(RTSAttackComponent) as RTSAttackComponent).target != victim, "the archer lost its target")
+	archer.destroy()
+	for entity in rts_match.get_entities(0):
+		if entity.data.id == &"villager" and entity != victim:
+			tc.garrison_unit(entity as RTSUnit)
+	var units := tc.garrison.duplicate()
+	tc.ungarrison_all()
+	var closest := INF
+	for i in units.size():
+		for j in i:
+			closest = minf(closest, RTSMath.flat_distance(units[i].global_position, units[j].global_position))
+	_check(units.size() >= 4 and closest > 0.5, "%d units come out at different spots (closest pair %.2f m)" % [units.size(), closest])
+	await _stop_sandbox(sandbox)
+
+
+func _test_transfer() -> void:
+	_begin("capture: a building changes owner with its queue refunded and its garrison let out")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var p0 := rts_match.get_player(0)
+	var p1 := rts_match.get_player(1)
+	var tc := _find_entity(rts_match, 0, &"town_center") as RTSBuilding
+	rts_match.spawn_entity(load(SAMPLE + "buildings/house_data.tres"), 0, tc.global_position + Vector3(-10, 0, -8))
+	var food := [p0.get_resource(&"food"), p1.get_resource(&"food")]
+	var production := tc.get_component(RTSProductionComponent) as RTSProductionComponent
+	production.enqueue(load(SAMPLE + "units/villager_data.tres"))
+	production.advance(0.1)
+	_check(p0.population_reserved > 0, "training reserves population")
+	var guest := _find_entity(rts_match, 0, &"villager") as RTSUnit
+	tc.garrison_unit(guest)
+	rts_match.transfer_entity(tc, 1)
+	_check_eq(tc.player_id, 1, "the new owner has the building")
+	_check_eq(p0.population_reserved, 0, "the old owner's reservation is released")
+	_check_eq([p0.get_resource(&"food"), p1.get_resource(&"food")], food, "the old owner is refunded, the new one is not")
+	_check(not guest.is_garrisoned(), "the old owner's units are let out")
+	tc.garrison_unit(_unit(rts_match, "villager", 1, tc.global_position + Vector3(0, 0, 6)))
+	var convert := tc.garrison[0]
+	rts_match.transfer_entity(convert, 0)
+	_check(not convert.is_garrisoned() and tc.garrison.is_empty(), "a converted unit leaves the other side's building")
+	await _stop_sandbox(sandbox)
+
+
+func _test_large_entities() -> void:
+	_begin("large buildings: found, blocked and splashed by their edge")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var castle_data := (load(SAMPLE + "buildings/house_data.tres") as RTSBuildingData).duplicate() as RTSBuildingData
+	castle_data.id = &"castle"
+	castle_data.radius = 12.0
+	var center := Vector3(0, 0, 40)
+	var castle := rts_match.spawn_entity(castle_data, 1, center) as RTSBuilding
+	var unit := _unit(rts_match, "spearman", 0, center + Vector3(-13.5, 0, 0))
+	_check(rts_match.find_nearest_enemy(unit, 2.0) == castle, "an enemy whose edge is in range is found")
+	_check_eq(rts_match.get_space_error(load(SAMPLE + "buildings/house_data.tres"), center + Vector3(-11, 0, 0)), "blocked", "cannot build inside it")
+	var weapon := (load(SAMPLE + "weapons/spear.tres") as RTSWeaponData).duplicate() as RTSWeaponData
+	weapon.splash_radius = 1.0
+	var health := castle.get_component(RTSHealthComponent) as RTSHealthComponent
+	RTSProjectile.apply_hit(unit, null, 50.0, weapon, center + Vector3(-12.5, 0, 0))
+	_check(health.current_health < health.max_health, "splash next to its wall hurts it")
+	await _stop_sandbox(sandbox)
+
+
+func _test_control_groups_and_idle_workers() -> void:
+	_begin("controls: groups survive losses, idle worker skips sheltered ones")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	var controller := _controller(sandbox)
+	var a := _unit(rts_match, "spearman", 0, Vector3(0, 0, 30))
+	var b := _unit(rts_match, "spearman", 0, Vector3(2, 0, 30))
+	controller.set_selection([a, b] as Array[RTSEntity])
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_1
+	key.ctrl_pressed = true
+	controller._on_key(key)
+	a.destroy()
+	await process_frame
+	await process_frame
+	controller.set_selection([] as Array[RTSEntity])
+	key.ctrl_pressed = false
+	controller._on_key(key)
+	_check_eq(controller.selection, [b] as Array[RTSEntity], "the group recalls the survivor")
+	var tc := _find_entity(rts_match, 0, &"town_center") as RTSBuilding
+	for entity in rts_match.get_entities(0):
+		if entity.data.id == &"villager":
+			tc.garrison_unit(entity as RTSUnit)
+	controller.set_selection([] as Array[RTSEntity])
+	controller.select_next_idle_worker()
+	_check(controller.selection.is_empty(), "sheltered workers are not idle workers")
+	await _stop_sandbox(sandbox)
+
+
+func _test_speed_and_camera() -> void:
+	_begin("game speed: the menu's choice applies, the camera ignores it")
+	var menu := load(ADDON + "samples/menu/skirmish_menu.tscn").instantiate() as RTSSkirmishMenu
+	RTSSkirmishMenu._saved = {}
+	root.add_child(menu)
+	current_scene = menu
+	await process_frame
+	menu.speed_index = 2
+	_check(menu.start_match(), "match starts")
+	for i in 4:
+		await process_frame
+	_check_eq(Engine.time_scale, RTSSkirmishMenu.SPEEDS[2], "the match runs at the chosen speed")
+	_check_eq(RTSMatch.current.settings.game_speed, 1.0, "training speed is not multiplied a second time")
+	var rig := current_scene.get_node("CameraRig") as RTSCameraRig
+	rig.edge_pan_margin = 0
+	Input.action_press(RTSInput.CAMERA_LEFT)
+	var moved: Array[float] = []
+	for speed: float in [1.0, 2.0]:
+		Engine.time_scale = speed
+		rig.focus(Vector3.ZERO)
+		rig._process(0.1 * speed)  # what the engine passes for 0.1 s of real time
+		moved.append(rig.global_position.length())
+	Input.action_release(RTSInput.CAMERA_LEFT)
+	_check(moved[0] > 0.1 and is_equal_approx(moved[0], moved[1]), "the camera pans equally fast at 1x and 2x (%s)" % [moved])
+	Engine.time_scale = 1.0
+	RTSSkirmishMenu._saved = {}
+	RTSSkirmish.menu_scene_path = ""
+	RTSSkirmish.last_scene_path = ""
+	RTSSkirmish.last_settings = null
+	current_scene.queue_free()
+	await process_frame
+
+
+func _test_save_overwrite() -> void:
+	_begin("save: overwriting a slot loads the new settings, not cached ones")
+	var sandbox := await _start_sandbox()
+	var rts_match := RTSMatch.current
+	rts_match.settings = rts_match.settings.duplicate() as RTSMatchSettings
+	rts_match.settings.game_speed = 1.0
+	RTSSaveGame.save_match(rts_match, "selftest_overwrite")
+	var first := RTSSaveGame.load_settings("selftest_overwrite")
+	rts_match.settings.game_speed = 3.0
+	RTSSaveGame.save_match(rts_match, "selftest_overwrite")
+	var second := RTSSaveGame.load_settings("selftest_overwrite")
+	_check(first != null and first.game_speed == 1.0, "the first save has its settings")
+	_check(second != null and second.game_speed == 3.0, "the second save has the new ones")
+	_check(second.players[0].faction == rts_match.settings.players[0].faction, "shared resources such as factions are reused")
+	for path in [RTSSaveGame.save_path("selftest_overwrite"), RTSSaveGame.settings_path("selftest_overwrite")]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	await _stop_sandbox(sandbox)
+
+
+func _test_ai_memory() -> void:
+	_begin("AI: counts each enemy once and forgets units that moved away")
+	var sandbox := await _start_sandbox(true)
+	var rts_match := RTSMatch.current
+	var ai := rts_match.ai_controllers[1]
+	ai.set_active(false)
+	var watcher := _unit(rts_match, "spearman", 1, Vector3(0, 0, 30))
+	var scouted := _unit(rts_match, "spearman", 0, Vector3(4, 0, 30))
+	for i in 10:
+		ai.scout.think(1.0)
+	_check_eq(ai.seen_enemy_units.get(scouted.data, 0), 1, "one spearman seen ten times counts once")
+	var old_position := scouted.global_position
+	scouted.global_position = Vector3(-50, 0, -50)
+	rts_match.grid.update(scouted)
+	var next := ai.military.find_target_position(rts_match.get_player(0), old_position)
+	_check(RTSMath.flat_distance(next, old_position) > 1.0, "the army does not wait where the enemy used to be")
+	scouted.destroy()
+	watcher.destroy()
+	await process_frame
+	ai.scout.think(1.0)
+	_check(not ai.seen_enemy_units.has(load(SAMPLE + "units/spearman_data.tres")), "a dead unit no longer counts")
+	await _stop_sandbox(sandbox)
+
 
 #endregion

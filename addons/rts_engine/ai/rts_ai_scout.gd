@@ -22,6 +22,7 @@ func think(_delta: float) -> void:
 		_see_everything()
 	else:
 		_look_around()
+	_count_enemy_units()
 	_scout()
 
 
@@ -37,13 +38,17 @@ func _forget() -> void:
 
 func _remember(entity: RTSEntity) -> void:
 	ai.known_enemies[entity] = entity.global_position
-	var unit_data := entity.data as RTSUnitData
-	if unit_data != null and unit_data.gatherable.is_empty():
-		ai.seen_enemy_units[unit_data] = mini(ai.seen_enemy_units.get(unit_data, 0) + 1, 50)
+
+
+func _count_enemy_units() -> void:
+	ai.seen_enemy_units.clear()
+	for entity: RTSEntity in ai.known_enemies:
+		var unit_data := entity.data as RTSUnitData
+		if unit_data != null and unit_data.gatherable.is_empty():
+			ai.seen_enemy_units[unit_data] = ai.seen_enemy_units.get(unit_data, 0) + 1
 
 
 func _see_everything() -> void:
-	ai.seen_enemy_units.clear()
 	for entity in ai.rts.get_entities():
 		if entity.player_id >= 0 and ai.player.is_enemy(entity.get_player()) and not entity.is_removed():
 			_remember(entity)

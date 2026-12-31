@@ -134,3 +134,9 @@ func destroy() -> void:
 
 func is_removed() -> bool:
 	return _removed or is_queued_for_deletion()
+
+
+## True when weapons can hit this entity: it is still in the game and out in the
+## open. [RTSUnit] is not targetable while garrisoned.
+func is_targetable() -> bool:
+	return not is_removed()

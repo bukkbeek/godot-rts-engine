@@ -14,6 +14,8 @@ signal garrison_changed
 var construction_progress: float = 1.0
 ## Units sheltering inside (see [member RTSBuildingData.garrison_capacity]).
 var garrison: Array[RTSUnit] = []
+## Counts units let out, so each one leaves at a different spot.
+var _exits: int = 0
 
 
 func _ready() -> void:
@@ -65,8 +67,12 @@ func ungarrison(unit: Variant) -> void:
 	garrison.remove_at(index)
 	if is_instance_valid(unit) and not (unit as RTSUnit).is_queued_for_deletion():
 		var leaving := unit as RTSUnit
-		var angle := TAU * float(index % 12) / 12.0 + rotation.y
+		# Spread units around the building; later rounds stand a bit farther out.
 		var distance: float = (data.radius if data != null else 1.0) + leaving.data.radius + 0.6
+		var places := maxi(floori(TAU * distance / (leaving.data.radius * 2.0 + 0.4)), 1)
+		var angle := TAU * float(_exits % places) / places + rotation.y
+		distance += float((_exits / places) % 3) * (leaving.data.radius * 2.0 + 0.4)
+		_exits += 1
 		leaving._leave_building(global_position + Vector3(sin(angle), 0.0, cos(angle)) * distance)
 	garrison_changed.emit()
 

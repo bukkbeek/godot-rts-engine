@@ -69,4 +69,6 @@ static func garrison(building: RTSEntity) -> RTSOrder:
 func has_valid_target() -> bool:
 	if type == Type.MOVE or type == Type.ATTACK_MOVE:
 		return true
-	return is_instance_valid(target) and not target.is_removed()
+	if not is_instance_valid(target):
+		return false
+	return target.is_targetable() if type == Type.ATTACK else not target.is_removed()

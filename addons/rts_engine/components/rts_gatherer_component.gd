@@ -33,15 +33,15 @@ func _entity_ready() -> void:
 	_mover = entity.get_component(RTSMoverComponent) as RTSMoverComponent
 
 
-## True when this unit can gather [param resource_id].
 func save_state(_saver: RTSSaveGame) -> Dictionary:
 	return {"carried": String(carried_resource), "amount": carried_amount}
 
 
-func load_state(state: Dictionary, _saver: RTSSaveGame) -> void:
-	_set_carried(StringName(state.get("carried", "")), state.get("amount", 0))
+func load_state(saved: Dictionary, _saver: RTSSaveGame) -> void:
+	_set_carried(StringName(saved.get("carried", "")), saved.get("amount", 0))
 
 
+## True when this unit can gather [param resource_id].
 func can_gather(resource_id: StringName) -> bool:
 	var unit_data := entity.data as RTSUnitData
 	if unit_data == null:

@@ -2,7 +2,44 @@
 
 All notable changes are listed here, newest first. Every commit adds an entry.
 
-## 0.5.0: Step 5, polish
+## 0.6.0 (2026-12-31): Godot 4.8 and maintenance
+
+### Upgrading from 0.5.0
+- The project now targets **Godot 4.8**.
+- `RTSMatchSettings.match_speed` is new and is what the skirmish menu's Game speed sets. `game_speed` keeps its meaning (training, construction and research only). If your code set `game_speed` to speed up the whole match, set `match_speed`.
+- Units turn at their `turn_speed`. Before, the value was ignored and they snapped round.
+- `RTSMatch.transfer_entity` now cancels the entity's orders and production and empties its garrison.
+- No class, file or resource was renamed or removed.
+
+### Added
+- `RTSMatchSettings.match_speed`, `RTSEntity.is_targetable()`, `RTSSpatialGrid.max_entity_radius`, `RTSSaveGame.load_settings()`.
+- Test runner options `--shard=1/4` and `--only=<name>`, and tests for every fix below.
+- GitHub Actions workflow that checks the content and runs the tests.
+- Credits in the README. The project icon is now our own instead of the Godot logo.
+
+### Fixed
+- Units ignored a move, gather or build order while fighting an enemy they had picked themselves, and Stop did not end the chase.
+- Units inside a building could still be attacked if they were the target when they went in.
+- Units leaving a building together all stood on the same spot.
+- The menu's Game speed only sped up training and construction.
+- Defensive units followed enemies across the whole map. They now turn back at their leash.
+- A unit sent to a place it cannot reach, such as the middle of a large building, never became idle.
+- Recalling a control group after one of its units died raised an error and selected nothing.
+- "Next idle worker" could pick a worker sheltering in a building.
+- Very large buildings (radius above about 6 m) could be overlapped, missed by auto-targeting and missed by splash damage.
+- Capturing a building refunded its queue to the new owner and left the old owner's population reserved.
+- Loading a save slot that had been overwritten could use the old match settings.
+- Bots counted the same enemy again every time they saw it, which skewed counter units, and could wait forever where an enemy used to be.
+- The camera and HUD notices ran faster or slower with the game speed.
+- Two tests failed now and then depending on timing: the 10-minute bot match and the save round trip.
+- A save that cannot be loaded now says so instead of doing nothing.
+- The command card shows "Taking shelter", and a tech's button turns off as soon as it is queued.
+
+### Changed
+- `plugin.cfg` carries the same version as this file (it had stayed at 0.4.0).
+- The design document's sections are in order and no longer mention the removed editor dock.
+
+## 0.5.0 (2026-12-04): Step 5, polish
 
 ### Added
 - Skirmish menu (`RTSSkirmishMenu`, the new main scene `samples/menu/skirmish_menu.tscn`): choose a map with a start-point preview, 2 to 4 players with name, human or computer, faction, color, team and difficulty, plus fog of war and game speed. `RTSMapInfo` describes a map; the samples are Riverside and Four Corners.

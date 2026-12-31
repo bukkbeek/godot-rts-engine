@@ -62,6 +62,10 @@ func is_garrisoned() -> bool:
 	return garrisoned_in != null
 
 
+func is_targetable() -> bool:
+	return garrisoned_in == null and super.is_targetable()
+
+
 ## Called by [method RTSBuilding.garrison_unit].
 func _enter_building(building: RTSBuilding) -> void:
 	_orders.clear()

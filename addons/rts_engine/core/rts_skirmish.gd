@@ -80,5 +80,7 @@ static func _swap_scene(tree: SceneTree, map: Node) -> void:
 	if old != null:
 		tree.root.remove_child(old)
 		old.queue_free()
+	if last_settings != null:
+		Engine.time_scale = last_settings.match_speed
 	tree.root.add_child(map)
 	tree.current_scene = map

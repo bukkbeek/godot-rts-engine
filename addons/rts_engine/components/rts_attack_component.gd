@@ -39,6 +39,8 @@ func _entity_ready() -> void:
 	weapon = entity.data.weapons[0] if not entity.data.weapons.is_empty() else null
 	_scan_timer = randf() * scan_interval
 	_anchor = entity.global_position
+	if entity is RTSUnit:
+		(entity as RTSUnit).order_changed.connect(_on_order_changed)
 	if entity is RTSUnit and (entity.data as RTSUnitData).gatherable.size() > 0:
 		# Workers do not go looking for fights.
 		stance = Stance.STAND_GROUND if stance == Stance.AGGRESSIVE else stance
@@ -50,6 +52,15 @@ func save_state(_saver: RTSSaveGame) -> Dictionary:
 
 func load_state(state: Dictionary, _saver: RTSSaveGame) -> void:
 	stance = state.get("stance", stance)
+
+
+## Any new order (or Stop) replaces a target the unit picked on its own.
+func _on_order_changed(_new_order: RTSOrder) -> void:
+	_anchor = entity.global_position
+	if target != null and _order == null:
+		target = null
+		if _mover != null:
+			_mover.stop()
 
 
 func can_attack() -> bool:
@@ -102,7 +113,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown -= delta
 	# A freed target compares equal to null, so check validity explicitly.
-	if not is_instance_valid(target) or target.is_removed():
+	if not is_instance_valid(target) or not target.is_targetable():
 		var had_target := _explicit
 		target = null
 		if had_target:
@@ -113,8 +124,8 @@ func _physics_process(delta: float) -> void:
 		if _scan_timer <= 0.0 and _may_auto_target():
 			_scan_timer = scan_interval
 			target = RTSMatch.current.find_nearest_enemy(entity, _scan_range(), weapon.targets) if RTSMatch.current != null else null
-			if target != null:
-				_anchor = entity.global_position
+			if target != null and _is_beyond_leash():
+				target = null
 		if target == null:
 			if _order != null and _order.type == RTSOrder.Type.ATTACK_MOVE and _mover != null and not _mover.moving:
 				if RTSMath.flat_distance(entity.global_position, _order.position) <= 0.8:
@@ -130,6 +141,8 @@ func _engage(delta: float) -> void:
 	if distance > weapon.attack_range:
 		if not _may_chase():
 			target = null
+			if _mover != null and stance == Stance.DEFENSIVE and _order == null:
+				_mover.move_to(_anchor)
 			return
 		_repath_timer -= delta
 		if _repath_timer <= 0.0 or not _mover.moving:
@@ -177,6 +190,14 @@ func _may_chase() -> bool:
 		Stance.DEFENSIVE:
 			return RTSMath.flat_distance(entity.global_position, _anchor) < defensive_leash
 	return true
+
+
+## True when a DEFENSIVE unit at its post would have to leave its leash to reach
+## [member target].
+func _is_beyond_leash() -> bool:
+	return stance == Stance.DEFENSIVE and _order == null and _mover != null \
+			and RTSMath.flat_distance(target.global_position, _anchor) \
+			> defensive_leash + weapon.attack_range + entity.data.radius + target.data.radius
 
 
 func _scan_range() -> float:

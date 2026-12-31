@@ -172,7 +172,7 @@ static func load_match(tree: SceneTree, save_name: String) -> Node:
 	var state := read_state(save_name)
 	if state.is_empty():
 		return null
-	var settings := load(state.get("settings", settings_path(save_name))) as RTSMatchSettings
+	var settings := load_settings(save_name)
 	var map_path: String = state.get("map", "")
 	if settings == null or not ResourceLoader.exists(map_path):
 		push_error("RTSSaveGame: save '%s' has no settings or map." % save_name)
@@ -191,6 +191,15 @@ static func load_match(tree: SceneTree, save_name: String) -> Node:
 	RTSSkirmish.last_settings = settings
 	RTSSkirmish._swap_scene.call_deferred(tree, map)
 	return map
+
+
+## The match settings stored with [param save_name], or null. Always read from disk: the
+## slot may have been overwritten since it was last loaded.
+static func load_settings(save_name: String) -> RTSMatchSettings:
+	var path := settings_path(save_name)
+	if not ResourceLoader.exists(path):
+		return null
+	return ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as RTSMatchSettings
 
 
 ## The saved state as a Dictionary, or empty when missing or unreadable.

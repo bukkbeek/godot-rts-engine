@@ -6,6 +6,9 @@ extends RefCounted
 ## enemy costs a few cells instead of scanning every entity.
 
 var cell_size: float = 8.0
+## Radius of the largest entity added so far. Add it to a [method query] radius to
+## find entities by their edge instead of their center.
+var max_entity_radius: float = 0.0
 var _cells: Dictionary[Vector2i, Array] = {}
 var _entity_cells: Dictionary[RTSEntity, Vector2i] = {}
 
@@ -26,6 +29,8 @@ func update(entity: RTSEntity) -> void:
 		if old == cell:
 			return
 		_cells[old].erase(entity)
+	elif entity.data != null:
+		max_entity_radius = maxf(max_entity_radius, entity.data.radius)
 	if not _cells.has(cell):
 		_cells[cell] = []
 	_cells[cell].append(entity)
@@ -75,13 +80,13 @@ func find_nearest(position: Vector3, radius: float, filter: Callable) -> RTSEnti
 ## The hot path for auto-targeting, so it avoids callables and temporary arrays.
 func find_nearest_enemy(entity: RTSEntity, radius: float, targets: int = 0) -> RTSEntity:
 	var position := entity.global_position
-	var reach := radius + 6.0
+	var own_radius := entity.data.radius
+	var reach := radius + own_radius + max_entity_radius
 	var min_cell := cell_of(position - Vector3(reach, 0, reach))
 	var max_cell := cell_of(position + Vector3(reach, 0, reach))
 	var player := entity.get_player()
 	if player == null:
 		return null
-	var own_radius := entity.data.radius
 	var best: RTSEntity = null
 	var best_distance := INF
 	for x in range(min_cell.x, max_cell.x + 1):

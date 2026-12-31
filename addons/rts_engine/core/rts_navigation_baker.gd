@@ -18,7 +18,6 @@ var _timer: float = 0.0
 func _ready() -> void:
 	if navigation_mesh == null:
 		navigation_mesh = create_default_navigation_mesh(source_group)
-	bake_finished.connect(_on_bake_finished)
 	_connect_match.call_deferred()
 
 
@@ -62,7 +61,3 @@ func _process(delta: float) -> void:
 func _on_entity_changed(entity: RTSEntity) -> void:
 	if entity.data != null and entity.data.blocks_navigation:
 		request_rebake()
-
-
-func _on_bake_finished() -> void:
-	pass

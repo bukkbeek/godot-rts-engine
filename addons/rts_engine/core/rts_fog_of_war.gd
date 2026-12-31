@@ -63,6 +63,7 @@ func _setup() -> void:
 	explored_texture = ImageTexture.create_from_image(explored_image)
 	if enabled:
 		_build_overlay()
+	_rts.entity_removed.connect(func(entity: RTSEntity) -> void: _seen_buildings.erase(entity))
 	refresh()
 
 

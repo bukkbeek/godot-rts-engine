@@ -48,7 +48,7 @@ var reserved: Dictionary[StringName, int] = {}
 ## Enemy entities this bot has seen (RTSEntity -> last known Vector3 position).
 ## Untyped so entries can be checked safely after an entity is freed.
 var known_enemies: Dictionary = {}
-## Enemy unit types seen recently: data -> count (for picking counters).
+## How many of each enemy unit type are in [member known_enemies] (for picking counters).
 var seen_enemy_units: Dictionary[RTSUnitData, int] = {}
 
 var _timer: float = 0.0

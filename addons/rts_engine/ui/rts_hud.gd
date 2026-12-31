@@ -112,7 +112,7 @@ func _process(delta: float) -> void:
 	if _root == null:
 		return
 	if _notice_time > 0.0:
-		_notice_time -= delta
+		_notice_time -= delta / maxf(Engine.time_scale, 0.001)
 		_notice.modulate.a = clampf(_notice_time / 0.5, 0.0, 1.0)
 	var elapsed := RTSMatch.current.elapsed if RTSMatch.current != null else 0.0
 	_time_label.text = _format_time(elapsed)
@@ -284,7 +284,8 @@ func _on_end_action(action: StringName) -> void:
 		_close_pause_menu()
 		return
 	if action == &"load":
-		RTSSaveGame.load_match(get_tree(), QUICK_SAVE)
+		if RTSSaveGame.load_match(get_tree(), QUICK_SAVE) == null:
+			show_notice("The saved game could not be loaded")
 		return
 	if action == &"close":
 		if _end_panel != null:
@@ -508,6 +509,8 @@ func _order_name(order: RTSOrder) -> String:
 			return "Gathering"
 		RTSOrder.Type.BUILD:
 			return "Building"
+		RTSOrder.Type.GARRISON:
+			return "Taking shelter"
 	return ""
 
 
@@ -556,6 +559,8 @@ func _compute_card_signature() -> String:
 		if building != null:
 			parts.append(str(building.is_constructed))
 			parts.append(str(building.garrison.size()))
+			for tech in building.get_building_data().researches:
+				parts.append(str(building.get_player().is_tech_in_progress(tech)))
 	var player := controller.get_player()
 	if player != null:
 		parts.append(str(player.get_researched_tech_ids().size()))

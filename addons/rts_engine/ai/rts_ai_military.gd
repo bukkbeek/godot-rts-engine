@@ -15,6 +15,8 @@ var _shelter_started: float = 0.0
 var _shelter_cooldown_until: float = 0.0
 ## Longest a shelter lasts before workers go back out anyway (seconds).
 const SHELTER_MAX_TIME := 40.0
+## How close the army must be to a place to know what is there (meters).
+const ARRIVED_DISTANCE := 6.0
 var state: State = State.GATHERING
 ## Enemy unit closest to the base when it is under attack, else null.
 var threat: RTSEntity
@@ -320,7 +322,7 @@ func find_target_position(enemy: RTSPlayer, from: Vector3) -> Vector3:
 	var best_unit: Variant = null
 	var building_distance := INF
 	var unit_distance := INF
-	for key: Variant in ai.known_enemies:
+	for key: Variant in ai.known_enemies.keys():
 		if not is_instance_valid(key):
 			continue
 		var entity := key as RTSEntity
@@ -328,6 +330,10 @@ func find_target_position(enemy: RTSPlayer, from: Vector3) -> Vector3:
 			continue
 		var position: Vector3 = ai.known_enemies[key]
 		var distance := RTSMath.flat_distance(position, from)
+		if distance < ARRIVED_DISTANCE and RTSMath.flat_distance(entity.global_position, position) > ARRIVED_DISTANCE:
+			# The army is there and can see the enemy has left.
+			ai.known_enemies.erase(key)
+			continue
 		if entity is RTSBuilding:
 			if distance < building_distance:
 				building_distance = distance
@@ -340,7 +346,7 @@ func find_target_position(enemy: RTSPlayer, from: Vector3) -> Vector3:
 	if best_unit != null:
 		return best_unit
 	var start := ai.rts.get_start_position(enemy.player_id)
-	if RTSMath.flat_distance(start, from) < 6.0:
+	if RTSMath.flat_distance(start, from) < ARRIVED_DISTANCE:
 		# Nothing left where we looked: search a random spot.
 		var half := ai.rts.map_half_size * 0.8
 		return Vector3(ai.rng.randf_range(-half.x, half.x), 0.0, ai.rng.randf_range(-half.y, half.y))

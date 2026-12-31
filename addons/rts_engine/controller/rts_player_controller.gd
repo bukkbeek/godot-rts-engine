@@ -114,7 +114,8 @@ func _on_key(event: InputEventKey) -> void:
 			notified.emit("Group %d set" % digit)
 		elif _groups.has(digit):
 			var members: Array[RTSEntity] = []
-			for entity: RTSEntity in _groups[digit]:
+			# Untyped: members may have been freed since the group was set.
+			for entity: Variant in _groups[digit]:
 				if is_instance_valid(entity) and not entity.is_removed():
 					members.append(entity)
 			set_selection(members)
@@ -246,7 +247,7 @@ func select_next_idle_worker() -> void:
 	var idle: Array[RTSEntity] = []
 	for entity in RTSMatch.current.get_entities(player_id):
 		var unit := entity as RTSUnit
-		if unit != null and unit.is_idle() and unit.has_component(RTSGathererComponent) \
+		if unit != null and unit.is_idle() and not unit.is_garrisoned() and unit.has_component(RTSGathererComponent) \
 				and not (unit.data as RTSUnitData).gatherable.is_empty():
 			idle.append(unit)
 	if idle.is_empty():
@@ -302,7 +303,9 @@ func _on_selected_removed(entity: RTSEntity) -> void:
 func command_at(screen_position: Vector2, queue: bool = false, attack_move: bool = false) -> void:
 	var target := pick_entity(screen_position)
 	var ground: Variant = RTSMath.ray_to_ground(camera, screen_position)
-	var point: Vector3 = ground if ground != null else (target.global_position if target != null else Vector3.ZERO)
+	if ground == null and target == null:
+		return
+	var point: Vector3 = ground if ground != null else target.global_position
 	var units := get_selected_units()
 	if units.is_empty():
 		for building in get_selected_buildings():

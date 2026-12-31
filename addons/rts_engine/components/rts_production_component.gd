@@ -80,6 +80,8 @@ func cancel(index: int) -> void:
 		return
 	var item := _queue[index]
 	var player := entity.get_player()
+	if index == 0:
+		_blocked_reason = ""
 	if index == 0 and _started:
 		_release(item)
 		_progress = 0.0

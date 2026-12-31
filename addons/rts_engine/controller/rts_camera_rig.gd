@@ -79,6 +79,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	# The camera moves in real time, whatever the game speed.
+	delta /= maxf(Engine.time_scale, 0.001)
 	var input := Vector2.ZERO
 	input.x = Input.get_axis(RTSInput.CAMERA_LEFT, RTSInput.CAMERA_RIGHT)
 	input.y = Input.get_axis(RTSInput.CAMERA_FORWARD, RTSInput.CAMERA_BACK)

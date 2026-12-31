@@ -229,7 +229,7 @@ func get_placement_error(player_id: int, data: RTSBuildingData, position: Vector
 func get_space_error(data: RTSBuildingData, position: Vector3, clearance: float = 0.0) -> String:
 	if absf(position.x) > map_half_size.x - data.radius or absf(position.z) > map_half_size.y - data.radius:
 		return "blocked"
-	for other in grid.query(position, data.radius + clearance + 6.0):
+	for other in grid.query(position, data.radius + clearance + grid.max_entity_radius):
 		if other is RTSUnit:
 			continue
 		if RTSMath.flat_distance(other.global_position, position) < other.data.radius + data.radius * 0.9 + clearance:
@@ -299,8 +299,21 @@ func unregister_entity(entity: RTSEntity) -> void:
 	entity_removed.emit(entity)
 
 
-## Moves [param entity] to another player (conversion, capture).
+## Moves [param entity] to another player (conversion, capture). Its orders and
+## production queue are cancelled (refunding the old owner) and its garrison is let out.
 func transfer_entity(entity: RTSEntity, new_player_id: int) -> void:
+	if entity.player_id == new_player_id:
+		return
+	var production := entity.get_component(RTSProductionComponent) as RTSProductionComponent
+	if production != null:
+		production.cancel_all()
+	if entity is RTSBuilding:
+		(entity as RTSBuilding).ungarrison_all()
+	elif entity is RTSUnit:
+		var unit := entity as RTSUnit
+		if unit.is_garrisoned():
+			unit.garrisoned_in.ungarrison(unit)
+		unit.stop()
 	var old_player := get_player(entity.player_id)
 	if old_player != null:
 		old_player.untrack_entity(entity)

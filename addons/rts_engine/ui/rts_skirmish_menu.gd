@@ -114,7 +114,7 @@ func build_settings() -> RTSMatchSettings:
 		players.append(player)
 	settings.players = players
 	settings.fog_of_war = fog_mode as RTSMatchSettings.FogMode
-	settings.game_speed = SPEEDS[speed_index]
+	settings.match_speed = SPEEDS[speed_index]
 	return settings
 
 
@@ -201,7 +201,9 @@ func _build() -> void:
 	load_button.custom_minimum_size = Vector2(200, 48)
 	load_button.disabled = not RTSSaveGame.has_save(RTSHud.QUICK_SAVE)
 	load_button.tooltip_text = "Continue the match saved from the pause menu."
-	load_button.pressed.connect(func() -> void: RTSSaveGame.load_match(get_tree(), RTSHud.QUICK_SAVE))
+	load_button.pressed.connect(func() -> void:
+		if RTSSaveGame.load_match(get_tree(), RTSHud.QUICK_SAVE) == null:
+			_error_label.text = "The saved game could not be loaded.")
 	footer.add_child(load_button)
 	_error_label = Label.new()
 	_error_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL

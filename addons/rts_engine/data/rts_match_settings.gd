@@ -17,8 +17,12 @@ enum FogMode {
 @export var palette: RTSColorPalette
 @export var cap_rule: RTSCapRule
 @export var damage_table: RTSDamageTable
-## Multiplies all training, construction and research speed (1.0 = normal).
+## Multiplies training, construction and research speed only (1.0 = normal). To run
+## everything faster, use [member match_speed].
 @export_range(0.1, 20, 0.1) var game_speed: float = 1.0
+## Speed the whole match starts at ([member Engine.time_scale]) when it is launched with
+## [RTSSkirmish]. The player can change it in the game.
+@export_range(0.5, 3, 0.1) var match_speed: float = 1.0
 ## Fog of war for the human player (needs an [RTSFogOfWar] node in the map).
 @export var fog_of_war: FogMode = FogMode.NORMAL
 ## A player is defeated when any of these says so. Empty = the match never ends.

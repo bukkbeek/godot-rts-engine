@@ -9,6 +9,9 @@ extends RTSComponent
 
 signal arrived
 
+## How far from its target a blocked unit may stop and still count as arrived (meters).
+const BLOCKED_SLACK := 2.5
+
 ## Enable RVO avoidance between units.
 @export var avoidance: bool = true
 
@@ -21,6 +24,7 @@ var _arrive_distance: float = 0.2
 var _order: RTSOrder
 var _stuck_time: float = 0.0
 var _last_distance: float = INF
+var _facing: float = NAN
 
 
 func _entity_ready() -> void:
@@ -83,19 +87,23 @@ func get_target() -> Vector3:
 
 
 func _physics_process(delta: float) -> void:
-	if not moving or entity == null:
+	if entity == null:
+		return
+	if not is_nan(_facing):
+		_turn(delta)
+	if not moving:
 		return
 	var distance := RTSMath.flat_distance(entity.global_position, _target)
 	if distance <= _arrive_distance:
 		_arrive()
 		return
-	# Give up when blocked for a while but already close.
+	# Give up when blocked for a while but already close, or as close as the path gets.
 	if distance < _last_distance - 0.05:
 		_last_distance = distance
 		_stuck_time = 0.0
 	else:
 		_stuck_time += delta
-		if _stuck_time > 1.5 and distance < _arrive_distance + 2.5:
+		if _stuck_time > 1.5 and (distance < _arrive_distance + BLOCKED_SLACK or _at_path_end()):
 			_arrive()
 			return
 	var speed := entity.get_stat(&"move_speed")
@@ -133,12 +141,24 @@ func _apply_velocity(new_velocity: Vector3, delta: float) -> void:
 		RTSMatch.current.grid.update(entity)
 
 
-## Turns the entity toward [param point] (instantly).
+## Turns the entity toward [param point] at its [member RTSUnitData.turn_speed].
 func face(point: Vector3) -> void:
 	var direction := point - entity.global_position
 	direction.y = 0.0
 	if direction.length() > 0.01:
-		entity.rotation.y = atan2(direction.x, direction.z)
+		_facing = atan2(direction.x, direction.z)
+
+
+func _turn(delta: float) -> void:
+	var speed := deg_to_rad(entity.get_stat(&"turn_speed"))
+	entity.rotation.y = rotate_toward(entity.rotation.y, _facing, speed * delta)
+	if absf(angle_difference(entity.rotation.y, _facing)) < 0.001:
+		_facing = NAN
+
+
+## True when the unit stands at the end of its path: the target itself is unreachable.
+func _at_path_end() -> bool:
+	return _has_navigation() and agent.is_navigation_finished()
 
 
 func _arrive() -> void:
@@ -151,7 +171,8 @@ func _arrive() -> void:
 		if finished.type == RTSOrder.Type.GARRISON:
 			var building := finished.target as RTSBuilding
 			unit.complete_order(finished)
-			if is_instance_valid(building) and not building.is_removed():
+			if is_instance_valid(building) and not building.is_removed() \
+					and RTSMath.edge_distance(unit, building) < 0.8 + BLOCKED_SLACK:
 				building.garrison_unit(unit)
 			return
 		unit.complete_order(finished)
